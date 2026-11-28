@@ -396,8 +396,9 @@ async function packedNamePage(request, env, url) {
   const path = `/${match[1]}/${match[2]}/${match[3]}/`;
   if (url.pathname !== path) return Response.redirect(`${url.origin}${path}${url.search}`, 301);
   const res = await env.ASSETS.fetch(new Request(new URL(`/_names/${match[1]}/${String(nameShard(match[3])).padStart(4, '0')}.txt`, request.url)));
-  if (!res.ok) return null;
-  const text = await res.text(); const start = text.indexOf('\x1e' + path + '\x1f'); if (start < 0) return null;
+  if (!res.ok) { const target = await legacyNameRedirect(request, env, url); return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : null; }
+  const text = await res.text(); const start = text.indexOf('\x1e' + path + '\x1f');
+  if (start < 0) { const target = await legacyNameRedirect(request, env, url); return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : null; }
   const from = start + path.length + 2; const end = text.indexOf('\x1e', from);
   return new Response(end < 0 ? text.slice(from) : text.slice(from, end), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }
@@ -406,7 +407,7 @@ async function packedNamePage(request, env, url) {
 let legacyRedirects = null;
 async function legacyNameRedirect(request, env, url) {
   let path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
-  if (!/^\/ism\/[a-z0-9-]+-[0-9a-f]{12}\/$/.test(path)) return null;
+  if (!/^\/(ism|ru\/imya|en\/name)\/[a-z0-9-]+\/$/.test(path)) return null;
   if (!legacyRedirects) {
     try {
       const res = await env.ASSETS.fetch(new Request(new URL('/redirects.json', request.url)));

@@ -86,7 +86,7 @@
     const names = await index();
     let missing = 0;
     for (const favorite of memory) {
-      const item = names.find(n => n.key === favorite.key);
+      const item = names.find(n => n.key === favorite.key || (n.alias || []).includes(favorite.key));
       if (!item) { missing++; continue; }
       const row = document.createElement('div');
       const button = document.createElement('button');

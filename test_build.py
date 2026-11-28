@@ -117,12 +117,17 @@ class BuildTests(unittest.TestCase):
         redirects = json.loads((OUT / 'redirects.json').read_text(encoding='utf-8'))
         values = list(routes.values())
         self.assertEqual(len(values), len(set(values)))
-        targets = set(values)
+        targets = set(values) | {v.replace('/ism/', '/ru/imya/', 1) for v in values} | {v.replace('/ism/', '/en/name/', 1) for v in values}
         for old, new in redirects.items():
-            self.assertRegex(old, r'^/ism/[a-z0-9-]+-[0-9a-f]{12}/$')
+            self.assertRegex(old, r'^/(ism|ru/imya|en/name)/[a-z0-9-]+/$')
+            self.assertNotIn(old, targets)
             self.assertIn(new, targets)
             self.assertFalse((OUT / old.lstrip('/')).exists())
         self.assertEqual(routes.get("m:azizxo'ja"), '/ism/azizxoja/')
+        # Spelling variants are merged into the more common spelling.
+        self.assertNotIn('f:hadicha', routes)
+        self.assertEqual(redirects['/ism/hadicha/'], routes['f:xadicha'])
+        self.assertEqual(redirects['/ru/imya/utkir/'], "/ru/imya/otkir/")
 
     def test_languages(self):
         import re as _re

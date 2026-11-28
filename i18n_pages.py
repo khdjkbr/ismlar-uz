@@ -46,8 +46,10 @@ class LocalizedPages:
         ed = i18n.editorial(k, lang)
         if ed:
             return ed
+        also = self.variants.get(k)
+        variants = (('Также пишется: ' if lang == 'ru' else 'Also spelled: ') + ', '.join(also) + '.') if also else ''
         return {'meaning': i18n.meaning(item.get('m') or '', lang, item['g']) or i18n.UI[lang]['not_set'],
-                'origin': i18n.origin(item.get('lang') or 'Aniqlanmagan', lang), 'note': '', 'variants': ''}
+                'origin': i18n.origin(item.get('lang') or 'Aniqlanmagan', lang), 'note': '', 'variants': variants}
 
     def l_tile(self, item, lang):
         entry = self.l_entry(item, lang)
@@ -247,7 +249,7 @@ class LocalizedPages:
         for n in self.unique:
             entry = self.l_entry(n, lang)
             k = key(n)
-            rows.append({'id': n['id'], 'key': k, 'l': self.l_name(n, lang), 'k': ' '.join([n['l'], self.editorial.get(k, {}).get('k') or to_cyrillic(n['l'])]),
+            rows.append({'id': n['id'], 'key': k, 'l': self.l_name(n, lang), 'k': ' '.join([n['l'], self.editorial.get(k, {}).get('k') or to_cyrillic(n['l'])] + self.variants.get(k, [])), 'alias': [l for l, (w, _) in self.merges.items() if w == k],
                          'g': n['g'], 'origin': entry['origin'], 'm': entry['meaning'], 'url': self.l_href(n, lang)})
         return rows
 
