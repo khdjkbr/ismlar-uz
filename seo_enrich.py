@@ -206,3 +206,81 @@ def fit_desc(parts, tails=()) -> str:
         if len(candidate) <= DESC_MAX:
             text = candidate
     return text
+
+
+# ------------------------------------------------- 2027 Uzbek Latin alphabet ---
+# Law O‘RQ-1184 of 21.10.2026 (in force from 22.04.2027): O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç.
+# The catalogue keeps the old spelling internally (keys, URLs, search), and pages show the
+# new letters. Text wrapped with keep() stays in the old alphabet (e.g. «eski yozuvda: O‘tkir»).
+KEEP_START, KEEP_END = '', ''
+_APOS = r"(?:'|‘|ʻ|’|`|ʼ|&#x27;|&#39;)"
+_NEW = [
+    (re.compile('O' + _APOS), 'Ö'), (re.compile('o' + _APOS), 'ö'),
+    (re.compile('G' + _APOS), 'Ğ'), (re.compile('g' + _APOS), 'ğ'),
+    (re.compile('S[hH]'), 'Ş'), (re.compile('sh'), 'ş'),
+    (re.compile('C[hH]'), 'Ç'), (re.compile('ch'), 'ç'),
+]
+_KEEP_SPLIT = re.compile(KEEP_START + '(.*?)' + KEEP_END, re.S)
+
+
+def keep(text: str) -> str:
+    return KEEP_START + text + KEEP_END
+
+
+def to_new(text: str) -> str:
+    """Rewrite Uzbek Latin text in the 2027 alphabet, leaving keep()-wrapped parts as they are."""
+    parts = _KEEP_SPLIT.split(text)
+    for i in range(0, len(parts), 2):  # even indexes are outside keep()
+        for pattern, repl in _NEW:
+            parts[i] = pattern.sub(repl, parts[i])
+    return ''.join(parts)
+
+
+def changes_in_new(spelling: str) -> bool:
+    return to_new(spelling) != spelling
+
+
+_TAG = re.compile(r'(<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>|<[^>]+>)', re.S | re.I)
+_ATTR = re.compile(r'(\s(?:title|alt|aria-label|placeholder|data-name-label|content)=")([^"]*)(")')
+
+
+def modernize_html(doc: str) -> str:
+    """Apply to_new() to the visible Uzbek text of a page: text nodes, readable attributes and JSON-LD.
+
+    URLs (href, src, canonical), CSS, ordinary scripts and machine values are left untouched.
+    """
+    out = []
+    for i, chunk in enumerate(_TAG.split(doc)):
+        if i % 2 == 0:
+            out.append(to_new(chunk))
+        elif chunk[:7].lower() == '<script':
+            out.append(_modernize_jsonld(chunk) if 'application/ld+json' in chunk[:60] else chunk)
+        elif chunk[:6].lower() == '<style':
+            out.append(chunk)
+        elif chunk.startswith('<meta') and not re.search(r'(name|property)="(description|og:title|og:description|twitter:title|twitter:description)"', chunk):
+            out.append(chunk)
+        else:
+            out.append(_ATTR.sub(lambda m: m[1] + to_new(m[2]) + m[3], chunk))
+    return ''.join(out).replace(KEEP_START, '').replace(KEEP_END, '')
+
+
+def _modernize_jsonld(chunk: str) -> str:
+    import json
+    start = chunk.index('>') + 1
+    end = chunk.rindex('</script>')
+    data = json.loads(chunk[start:end])
+
+    def walk(value, field=''):
+        if isinstance(value, dict):
+            return {k: walk(v, k) for k, v in value.items()}
+        if isinstance(value, list):
+            return [walk(v, field) for v in value]
+        if isinstance(value, str) and field not in ('url', '@id', 'item', 'image', 'logo', 'sameAs', '@type', '@context', 'inLanguage', 'dateModified', 'datePublished', 'target', 'query-input'):
+            return to_new(value)
+        return value
+    body = json.dumps(walk(data), ensure_ascii=False).replace('<', '\\u003c')
+    return chunk[:start] + body + chunk[end:]
+
+
+def strip_keep(text: str) -> str:
+    return text.replace(KEEP_START, '').replace(KEEP_END, '')
