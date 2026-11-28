@@ -125,6 +125,14 @@ class Builder(LocalizedPages):
         missing = set(self.editorial) - set(by_key)
         if missing or self.audit['invalid_records']:
             raise ValueError(f'Data validation failed: missing editorial keys={missing}, invalid={self.audit["invalid_records"]}')
+        # Spelling variants of one name (Hadicha/Xadicha) are merged into one page; see seo/merges.json.
+        self.merges = {}
+        self.variants = defaultdict(list)
+        for loser, winner in json.loads((ROOT / 'seo/merges.json').read_text(encoding='utf-8'))['merges'].items():
+            if loser in by_key and winner in by_key and loser not in self.editorial:
+                self.merges[loser] = (winner, by_key.pop(loser))
+                self.variants[winner].append(self.merges[loser][1]['l'])
+        self.audit['merged_variants'] = {l: w for l, (w, _) in self.merges.items()}
         self.unique = sorted(by_key.values(), key=lambda n: norm(n['l']))
         self.by_key = by_key
         # Clean permanent URLs: /ism/abbos/. Earlier builds used /ism/abbos-<hash>/;
@@ -157,11 +165,22 @@ class Builder(LocalizedPages):
                     self.redirects[legacy] = self.routes[k]
                 else:
                     self.routes[k] = legacy
+        for loser, (winner, item) in self.merges.items():
+            target = self.routes[winner]
+            legacy = '/ism/' + (re.sub(r'[^a-z0-9]+', '-', norm(item['l'])).strip('-') or 'ism') + '-' + hashlib.sha256(loser.encode()).hexdigest()[:12] + '/'
+            self.redirects[legacy] = target
+            clean = '/ism/' + clean_slug(item['l']) + '/'
+            if clean not in set(self.routes.values()):
+                self.redirects[clean] = target
         self.index = NameIndex(self.unique, key)
         self.lang_routes = {'uz': self.routes}
         for lang in ('ru', 'en'):
             base = i18n.ROUTES[lang]['name']
             self.lang_routes[lang] = {k: base + v[len('/ism/'):] for k, v in self.routes.items()}
+            for loser, (winner, item) in self.merges.items():
+                clean = base + clean_slug(item['l']) + '/'
+                if clean not in set(self.lang_routes[lang].values()):
+                    self.redirects[clean] = self.lang_routes[lang][winner]
         self.audit['unique_count'] = len(self.unique)
         self.audit['remaining_editorial_review'] = len(self.unique) - len(self.editorial)
         self.audit['repeated_meanings'] = [{'meaning': m, 'count': c} for m, c in Counter(n.get('m', '') for n in self.unique).items() if c > 1]
@@ -304,8 +323,9 @@ class Builder(LocalizedPages):
             sections = []
             if entry['note']:
                 sections.append(f'<section><h2>Kelib chiqishi</h2><p>{esc(entry["note"])}</p></section>')
-            if entry['variants']:
-                sections.append(f'<section><h2>Yozilish variantlari</h2><p>{esc(entry["variants"])}</p></section>')
+            variants = entry['variants'] or (', '.join(self.variants[k]) + ' shaklida ham yoziladi.' if self.variants.get(k) else '')
+            if variants:
+                sections.append(f'<section><h2>Yozilish variantlari</h2><p>{esc(variants)}</p></section>')
             parts = self.index.composition(item)
             derived = self.index.derived(item)
             if parts:
@@ -417,7 +437,7 @@ class Builder(LocalizedPages):
         self.write('redirects.json', js_json(self.redirects))
         self.write('names.json', js_json(self.names))
         self.write('names_data.js', 'window.ALL_NAMES = ' + js_json(self.names) + ';')
-        self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': n.get('k', ''), 'g': n['g'], 'origin': n.get('lang', ''), 'm': n.get('m', ''), 'url': self.href(n)} for n in self.unique]))
+        self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': ' '.join([n.get('k', '')] + self.variants.get(key(n), [])), 'alias': [l for l, (w, _) in self.merges.items() if w == key(n)], 'g': n['g'], 'origin': n.get('lang', ''), 'm': n.get('m', ''), 'url': self.href(n)} for n in self.unique]))
         if self.ads_mode == 'live' and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
         self.write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /_names/\n\nSitemap: ' + BASE + '/sitemap.xml\n')
