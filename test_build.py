@@ -107,6 +107,18 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('src="/app.js"', text)
             self.assertIn('name_after_sources', text) if OUT.name == '_site' else None
 
+    def test_clean_urls_and_redirects(self):
+        routes = json.loads((OUT / 'routes.json').read_text(encoding='utf-8'))
+        redirects = json.loads((OUT / 'redirects.json').read_text(encoding='utf-8'))
+        values = list(routes.values())
+        self.assertEqual(len(values), len(set(values)))
+        targets = set(values)
+        for old, new in redirects.items():
+            self.assertRegex(old, r'^/ism/[a-z0-9-]+-[0-9a-f]{12}/$')
+            self.assertIn(new, targets)
+            self.assertFalse((OUT / old.lstrip('/')).exists())
+        self.assertEqual(routes.get("m:azizxo'ja"), '/ism/azizxoja/')
+
     def test_keys_and_special_letters(self):
         self.assertEqual(key({'g': 'm', 'l': ' O‘tkir '}), "m:o'tkir")
         self.assertEqual(key({'g': 'm', 'l': 'Ali', 'id': 1}), key({'g': 'm', 'l': 'Ali', 'id': 999}))

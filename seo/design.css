@@ -17,3 +17,13 @@
 .collection-panel-head .eyebrow{white-space:nowrap}
 .name-collections .collection-panel{background:linear-gradient(135deg,#f4f8fd,#fff8ed);border-color:#e5ddd2}
 .collection-name-card.gender-m{background:#ebf4fc;border-color:#bcd9f8}.collection-name-card.gender-f{background:#fdf0f4;border-color:#f7c6d5}.collection-name-card.gender-f strong{color:#b64069}.collection-name-card.gender-m:hover{border-color:#8fc2f3}.collection-name-card.gender-f:hover{border-color:#efa5bd}
+
+/* Name page: composition, derived names, FAQ */
+.name-parts a, .name-chips a { font-weight: 700; }
+.name-derived, .name-faq { margin: 28px 0; }
+.name-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.name-chips a { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(0,0,0,.08); text-decoration: none; }
+.name-chips a:hover { border-color: currentColor; }
+.name-faq details { background: #fff; border-radius: 14px; padding: 12px 16px; margin: 8px 0; border: 1px solid rgba(0,0,0,.06); }
+.name-faq summary { cursor: pointer; font-weight: 700; }
+.name-faq details p { margin: 8px 0 0; }
