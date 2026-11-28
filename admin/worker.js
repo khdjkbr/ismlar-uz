@@ -359,7 +359,8 @@ async function withVideos(response, env, request) {
   if (articles && updated.includes('article-teasers')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*">[\s\S]*?<\/section>/, articles);
   if (markup && !updated.includes('data-video-track')) updated = updated.replace('</main>', `${markup}</main>`);
   if (collections && (updated.includes('class="concept-hero"') || updated.includes('id="stepWelcome"')) && !updated.includes('name-collections')) updated = updated.replace('</main>', `${collections}</main>`);
-  if (updated === html) return response;
+  // The body was already read above, so always build a new Response (returning `response` here
+  // throws "Body has already been used" and Cloudflare answers 500 / error 1101).
   return new Response(updated, response);
 }
 async function publicVideoIndex(env) {
