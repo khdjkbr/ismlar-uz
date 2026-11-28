@@ -47,6 +47,11 @@ class BuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pages = {p: Page(p.read_text(encoding='utf-8')) for p in OUT.rglob('*.html') if not p.name.startswith('yandex_')}
+        # Russian/English name pages are bundled into shards (see build_site.name_shard).
+        for shard in OUT.glob('_names/*/*.txt'):
+            for record in shard.read_text(encoding='utf-8').split('\x1e')[1:]:
+                path, doc = record.split('\x1f', 1)
+                cls.pages[OUT / path.lstrip('/') / 'index.html'] = Page(doc)
 
     def test_metadata_and_links(self):
         titles = set()
@@ -66,9 +71,9 @@ class BuildTests(unittest.TestCase):
                     path = OUT / local.lstrip('/') if local.startswith('/') else file.parent / local
                     if not local:
                         path = file
-                    if path.is_dir():
+                    if path.is_dir() or (not path.suffix and path / 'index.html' in self.pages):
                         path /= 'index.html'
-                    self.assertTrue(path.exists(), f'Broken link {href} in {file}')
+                    self.assertTrue(path.exists() or path in self.pages, f'Broken link {href} in {file}')
 
     def test_sitemap_and_preview(self):
         tree = ET.parse(OUT / 'sitemap.xml')
@@ -78,9 +83,9 @@ class BuildTests(unittest.TestCase):
             self.assertTrue(url.startswith(BASE))
             self.assertNotIn('?', url)
             path = OUT / url.removeprefix(BASE).lstrip('/')
-            if path.is_dir():
+            if path.is_dir() or not path.suffix:
                 path /= 'index.html'
-            self.assertTrue(path.exists())
+            self.assertTrue(path.exists() or path in self.pages)
             page = self.pages[path]
             self.assertNotIn('noindex', ','.join(page.robots))
             self.assertEqual(page.canonical, [url])
@@ -119,6 +124,23 @@ class BuildTests(unittest.TestCase):
             self.assertFalse((OUT / old.lstrip('/')).exists())
         self.assertEqual(routes.get("m:azizxo'ja"), '/ism/azizxoja/')
 
+    def test_languages(self):
+        import re as _re
+        from build_site import name_shard
+        routes = json.loads((OUT / 'routes.json').read_text(encoding='utf-8'))
+        files = [p for p in OUT.rglob('*') if p.is_file()]
+        self.assertLess(len(files), 20000, 'Cloudflare free plan allows 20,000 static files')
+        for k, route in list(routes.items())[:200]:
+            slug = route.split('/')[2]
+            for lang, base in (('ru', '/ru/imya/'), ('en', '/en/name/')):
+                page = self.pages[OUT / base.lstrip('/') / slug / 'index.html']
+                self.assertEqual(page.canonical, [BASE + base + slug + '/'])
+                shard = OUT / '_names' / lang / f'{name_shard(slug):04d}.txt'
+                self.assertIn('\x1e' + base + slug + '/\x1f', shard.read_text(encoding='utf-8'))
+        ru = (OUT / 'ru/index.html').read_text(encoding='utf-8')
+        self.assertIn('<html lang="ru">', ru)
+        self.assertIn('hreflang="uz" href="https://bolagaism.uz/"', ru)
+
     def test_keys_and_special_letters(self):
         self.assertEqual(key({'g': 'm', 'l': ' O‘tkir '}), "m:o'tkir")
         self.assertEqual(key({'g': 'm', 'l': 'Ali', 'id': 1}), key({'g': 'm', 'l': 'Ali', 'id': 999}))
@@ -129,6 +151,8 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((OUT / 'uz_names.xlsx').exists())
         self.assertFalse((OUT / 'seo/ads.json').exists())
         for p in self.pages:
+            if not p.exists():
+                continue
             text = p.read_text(encoding='utf-8')
             self.assertNotIn('googlesyndication.com/pagead/js', text)
             self.assertNotIn('onclick="ads', text)

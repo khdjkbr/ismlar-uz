@@ -12,6 +12,8 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 
 from seo_enrich import NameIndex, clean_slug, to_cyrillic
+import site_i18n as i18n
+from i18n_pages import LocalizedPages
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://bolagaism.uz'
@@ -38,6 +40,17 @@ def letter_slug(letter):
     return letter.lower().replace("'", '-tutuq')
 
 
+SHARDS = 1024
+
+
+def name_shard(slug):
+    """djb2 hash of an ASCII slug; admin/worker.js uses the same function."""
+    h = 5381
+    for ch in slug.encode():
+        h = (h * 33 + ch) & 0xFFFFFFFF
+    return h % SHARDS
+
+
 def esc(value):
     return html.escape(str(value), quote=True)
 
@@ -46,13 +59,14 @@ def js_json(value):
     return json.dumps(value, ensure_ascii=False).replace('<', '\\u003c')
 
 
-class Builder:
+class Builder(LocalizedPages):
     def __init__(self, production=False, ads='preview', data=None):
         self.production = production
         self.out = ROOT / ('_site-production' if production else '_site')
         self.out.mkdir(exist_ok=True)
         self.previous = json.loads((self.out / '.build-manifest.json').read_text()) if (self.out / '.build-manifest.json').exists() else []
         self.files, self.urls = set(), []
+        self.packed = {}
         self.ads_mode = ads
         self.ads = json.loads((ROOT / 'seo/ads.json').read_text(encoding='utf-8'))
         self.source_policy = json.loads((ROOT / 'seo/source-policy.json').read_text(encoding='utf-8'))
@@ -144,6 +158,10 @@ class Builder:
                 else:
                     self.routes[k] = legacy
         self.index = NameIndex(self.unique, key)
+        self.lang_routes = {'uz': self.routes}
+        for lang in ('ru', 'en'):
+            base = i18n.ROUTES[lang]['name']
+            self.lang_routes[lang] = {k: base + v[len('/ism/'):] for k, v in self.routes.items()}
         self.audit['unique_count'] = len(self.unique)
         self.audit['remaining_editorial_review'] = len(self.unique) - len(self.editorial)
         self.audit['repeated_meanings'] = [{'meaning': m, 'count': c} for m, c in Counter(n.get('m', '') for n in self.unique).items() if c > 1]
@@ -167,9 +185,9 @@ class Builder:
         block_id = f' data-block-id="{esc(config["block_id"])}"' if self.ads_mode == 'live' else ''
         return f'<aside class="ad-placement" aria-label="Reklama" data-placement="{placement}"{block_id}><span class="ad-label">Reklama</span><div class="ad-space {config["size"]}">{placeholder}</div></aside>'
 
-    def head(self, title, description, path, noindex=False, crumbs=None, main_entity=None, modified=None, extra_schema=None):
+    def head(self, title, description, path, noindex=False, crumbs=None, main_entity=None, modified=None, extra_schema=None, lang='uz', alternates=None):
         noindex = noindex or not self.production
-        schema = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': description, 'url': BASE + path, 'inLanguage': 'uz', 'isPartOf': {'@type': 'WebSite', 'name': 'Bolagaism.uz', 'url': BASE + '/'}}]
+        schema = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': description, 'url': BASE + path, 'inLanguage': lang, 'isPartOf': {'@type': 'WebSite', 'name': 'Bolagaism.uz', 'url': BASE + '/'}}]
         if main_entity:
             schema[0]['mainEntity'] = main_entity
         if modified:
@@ -177,10 +195,13 @@ class Builder:
         if crumbs:
             schema.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': label, 'item': BASE + url} for i, (label, url) in enumerate(crumbs)]})
         schema += extra_schema or []
+        hreflang = ''
+        if alternates and not noindex:
+            hreflang = ''.join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{esc(u)}">' for l, u in alternates.items()) + (f'<link rel="alternate" hreflang="x-default" href="{BASE}{esc(alternates["uz"])}">' if 'uz' in alternates else '')
         return f'''<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <meta name="robots" content="{'noindex, follow' if noindex else 'index, follow'}">
-<link rel="canonical" href="{BASE}{esc(path)}"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{BASE}{esc(path)}">{hreflang}<meta property="og:locale" content="{i18n.LOCALE[lang]}"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{BASE}{esc(path)}"><meta property="og:image" content="{BASE}/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Bolagaism.uz — O'zbek ismlari"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/seo.css"><link rel="stylesheet" href="/design.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
@@ -190,20 +211,36 @@ class Builder:
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','G-WMMETC5LY8');</script>
 <script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();k=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(112365590,'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true}});</script>'''
 
-    def page(self, path, title, description, body, crumbs=None, gender='', noindex=False, modified=None, main_entity=None, extra_schema=None):
-        head = self.head(title, description, path, noindex, crumbs, main_entity, modified, extra_schema)
-        if path != '/maqolalar/' and not path.startswith('/maqolalar/'):
+    def page(self, path, title, description, body, crumbs=None, gender='', noindex=False, modified=None, main_entity=None, extra_schema=None, lang='uz', alternates=None, switch=None):
+        head = self.head(title, description, path, noindex, crumbs, main_entity, modified, extra_schema, lang, alternates)
+        if lang == 'uz' and path != '/maqolalar/' and not path.startswith('/maqolalar/'):
             body += '<section class="video-carousel article-carousel article-teasers" aria-label="Foydali maqolalar"><div class="video-carousel-head"><div><span class="eyebrow">Foydali maqolalar</span></div><div class="video-carousel-controls"><button type="button" class="video-scroll" data-article-scroll="prev" aria-label="Oldingi maqolalar">←</button><button type="button" class="video-scroll" data-article-scroll="next" aria-label="Keyingi maqolalar">→</button></div></div><div class="video-track article-track" data-article-track><article class="video-card article-card"><a class="video-thumb article-thumb" href="/maqolalar/ism-tanlash/" aria-label="Farzandga ism tanlash"><span class="article-placeholder" aria-hidden="true">📖</span></a><h3><a href="/maqolalar/ism-tanlash/">Farzandga ism tanlash</a></h3><p>Ism ma’nosi, talaffuzi va yozilishini solishtirish bo‘yicha amaliy yo‘riqnoma.</p></article></div></section>'
         breadcrumb = '<nav class="breadcrumbs" aria-label="Sahifa yo‘li">' + ' <span aria-hidden="true">›</span> '.join(f'<a href="{esc(url)}">{esc(label)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{esc(label)}</span>' for i, (label, url) in enumerate(crumbs)) + '</nav>' if crumbs else ''
         banner = '<div class="preview-banner">Ko‘rib chiqish uchun namuna · reklama joylari ko‘rsatilgan</div>' if not self.production else ''
-        doc = f'''<!doctype html><html lang="uz"><head>{head}</head><body class="gender-{gender}">
-<a class="skip-link" href="#main">Asosiy matnga o'tish</a>{banner}
-<header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="/"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a><nav class="nav-actions" aria-label="Asosiy"><a class="nav-pill icon-nav" href="/qidiruv/" aria-label="Qidiruv" title="Qidiruv">🔍</a><a class="nav-pill favorite-nav" href="/tanlangan/" aria-label="Tanlangan ismlar"><span aria-hidden="true">❤️</span> <span data-fav-count>0</span></a></nav></div></div></header>
+        R = i18n.ROUTES[lang]
+        switch = switch or alternates or {}
+        search_nav, fav_nav = ('Qidiruv', 'Tanlangan ismlar') if lang == 'uz' else (i18n.UI[lang]['search_nav'], i18n.UI[lang]['fav_nav'])
+        switcher = '<span class="lang-switch" role="group" aria-label="' + ('Sayt tili' if lang == 'uz' else i18n.UI[lang]['lang_nav']) + '">' + ''.join(
+            f'<a href="{esc(switch.get(l) or i18n.ROUTES[l]["home"])}" hreflang="{l}" lang="{l}" data-lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{i18n.LABEL[l]}</a>' for l in i18n.LANGS) + '</span>'
+        if lang == 'uz':
+            footer = '''<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>'''
+        else:
+            U = i18n.UI[lang]
+            footer = f'<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>{esc(U["footer_tag"])}</p><nav class="footer-links"><a href="{R["m"]}">{esc(U["group_m"])}</a><a href="{R["f"]}">{esc(U["group_f"])}</a><a href="{R["search"]}">{esc(U["search_nav"])}</a><a href="{R["fav"]}">{esc(U["fav_nav"])}</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Contact</a></nav><p class="footer-source">{esc(U["footer_source"])}</p><p>© 2026 Bolagaism.uz</p></div></footer>'
+        doc = f'''<!doctype html><html lang="{lang}"><head>{head}</head><body class="gender-{gender}">
+<a class="skip-link" href="#main">{ {'uz': "Asosiy matnga o'tish", 'ru': 'Перейти к содержанию', 'en': 'Skip to content'}[lang] }</a>{banner}
+<header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="{R["home"]}"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a><nav class="nav-actions" aria-label="Asosiy"><a class="nav-pill icon-nav" href="{R["search"]}" aria-label="{search_nav}" title="{search_nav}">🔍</a><a class="nav-pill favorite-nav" href="{R["fav"]}" aria-label="{fav_nav}"><span aria-hidden="true">❤️</span> <span data-fav-count>0</span></a>{switcher}</nav></div></div></header>
 <main id="main" class="page-shell">{breadcrumb}{body}</main>
-<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>
+{footer}
 <script src="/page.js" defer></script><script src="/ads-config.js"></script><script src="/ads.js" defer></script></body></html>'''
-        filename = path.lstrip('/') + 'index.html' if path.endswith('/') else path.lstrip('/')
-        self.write(filename, doc)
+        packed = re.fullmatch(r'/(ru|en)/(?:imya|name)/([a-z0-9-]+)/', path)
+        if packed and self.production:
+            # Cloudflare's free plan allows 20,000 static files per deploy, so Russian/English
+            # name pages are bundled into shards and served by the worker (see admin/worker.js).
+            self.packed.setdefault((packed[1], name_shard(packed[2])), []).append((path, doc))
+        else:
+            filename = path.lstrip('/') + 'index.html' if path.endswith('/') else path.lstrip('/')
+            self.write(filename, doc)
         if not noindex:
             self.urls.append((path, modified))
 
@@ -224,7 +261,7 @@ class Builder:
             body = f'<section class="catalog-top"><span class="eyebrow">Ismlar katalogi</span><h1>{esc(label)}</h1><p>{len(group):,} ta ism: ma’nosi va kelib chiqishini solishtiring. Harfni tanlang yoki qidiruvdan foydalaning.</p>{self.alphabet(gender)}</section>' + self.search_form()
             featured = [n for n in group if key(n) in self.editorial]
             body += '<section><h2>Ko‘nglingizga yaqin ismni toping</h2><div class="concept-names">' + ''.join(self.tile(n) for n in featured) + '</div></section>' + (ROOT / 'seo/guide.html').read_text(encoding='utf-8')
-            self.page('/' + slug + '/', label + ' va ma’nolari | Bolagaism.uz', label + ': harflar bo‘yicha katalog, ma’nosi va kelib chiqishi.', body, [('Bosh sahifa', '/'), (label, '/' + slug + '/')], gender)
+            self.page('/' + slug + '/', label + ' va ma’nolari | Bolagaism.uz', label + ': harflar bo‘yicha katalog, ma’nosi va kelib chiqishi.', body, [('Bosh sahifa', '/'), (label, '/' + slug + '/')], gender, alternates={l: i18n.ROUTES[l][gender] for l in i18n.LANGS})
             buckets = defaultdict(list)
             for item in group:
                 buckets[first_letter(item['l'])].append(item)
@@ -247,7 +284,7 @@ class Builder:
                         url = root if p == 1 else root + f'sahifa/{p}/'
                         body += f'<span aria-current="page">{p}</span>' if p == page else f'<a href="{url}">{p}</a>'
                     body += '</nav>'
-                    self.page(path, title + (f' — {page}-sahifa' if page > 1 else '') + ' | Bolagaism.uz', f'{title}. {page}-sahifa: ' + ', '.join(n['l'] for n in visible[:5]) + ' va boshqa ismlar.', body, [('Bosh sahifa', '/'), (label, '/' + slug + '/'), (letter + (f' · {page}' if page > 1 else ''), path)], gender)
+                    self.page(path, title + (f' — {page}-sahifa' if page > 1 else '') + ' | Bolagaism.uz', f'{title}. {page}-sahifa: ' + ', '.join(n['l'] for n in visible[:5]) + ' va boshqa ismlar.', body, [('Bosh sahifa', '/'), (label, '/' + slug + '/'), (letter + (f' · {page}' if page > 1 else ''), path)], gender, alternates={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/')}, switch={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/'), 'ru': i18n.ROUTES['ru'][gender]})
 
     def name_link(self, item, label=None):
         return f'<a href="{esc(self.href(item))}">{esc(label or item["l"])}</a>'
@@ -299,11 +336,11 @@ class Builder:
             description = f'{name} ismining ma’nosi: {entry["meaning"]} Kelib chiqishi: {entry["origin"]}. Kirillcha: {cyrillic}.'
             if len(description) > 200:
                 description = description[:197].rsplit(' ', 1)[0] + '…'
-            self.page(path, name + ' ismining ma’nosi' + (' — ' + group if k not in self.editorial else '') + ' | Bolagaism.uz', description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema])
+            self.page(path, name + ' ismining ma’nosi' + (' — ' + group if k not in self.editorial else '') + ' | Bolagaism.uz', description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema], alternates=self.name_alternates(k))
 
     def support_pages(self):
-        self.page('/qidiruv/', 'Ism qidirish | Bolagaism.uz', 'Ismlar katalogidan qidiring.', '<h1>Ism qidirish</h1><form class="search-panel" action="/qidiruv/"><label for="name-search">Ismni yozing</label><input id="name-search" name="q" type="search" autocomplete="off" placeholder="Masalan: Muhammad" aria-describedby="search-status"><div class="search-filters"><label>Jinsi <select id="filter-gender" name="gender"><option value="">Barchasi</option><option value="m">O‘g‘il bola</option><option value="f">Qiz bola</option></select></label><button type="reset" class="nav-pill">Tozalash</button></div><noscript><p>Qidiruv uchun JavaScript kerak. <a href="/ogil-bola-ismlari/">Alifbo katalogidan foydalaning</a>.</p></noscript></form><p class="search-status" id="search-status" role="status"></p><div id="search-results" class="name-list"></div><button class="nav-pill" id="search-more" hidden>Yana 50 ta</button>', noindex=True)
-        self.page('/tanlangan/', 'Tanlangan ismlar | Bolagaism.uz', 'Saqlangan ismlar ro‘yxati.', '<h1>Tanlangan ismlar</h1><p>Tanlangan ismlar shu brauzerda saqlanadi. Brauzer ma’lumotlari tozalansa, ro‘yxat o‘chadi.</p><p id="favorite-status" role="status"></p><div id="favorite-results" class="name-list"></div><noscript><p>Tanlangan ismlarni ko‘rish uchun JavaScript kerak.</p></noscript>', noindex=True)
+        self.page('/qidiruv/', 'Ism qidirish | Bolagaism.uz', 'Ismlar katalogidan qidiring.', '<h1>Ism qidirish</h1><form class="search-panel" action="/qidiruv/"><label for="name-search">Ismni yozing</label><input id="name-search" name="q" type="search" autocomplete="off" placeholder="Masalan: Muhammad" aria-describedby="search-status"><div class="search-filters"><label>Jinsi <select id="filter-gender" name="gender"><option value="">Barchasi</option><option value="m">O‘g‘il bola</option><option value="f">Qiz bola</option></select></label><button type="reset" class="nav-pill">Tozalash</button></div><noscript><p>Qidiruv uchun JavaScript kerak. <a href="/ogil-bola-ismlari/">Alifbo katalogidan foydalaning</a>.</p></noscript></form><p class="search-status" id="search-status" role="status"></p><div id="search-results" class="name-list"></div><button class="nav-pill" id="search-more" hidden>Yana 50 ta</button>', noindex=True, switch={l: i18n.ROUTES[l]['search'] for l in i18n.LANGS})
+        self.page('/tanlangan/', 'Tanlangan ismlar | Bolagaism.uz', 'Saqlangan ismlar ro‘yxati.', '<h1>Tanlangan ismlar</h1><p>Tanlangan ismlar shu brauzerda saqlanadi. Brauzer ma’lumotlari tozalansa, ro‘yxat o‘chadi.</p><p id="favorite-status" role="status"></p><div id="favorite-results" class="name-list"></div><noscript><p>Tanlangan ismlarni ko‘rish uchun JavaScript kerak.</p></noscript>', noindex=True, switch={l: i18n.ROUTES[l]['fav'] for l in i18n.LANGS})
         self.page('/maqolalar/', 'Foydali maqolalar | Bolagaism.uz', 'Ism tanlash va o‘zbek ismlari haqida foydali maqolalar.', '<section class="paper readable"><span class="eyebrow">Foydali maqolalar</span><h1>Ism tanlash bo‘yicha maqolalar</h1><p>Farzandingiz uchun ism tanlashda yordam beradigan tavsiyalar va tushuntirishlar.</p><div class="related-grid"><a class="catalog-tile" href="/maqolalar/ism-tanlash/"><strong>Farzandga ism tanlash</strong><span>Ism ma’nosi, talaffuzi va yozilishini solishtirish bo‘yicha amaliy yo‘riqnoma.</span></a></div></section>', [('Bosh sahifa', '/'), ('Maqolalar', '/maqolalar/')])
         self.page('/404.html', 'Sahifa topilmadi | Bolagaism.uz', 'Sahifa topilmadi.', '<div class="paper"><span class="eyebrow">404</span><h1>Sahifa topilmadi</h1><p>Manzil o‘zgargan yoki xato yozilgan bo‘lishi mumkin.</p><div class="action-row"><a class="primary" href="/qidiruv/">Ism qidirish</a><a href="/">Bosh sahifa</a></div></div>', noindex=True)
         body = '''<article class="paper readable"><h1>Ismlar ma’nosi: manbalar va tekshirish</h1><p>Bolagaism.uz ismlarni tanlash va ularning ma’nosini solishtirish uchun yaratilgan. Katalogdagi o‘zbek ismlari ma’no va kelib chiqish bo‘yicha «O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007 nashridan ma’lumotnoma asosi sifatida foydalanadi.</p><h2>Ma’lumotlar qanday tayyorlanadi?</h2><p>Kitobdagi ma’nolar sayt uchun qisqa va tushunarli o‘zbekcha shaklda qayta bayon qilinadi; matn so‘zma-so‘z ko‘chirilmaydi. Ism sahifalarining pastida umumiy bibliografik manba kichik yozuvda ko‘rsatiladi. Ayrim tahririy sahifalarda qo‘shimcha ochiq manbalar bilan solishtirish ham berilgan.</p><h2>Izoh qanday tayyorlanadi?</h2><p>Ma’no, kelib chiqishi va yozilish variantlari alohida ko‘rsatiladi. Bahsli etimologiya taxmin sifatida bayon qilinadi. Ismdan kelib chiqib bolaning fe’l-atvori yoki kelajagi haqida xulosa qilinmaydi.</p><h2>Tuzatish yuborish</h2><p>Xato ko‘rsangiz, ismni, taklif etilgan tuzatishni va manba havolasini <a href="/contact.html">aloqa sahifasi orqali</a> yuboring.</p></article>'''
@@ -320,7 +357,7 @@ class Builder:
         body += '<section><div class="section-heading-concept"><div><h2>Ko‘nglingizga yaqin ismni toping</h2><p>Har bir ism ortida o‘ziga xos ma’no bor.</p></div><a href="/tanlangan/">♡ Tanlanganlar</a></div><div class="concept-names">' + featured + '</div></section>'
         body += self.ad('home_after_guide') + (ROOT / 'seo/guide.html').read_text(encoding='utf-8')
         body += '<script>if(location.search){const p=new URLSearchParams(location.search);if(p.has("ism")||p.has("jins")){location.replace("/legacy/"+location.search)}else if(p.has("q")){location.replace("/qidiruv/"+location.search)}}</script>'
-        self.page('/', "O'zbek ismlari ma’nosi va kelib chiqishi | Bolagaism.uz", 'Farzandingiz uchun ism tanlang: o‘g‘il va qiz bolalar ismlari, ma’nolari va alifbo katalogi.', body)
+        self.page('/', "O'zbek ismlari ma’nosi va kelib chiqishi | Bolagaism.uz", 'Farzandingiz uchun ism tanlang: o‘g‘il va qiz bolalar ismlari, ma’nolari va alifbo katalogi.', body, alternates={l: i18n.ROUTES[l]['home'] for l in i18n.LANGS})
 
     def legacy_home(self):
         source = (ROOT / 'index.html').read_text(encoding='utf-8')
@@ -357,6 +394,9 @@ class Builder:
     def build(self):
         self.catalogs()
         self.name_pages()
+        self.build_languages()
+        for (lang, shard), docs in sorted(self.packed.items()):
+            self.write(f'_names/{lang}/{shard:04d}.txt', ''.join('\x1e' + path + '\x1f' + doc for path, doc in docs))
         self.support_pages()
         self.home()
         for filename in ['app.js', 'style.css', 'CNAME', 'yandex_86cc7771ea469228.html', '2c155b3f192c4d3e9e3a0ceb8733f171.txt']:
@@ -380,7 +420,7 @@ class Builder:
         self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': n.get('k', ''), 'g': n['g'], 'origin': n.get('lang', ''), 'm': n.get('m', ''), 'url': self.href(n)} for n in self.unique]))
         if self.ads_mode == 'live' and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
-        self.write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + BASE + '/sitemap.xml\n')
+        self.write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /_names/\n\nSitemap: ' + BASE + '/sitemap.xml\n')
         self.write('.nojekyll', '')
         self.write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M27 12h10l2 7H25l2-7Z" fill="#9CC9F5"/><path d="M25 18h14l2 5H23l2-5Z" fill="#F7C7D8"/><path d="M24 23h16v28H24z" rx="7" fill="#FFDDE7" stroke="#E7A9C0" stroke-width="2"/><path d="M28 29h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M28 38h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M30 12c0-3 4-3 4 0" fill="none" stroke="#F4B85E" stroke-width="2" stroke-linecap="round"/></svg>')
         favicon = ROOT / 'favicon.ico'

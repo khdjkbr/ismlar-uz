@@ -1,0 +1,300 @@
+0|превосходный|excellent
+1|раб Вечно Живущего|servant of the Ever-Living
+2|ловкий юноша|nimble young man
+3|справедливый|just
+4|легендарный богатырь|legendary hero
+5|легендарная красавица|legendary beauty
+6|легендарный непобедимый богатырь|legendary invincible hero
+7|выделяющийся|distinguished
+8|смелый, как Али, и сильный, как лев|brave like Ali and strong as a lion
+9|дарованный Аллахом|granted by Allah
+10|друг, данный Аллахом|a friend given by Allah
+11|подаренный Аллахом|bestowed by Allah
+12|послушный сын, услышанный Аллахом|obedient son heard by Allah
+13|Аллах — мой судья|Allah is my judge
+14|ребёнок, отмеченный взором Аллаха|a child blessed by Allah's gaze
+15|раб, хранимый Аллахом|servant protected by Allah
+16|хранимый под покровительством Аллаха|kept under Allah's protection
+17|раб, восхваляющий Аллаха|servant who praises Allah
+18|хвала Аллаху|thanks be to Allah
+19|поминающий Аллаха|one who remembers Allah
+20|благодать и изобилие Аллаха|Allah's grace and abundance
+21|мудрость Аллаха|wisdom of Allah
+22|величие и честь Аллаха|glory and honour of Allah
+23|малый верный раб Аллаха|humble faithful servant of Allah
+24|помощь и победа Аллаха|help and victory of Allah
+25|милость и благосклонность Аллаха|mercy and kindness of Allah
+26|благо и дар Аллаха|blessing and gift of Allah
+27|свет Аллаха|light of Allah
+28|покровительство и защита Аллаха|refuge and protection of Allah
+29|ценимый Аллахом|cherished by Allah
+30|меч Аллаха|sword of Allah
+31|закон Аллаха|law of Allah
+32|могущество Аллаха|power of Allah
+33|милосердие и милость Аллаха|mercy and grace of Allah
+34|лев Аллаха|lion of Allah
+35|верный раб и слуга Аллаха|faithful servant and slave of Allah
+36|любимец Аллаха|beloved of Allah
+37|дар Аллаха|gift of Allah
+38|добро и щедрость Аллаха|goodness and generosity of Allah
+39|обильная милость Аллаха|abundant favour of Allah
+40|богатырь|hero
+41|цветок эмирши|flower of the amira
+42|сын эмира|son of an emir
+43|сладкий, как гранат|sweet as a pomegranate
+44|умный|intelligent
+45|сладкий, как мёд|sweet as honey
+46|воин|soldier
+47|благородный камень|precious stone
+48|знатного рода|of noble birth
+49|знатный эмирский сын|noble son of an emir
+50|знатная женщина|noble woman
+51|знатный предводитель|noble leader
+52|знатная любимая госпожа|noble beloved lady
+53|знатный писарь|noble scribe
+54|знатный и почитаемый бек|noble and honoured bek
+55|знатная госпожа|noble lady
+56|благородный предводитель из знатного сословия|noble leader of aristocratic lineage
+57|основа|foundation
+58|хранитель|guardian
+59|раб Хранящего и Оберегающего|servant of the Guardian and Preserver
+60|святой|saint
+61|прощающий грехи|forgiver of faults
+62|раб Покрывающего недостатки|servant of the One who conceals faults
+63|лучшая из женщин|the finest of women
+64|самая прекрасная и изящная из женщин|the most beautiful and graceful of women
+65|самая добрая из женщин|the kindest of women
+66|прекрасная, как луна, среди женщин|moon-like beauty among women
+67|могучий|mighty
+68|дорогой|dear
+69|дорогая госпожа|dear lady
+70|дорогой гость|dear guest
+71|дорогая и любимая дочь|dear and beloved daughter
+72|призывающий к молитве|caller to prayer
+73|имя, данное с пожеланием богатства и щедрости|name given wishing wealth and generosity
+74|дарующий|giver
+75|богатырь|valiant hero
+76|богатыри|heroes
+77|дитя весны|child of spring
+78|нежный и чистый, как весенний цветок|delicate and pure as a spring blossom
+79|только что распустившийся, как весенний цветок|freshly blossomed like a spring flower
+80|рождённый весной|born in spring
+81|цветущий, как весенний цветок|blooming like a spring flower
+82|сильный|strong
+83|благодать|blessing
+84|раб Дарующего пропитание всем|servant of the Provider of all
+85|стойкая девушка|resilient girl
+86|вечно живой|everlasting
+87|живущий вечно|living forever
+88|совершенный|perfect
+89|совершенство|perfection
+90|стабильный|steadfast
+91|счастье|happiness
+92|счастливый|fortunate
+93|счастливый|joyful
+94|счастливый|happy
+95|рождённый в счастливые мгновения|born in happy moments
+96|счастливые мгновения|happy moments
+97|правитель-завоеватель, рождённый под счастливой звездой|world-conquering ruler born under a lucky star
+98|непорочный|pure
+99|непорочная девушка-цветок|pure flower-like girl
+100|сын из рода беков|son of a bek's lineage
+101|дочь бека|daughter of a bek
+102|дорогая бека|dear beka
+103|потомок беков|descendant of beks
+104|глава беков|chief of the beks
+105|уважаемая бека из рода беков|respected lady of a bek lineage
+106|безупречный|flawless
+107|несравненная красавица|incomparable beauty
+108|подаренный дар|a given gift
+109|пятый ребёнок|fifth child
+110|украшение|ornament
+111|знающий|knowledgeable
+112|образованный|learned
+113|ловкий и непобедимый, как волк|agile and invincible as a wolf
+114|острый и крепкий, как топор|sharp and strong as an axe
+115|существующий|existing
+116|раб Явного|servant of the Manifest
+117|предводитель|leader
+118|храбрый|brave
+119|храбрая женщина|brave woman
+120|храбрый полководец|brave commander
+121|раб Богатого и Самодостаточного|servant of the Rich and Self-Sufficient
+122|богатство|wealth
+123|раб Владыки всего сущего|servant of the Ruler of all existence
+124|владыка всего мира|ruler of the whole world
+125|великий|great
+126|великий бек|great bek
+127|великий пророк|great prophet
+128|величие|greatness
+129|утоляющий жажду|quencher of thirst
+130|проворный|quick
+131|проворный молодец|quick young man
+132|сияющая красавица|radiant beauty
+133|сияющий свет|radiant light
+134|сияющий|radiant
+135|с лицом алым, как цветок|with a face rosy as a flower
+136|красавица с ясным лицом|beauty with a bright face
+137|с открытым лицом|open-faced
+138|девушка со светлым и сияющим лицом|girl with a bright and luminous face
+139|раб Обладающего безграничной мощью|servant of the One of boundless power
+140|выносливый|enduring
+141|светильник|lamp
+142|красота|beauty
+143|красивый|beautiful
+144|распустившийся, как красивый цветок|blossomed like a beautiful flower
+145|красивый сын|handsome son
+146|красивая девушка с прекрасным лицом|lovely girl with a beautiful face
+147|обладатель красивых локонов|owner of beautiful locks
+148|чертог|palace
+149|доход|income
+150|эпоха|era
+151|девонбеги (глава канцелярии)|devonbegi (head of chancery)
+152|тот, на кого не налюбуешься|one you never tire of seeing
+153|душевный покой|peace of heart
+154|мечта сердца|heart's desire
+155|задушевный друг|close friend
+156|притягивающий сердце|heart-winning
+157|озаряющий сердце|heart-illuminating
+158|очаровательного нрава|of charming nature
+159|светоч и свет веры|lamp and light of the faith
+160|добродетель и совершенство веры|virtue and perfection of the faith
+161|победа и помощь веры|victory and support of the faith
+162|краса и красота веры|beauty and grace of the faith
+163|милость и щедрость веры|grace and generosity of the faith
+164|печать веры|seal of the faith
+165|порядок и устройство веры|order and system of the faith
+166|свет и сияние веры|light and radiance of the faith
+167|стрела веры|arrow of the faith
+168|ясный довод и доказательство веры|clear proof and evidence of the faith
+169|меч веры|sword of the faith
+170|солнце веры|sun of the faith
+171|предводитель веры|leader of the faith
+172|опора и защитник веры|pillar and protector of the faith
+173|опора и поддержка веры|pillar and support of the faith
+174|полная луна веры|full moon of the faith
+175|величие и могущество веры|majesty and might of the faith
+176|зрелость и совершенство веры|maturity and perfection of the faith
+177|помощь и поддержка веры|help and support of the faith
+178|звезда веры|star of the faith
+179|друг|friend
+180|друг и покровитель-защитник|friend and protecting patron
+181|дружелюбная девушка-наперсница|friendly confidante
+182|мудрец|sage
+183|мудрая девушка|wise girl
+184|мудрый|wise
+185|мудрый и образованный бек|wise and learned bek
+186|мудрость|wisdom
+187|отважный|courageous
+188|отважный лев|courageous lion
+189|отважный богатырь|courageous hero
+190|уважаемый|respected
+191|уважаемая бека|respected beka
+192|почитаемый|honoured
+193|почитаемая бека|honoured beka
+194|почитаемая девушка|honoured girl
+195|почитаемая хозяйка дома|honoured mistress of the house
+196|владелец|owner
+197|щедрость|generosity
+198|благодетель|benefactor
+199|глава народа|head of the people
+200|правитель народа|ruler of the people
+201|сын, о котором мечтал народ|son the people longed for
+202|друг народа|friend of the people
+203|величайший|the greatest
+204|самый красивый|the most beautiful
+205|самый прекрасный сад|the most beautiful garden
+206|самая красивая|the loveliest
+207|самый лучший|the best
+208|лучшая отборная жемчужина|the finest choice pearl
+209|ловкий|agile
+210|Эр Мухаммад — смелый Мухаммад|Er Muhammad — brave Muhammad
+211|рождённый следом|born next in line
+212|следующий|follower
+213|любимый|pampered
+214|любимая и милая девушка|pampered and charming girl
+215|любимый и дорогой|pampered and beloved
+216|свободный|free
+217|свободные и великодушные люди|free and magnanimous people
+218|свобода|freedom
+219|ребёнок, оставшийся на память|child left as a keepsake
+220|Эш Мухаммад — друг Мухаммад|Esh Muhammad — friend Muhammad
+221|здоровый|healthy
+222|живой и здоровый|safe and sound
+223|воздаяние|recompense
+224|с добрыми намерениями|well-intentioned
+225|добрая девушка|kind girl
+226|небосвод|firmament
+227|радость|joy
+228|живущий в достатке|living in prosperity
+229|добродетель|virtue
+230|богатый добродетелями|rich in virtues
+231|добродетельный|virtuous
+232|рай (Фирдавс)|paradise (Firdaws)
+233|драгоценный камень бирюза|precious turquoise stone
+234|победитель|conqueror
+235|польза|benefit
+236|победа|victory
+237|открывающий врата победы и триумфа|opener of the gates of victory and triumph
+238|заботливый|caring
+239|сдерживающий гнев|one who restrains anger
+240|победоносный|victorious
+241|победоносный воин|victorious warrior
+242|раб Победоносного и Всемогущего|servant of the Victorious and Almighty
+243|нежный, как бутон|delicate as a bud
+244|жемчужина|gem
+245|красивый|lovely
+246|красивое лицо|beautiful face
+247|красивая лицом|fair-faced
+248|прекрасная возлюбленная|beautiful beloved
+249|прекрасная царица|beautiful queen
+250|прекрасная и сияющая|beautiful and radiant
+251|прекрасная и свежая девушка|beautiful and fresh girl
+252|красавица с прекрасным лицом|beauty with a lovely face
+253|царь красавиц|king of beauties
+254|красота|loveliness
+255|обладательница красоты|possessor of beauty
+256|воплощение красоты|embodiment of beauty
+257|прекрасная, как пора цветения|beautiful as the flowering season
+258|обладательница красоты, прекрасной, как цветок|possessor of flower-like beauty
+259|изящная, как цветок, и хранимая под покровительством Аллаха|graceful as a flower and kept under Allah's protection
+260|изящная, как цветок, и сладкая, как гранат|graceful as a flower and sweet as a pomegranate
+261|изящная, как цветок, и умная|graceful as a flower and intelligent
+262|изящная, как цветок, и сладкая, как мёд|graceful as a flower and sweet as honey
+263|изящная, как цветок, и знатного рода|graceful as a flower and of noble birth
+264|изящная, как цветок, и самая прекрасная из женщин|graceful as a flower and the most beautiful of women
+265|изящная, как цветок, и самая добрая из женщин|graceful as a flower and the kindest of women
+266|изящная, как цветок, и прекрасная, как луна, среди женщин|graceful as a flower and moon-like beauty among women
+267|изящная, как цветок, и дарующая|graceful as a flower and generous
+268|изящная, как цветок, нежная и чистая, как весенний цветок|graceful as a flower, delicate and pure as a spring blossom
+269|изящная, как цветок, и рождённая весной|graceful as a flower and born in spring
+270|изящная, как цветок, и цветущая, как весенний цветок|graceful as a flower and blooming like a spring flower
+271|изящная, как цветок, и вечно живая|graceful as a flower and everlasting
+272|изящная, как цветок, и счастье|graceful as a flower and a happiness
+273|изящная, как цветок, и непорочная|graceful as a flower and pure
+274|изящная, как цветок, и существующая|graceful as a flower and ever-present
+275|изящная, как цветок, и красивая|graceful as a flower and beautiful
+276|изящная, как цветок, красивая девушка с прекрасным лицом|graceful as a flower, a lovely girl with a beautiful face
+277|изящная, как цветок, и притягивающая сердце|graceful as a flower and heart-winning
+278|изящная, как цветок, и озаряющая сердце|graceful as a flower and heart-illuminating
+279|изящная, как цветок, и почитаемая|graceful as a flower and honoured
+280|изящная, как цветок, лучшая отборная жемчужина|graceful as a flower, the finest choice pearl
+281|изящная, как цветок, и ловкая|graceful as a flower and agile
+282|изящная, как цветок, и райская|graceful as a flower and heavenly
+283|изящная, как цветок, драгоценная бирюза|graceful as a flower, a precious turquoise
+284|изящная, как цветок, и полезная|graceful as a flower and beneficial
+285|изящная, как цветок, и нежная, как бутон|graceful as a flower and delicate as a bud
+286|изящная, как цветок, и красивая|graceful as a flower and lovely
+287|изящная, как цветок, и царица красавиц|graceful as a flower and queen of beauties
+288|изящная, как цветок, и сама красота|graceful as a flower and beauty itself
+289|изящная, как цветок, и обладательница красоты, как цветок|graceful as a flower, with flower-like beauty
+290|изящная, как цветок, и стройная, как цветок|graceful as a flower and slender as a flower
+291|изящная, как цветок, и с лицом-цветком|graceful as a flower and flower-faced
+292|изящная, как цветок, и красавица с лицом-цветком|graceful as a flower, a flower-faced beauty
+293|изящная, как цветок, нежная, как цветок, и почитаемая бека|graceful as a flower, delicate as a flower, an honoured beka
+294|изящная, как цветок, нежная, как цветок, и любимая дочь|graceful as a flower, delicate as a flower, a pampered daughter
+295|изящная, как цветок, чистая, как цветок, и светлая девушка|graceful as a flower, a pure and luminous girl
+296|изящная, как цветок, с лицом алым, как цветок|graceful as a flower, with a face rosy as a flower
+297|изящная, как цветок, и радостная, как цветок|graceful as a flower and joyful as a flower
+298|изящная, как цветок, и царица цветов|graceful as a flower and queen of flowers
+299|изящная, как цветок, и лучшая из цветов|graceful as a flower and the best of flowers

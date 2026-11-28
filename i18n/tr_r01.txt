@@ -1,0 +1,332 @@
+340|чистота|purity
+341|сияющий|shining
+342|сияющая удача|shining fortune
+343|с сияющим лицом|with a shining face
+344|фундамент|foundation stone
+345|статная красавица|shapely beauty
+346|достоинство|dignity
+347|близкий друг|dear friend
+348|ценный|valued
+349|ценная девушка|valued girl
+350|ценный и красивый|valued and beautiful
+351|сердце|heart
+352|украшение сердца|adornment of the heart
+353|дарующий сердцу радость|bringing joy to the heart
+354|довольство малым|contentment
+355|довольствующийся малым|content with little
+356|решительный|determined
+357|острый, как меч|sharp as a sword
+358|драгоценный|precious
+359|с драгоценными качествами|of precious virtues
+360|драгоценное сокровище|precious jewel
+361|драгоценные камни|precious stones
+362|ценный|worthy
+363|сказание|tale
+364|почитаемая бека, родившаяся с красной родинкой|honoured beka born with a red birthmark
+365|с красной родинкой|with a red beauty mark
+366|царственная бека с красной родинкой|royal beka with a red beauty mark
+367|краснолицый|rosy-cheeked
+368|сильный и отважный, как баран|strong and brave as a ram
+369|щедрый|open-handed
+370|бесстрашный|fearless
+371|бесстрашный смелый батыр|fearless brave warrior
+372|способный|capable
+373|закон|law
+374|крупный чёрный виноград; девушка с тёмными глазами|large black grape; dark-eyed girl
+375|вороной скакун|dark steed
+376|хмурый|stern-browed
+377|мощь|might
+378|могущественный|mighty
+379|раб Всемогущего и Всесильного|servant of the Almighty and All-Powerful
+380|знающий Коран наизусть|one who knows the Quran by heart
+381|строитель|builder
+382|благодать и изобилие|bounty and blessing
+383|благословенный|auspicious
+384|весёлый|cheerful
+385|весёлая девушка|cheerful girl
+386|радость|delight
+387|приносящий радость|bringer of joy
+388|девушка, приносящая радость|girl who brings joy
+389|сила|vigour
+390|солнце|sun
+391|с лицом, светлым, как солнце|with a face bright as the sun
+392|солнечный|sunny
+393|нежная, как роза «раъно»|delicate as a rose
+394|руководитель|leader
+395|сострадательный|tender-hearted
+396|благословенный сын, рождённый в месяц Раджаб|auspicious son born in the month of Rajab
+397|ясный|bright
+398|выразивший согласие|consenting
+399|пропитание|sustenance
+400|раб Расширяющего пропитание|servant of the One who expands sustenance
+401|живущий в покое и довольстве|living in comfort and ease
+402|согласие|consent
+403|воодушевление|inspiration
+404|красавица-сабинянка|Sabine beauty
+405|раб Терпеливого|servant of the Patient
+406|терпеливый|patient
+407|терпеливая женщина|patient woman
+408|символ верности|symbol of devotion
+409|преданный|devoted
+410|совершающий земной поклон|one who prostrates in prayer
+411|способность|potential
+412|царство|reign
+413|искренний|heartfelt
+414|искренний друг|sincere friend
+415|небесная высота|heavenly height
+416|пронзающий|piercing
+417|блаженство|bliss
+418|блаженный|blissful
+419|счастливый|prosperous
+420|хранитель|keeper
+421|избранный|chosen
+422|обладатель избранного сердца|owner of a chosen heart
+423|вожак|chief
+424|полководец|commander
+425|его повелитель|his master
+426|стройный, как кипарис|tall and straight as a cypress
+427|стройный, как кипарис|cypress-like
+428|щедрый|generous
+429|щедрая девушка|generous girl
+430|раб Щедрого и Великодушного|servant of the Generous and Bountiful
+431|щедрые|the generous
+432|великодушный|bounteous
+433|великодушная девушка|bounteous girl
+434|щедрый по натуре|generous by nature
+435|щедро дарующий|generous giver
+436|избранный|elected
+437|планета|planet
+438|с волшебными глазами|with magical eyes
+439|любовь|romance
+440|любимый|beloved
+441|любимая возлюбленная|beloved sweetheart
+442|чистый, как прозрачная родниковая вода|clear as spring water
+443|сострадание|compassion
+444|сострадательный|merciful
+445|благородный|honourable
+446|лев|lion
+447|из рода львов|of lion lineage
+448|смелый и могучий, как лев, Али|Ali, brave and mighty as a lion
+449|стремительный|fierce
+450|доблестный|gallant
+451|милый|sweet
+452|приятный собеседник|pleasant companion
+453|радостный эмир|joyful emir
+454|радостный|jubilant
+455|веселье|gladness
+456|знатный, как цари, бек|bek noble as kings
+457|счастливый, как цари, и высокого положения|fortunate as kings and of high rank
+458|любимый, как царское дитя|pampered like royalty
+459|царственный|royal
+460|царственная женщина|regal woman
+461|с царственным лицом|with a regal face
+462|девушка-поэтесса|poet girl
+463|несущий славу|bringer of glory
+464|славный|glorious
+465|раб Славного|servant of the Glorious
+466|слава|fame
+467|нежный, как шёлк|soft as silk
+468|благодарный|grateful
+469|благодарная и чистая женщина|grateful and pure woman
+470|благодарность|gratitude
+471|верный раб|faithful servant
+472|верный друг|loyal friend
+473|здоровый и невредимый|hale and hearty
+474|хозяин|master
+475|тихий ягнёнок|gentle lamb
+476|красавица|beauty
+477|красивая девушка|pretty girl
+478|красавица-кумир|idol of beauty
+479|красивый, как картина|pretty as a picture
+480|яркий, как созвездие Плеяды|bright as the Pleiades constellation
+481|чистая и прекрасная, как водяная лилия|pure and beautiful as a water lily
+482|взятый из воды; имя пророка|drawn from water; name of a prophet
+483|костоправ|bonesetter
+484|любимый|darling
+485|любимый раб (Бога)|beloved servant (of God)
+486|любимый друг|beloved friend
+487|любимый молодец|beloved young man
+488|любимый пророк|beloved prophet
+489|любимый и ласковый сын|beloved and affectionate son
+490|любимый спутник|beloved partner
+491|мой Бог — Аллах|my Lord is Allah
+492|известный|well-known
+493|отобранный|selected
+494|избранный|chosen one
+495|распределяющий|distributor
+496|богобоязненный|God-fearing
+497|свежая девушка|fresh-faced girl
+498|порядок и дисциплина|order and discipline
+499|аккуратный|orderly
+500|кающийся|repentant
+501|его опора|his support
+502|бек, крепкий, как железо|bek strong as iron
+503|прочный, как железо|firm as iron
+504|не имеющий равных|peerless
+505|девушка, стоящая за равенство|girl who stands for equality
+506|несравненный|incomparable
+507|девушка несравненной красоты|girl of incomparable beauty
+508|обладательница несравненной красоты|possessor of incomparable beauty
+509|несравненная красавица-кумир|incomparable idol of beauty
+510|несравненная красавица|incomparable beauty
+511|глубокие знания|deep knowledge
+512|вымоленный сын|son granted after prayer
+513|пожелание|wish
+514|мирный|peaceful
+515|мир|peace
+516|ясный|clear
+517|ясная и светлая жизнь|clear and bright life
+518|живой|alive
+519|жизнь|life
+520|прямой|straight
+521|указывающий верный путь|guide to the right path
+522|раб Указывающего верный путь|servant of the Guide
+523|находящийся на верном пути|rightly guided
+524|идущий верным путём|following the right path
+525|правдивый|outspoken
+526|полная луна|full moon
+527|полный|complete
+528|названный в честь четырёх праведных сподвижников|named after the four rightly guided companions
+529|сын, родившийся четвёртым ребёнком|son born as the fourth child
+530|четвёртая дочь; весенняя зелень|fourth daughter; spring greenery
+531|сладкоречивая и нежная, как попугай|sweet-voiced and delicate as a parrot
+532|удача|fortune
+533|с сияющей удачей|with shining fortune
+534|утренняя звезда|morning star
+535|Тош Мухаммад — твёрдый Мухаммад|Tosh Muhammad — steadfast Muhammad
+536|крепкий, как камень и сталь|strong as stone and steel
+537|вкусный|tasty
+538|проворный, как жеребёнок|nimble as a foal
+539|чистый|clean
+540|чистокровный|pure-blooded
+541|рождённый|born
+542|подарок|gift
+543|подаренный ребёнок|child given as a gift
+544|букет разных цветов|bouquet of various flowers
+545|раздающий|sharer
+546|друг-собеседник|boon companion
+547|огромный|enormous
+548|великий|exalted
+549|великий эмир Аббас|great emir Abbas
+550|предводитель высокого положения|leader of high rank
+551|величественный|majestic
+552|величественный эмир|majestic emir
+553|раб Величественного|servant of the Majestic
+554|величие|majesty
+555|доля|share
+556|надежда|hope
+557|долгожданный|hoped-for
+558|жизнь|lifetime
+559|долголетний|long-lived
+560|учитель|teacher
+561|с выдающимися качествами|of outstanding virtues
+562|его опора|his pillar
+563|превосходство|superiority
+564|гармоничный|harmonious
+565|живущий долго|one who lives long
+566|пусть живёт долго|may he live long
+567|верный|faithful
+568|верная; имя матери верующих|faithful; name of a mother of the believers
+569|почтенная женщина, родившаяся раньше срока|venerable woman born before her time
+570|родившаяся раньше срока; мать первых верующих|born before her time; mother of the first believers
+571|родина|homeland
+572|патриот|patriot
+573|дочь визирши|daughter of a vizier's wife
+574|совесть|conscience
+575|величавый|dignified
+576|посредник|intermediary
+577|отец народов|father of nations
+578|безопасный|safe and secure
+579|слуга|servant
+580|воля и желание|will and desire
+581|состоятельный сын, родившийся с родинкой|prosperous son born with a birthmark
+582|благословенная девушка, родившаяся с родинкой|blessed girl born with a birthmark
+583|благословенный юноша с родинкой|blessed youth with a birthmark
+584|с родинкой|with a beauty mark
+585|хозяйка дома|mistress of the house
+586|госпожа|lady
+587|почитаемый, как ханы|honoured like khans
+588|глава ханов и эмиров|head of khans and emirs
+589|дочь хана|daughter of a khan
+590|благо, дарованное Богом|blessing granted by God
+591|ребёнок, подаренный Богом|child gifted by God
+592|сын, отмеченный взором Бога|son blessed by God's gaze
+593|стройный, как финиковая пальма|slender as a date palm
+594|радостный|glad
+595|благоухающий цветник|fragrant flower garden
+596|благоуханный|fragrant
+597|душистый базилик|fragrant basil
+598|добронравный|good-natured
+599|обходительный|courteous
+600|вестник, несущий добрую весть|messenger bearing good news
+601|единственный|only one
+602|раб Единственного|servant of the One
+603|единственная дочь|only daughter
+604|единственная жемчужина|unique pearl
+605|свежий, как зелёный луг|fresh as a green meadow
+606|новый день|new day
+607|молодой месяц|new moon
+608|нежная, как молодой месяц|delicate as a new moon
+609|близкий наперсник|close confidant
+610|раб Творца|servant of the Creator
+611|выживший|survivor
+612|с хорошими качествами|of good qualities
+613|девушка из хорошего рода|girl of good lineage
+614|благонравный|well-behaved
+615|добро|goodness
+616|творящий добро|doer of good
+617|приносящий добро|bringer of goodness
+618|непобедимый|invincible
+619|непобедимый батыр|invincible warrior
+620|побеждающий|overcomer
+621|лидер|leader
+622|зрелый|mature
+623|зрелость|maturity
+624|хищная птица|bird of prey
+625|наставник, указывающий путь|guiding leader
+626|тигр|tiger
+627|вожатый|guide
+628|рождённый в пути|born on the road
+629|исполнившееся желание, ставшее спутником|wish fulfilled that became a companion
+630|память|memento
+631|одинокий|solitary
+632|приятный|pleasant
+633|приятный спутник|pleasant companion
+634|приятная девушка|pleasant girl
+635|приятный собеседник|agreeable conversationalist
+636|приятный и непорочный|pleasant and pure
+637|приятный и обаятельный|pleasant and charming
+638|милашка|sweetie
+639|милая красавица|sweet beauty
+640|понравившаяся девушка|girl who was liked
+641|помощь|help
+642|помощник|assistant
+643|озарённый|illuminated
+644|освещающий|enlightening
+645|яркий|vivid
+646|светлый|bright one
+647|со светлым лицом|light-faced
+648|красавица со светлым лицом|light-faced beauty
+649|молодой|young
+650|юная девушка|young girl
+651|высокого положения|of high rank
+652|раб Высокого и Великого|servant of the Most High and Great
+653|сияющий, как звезда|radiant as a star
+654|мягкосердечный|soft-hearted
+655|страна|country
+656|глава страны|head of the country
+657|достижение|achievement
+658|несравненная, как столепестковая роза|matchless as a hundred-petal rose
+659|полнолицый|full-faced
+660|триумф|triumph
+661|одерживающий победу|winner
+662|обретающий триумф|triumphant
+663|время|time
+664|золотистый|golden-coloured
+665|поминающий (Бога)|one who remembers God
+666|убранство|adornment
+667|изобильный|abundant
+668|сообразительный|perceptive
+669|сияющая, как звезда Зухра (Венера)|shining like the star Zuhra (Venus)
+670|проницательный|astute
+671|драгоценная и прекрасная, как изумруд|precious and lovely as an emerald

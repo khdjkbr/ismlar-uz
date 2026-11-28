@@ -1,0 +1,340 @@
+0|нежная, как цветок|delicate as a flower
+1|стройная, как цветок|slender as a flower
+2|с лицом-цветком|flower-faced
+3|красавица с лицом-цветком|flower-faced beauty
+4|нежная, как цветок, и почитаемая бека|delicate as a flower and an honoured beka
+5|нежная, как цветок, и любимая дочь|delicate as a flower and a pampered daughter
+6|чистая, как цветок, и светлая девушка|a girl pure as a flower and luminous
+7|с лицом алым, как цветок|with a face rosy as a flower
+8|радостный, как цветок|joyful as a flower
+9|царица цветов|queen of flowers
+10|лучший из цветов|the best of flowers
+11|цветник|flower garden
+12|безгрешность|innocence
+13|спутник|companion
+14|сочувствующий|compassionate friend
+15|восхваляемый|praised
+16|раб Дарующего всё|servant of the Giver of all
+17|попутчик|fellow traveller
+18|довод истины|proof of truth
+19|борец за истину|fighter for truth
+20|правдивый|truthful
+21|приверженец истины|devoted to the truth
+22|справедливый|righteous
+23|девушка, которой всё по силам|girl who can handle anything
+24|всесторонне совершенная девушка|girl perfect in every way
+25|всесторонне зрелый|well-rounded
+26|подвижный|active
+27|наделённый жизнью|granted life
+28|отважный, как святой Али|courageous like Hazrat Ali
+29|раб Ни в чём не нуждающегося|servant of the One who needs nothing
+30|мудрость|wisdom
+31|раб Мудрого|servant of the All-Wise
+32|великодушный|magnanimous
+33|защита|protection
+34|защитник|protector
+35|его защитник|his protector
+36|защищённый|protected
+37|защищённый ребёнок|protected child
+38|покровитель|patron
+39|раб Покровителя и Друга|servant of the Patron and Friend
+40|правитель|ruler
+41|свободный|free-born
+42|уважение|respect
+43|достойный уважения|worthy of respect
+44|девушка, достойная уважения|girl worthy of respect
+45|уважаемая бека|esteemed beka
+46|уважаемая и почитаемая госпожа|esteemed and respected lady
+47|красота|beauty of face
+48|украшение красоты|adornment of beauty
+49|обладатель красоты|possessor of beauty
+50|красота и прелесть|beauty and charm
+51|воплощение скромности|embodiment of modesty
+52|молящийся|worshipper
+53|набожная девушка|devout girl
+54|целомудренный|chaste
+55|творческое вдохновение|creative inspiration
+56|быстрый|swift
+57|учёный|learned
+58|божественная благодать|divine blessing
+59|мольба|supplication
+60|уверовавший|believer
+61|дар|present
+62|жемчуг|pearl
+63|целеустремлённый|aspiring
+64|дисциплинированный|disciplined
+65|шёлк|silk
+66|волевой|strong-willed
+67|доверие|trust
+68|надёжный|reliable
+69|надёжный верующий|devout believer
+70|талантливый|talented
+71|покорность|obedience
+72|послушный|obedient
+73|искренний|sincere
+74|хозяйка своей воли|mistress of her own will
+75|последователь|follower
+76|царь мира|king of the world
+77|покоритель мира|conqueror of the world
+78|лидер общины|community leader
+79|райский сад|garden of paradise
+80|смелый|bold
+81|смелая царица|bold queen
+82|смелый богатырь|bold hero
+83|смелый герой|bold champion
+84|смелый полководец|bold commander
+85|смелый лев|bold lion
+86|смелый и отважный|bold and courageous
+87|смельчаки|the brave
+88|серьёзный|serious
+89|кудрявый|curly-haired
+90|пылкий|ardent
+91|дорогой, как душа|dear as one's soul
+92|обаятельный|charming
+93|знатная девушка, родившаяся в пятницу|noble girl born on Friday
+94|рождённый в пятницу|born on Friday
+95|голубь; имя пророка|dove; name of a prophet
+96|редкий|rare
+97|щедрый|bountiful
+98|красавица с большими чёрными глазами|beauty with large dark eyes
+99|прощение|forgiveness
+100|прощающий|forgiving
+101|раб Прощающего|servant of the Forgiving
+102|статный|well-built
+103|дающий простор|one who gives abundance
+104|раб Расширяющего|servant of the Expander
+105|острый|sharp
+106|острый меч; меч святого Али|sharp sword; the sword of Hazrat Ali
+107|с надеждой, что следующий ребёнок будет сыном|wishing the next child to be a son
+108|пусть следующим будет сын|may the next one be a son
+109|отлучённый от груди|weaned
+110|помощник|helper
+111|притягательный|endearing
+112|радость души|joy of the soul
+113|успокаивающий душу|soothing to the soul
+114|утешение души|comfort for the soul
+115|украшающий душу|adorning the soul
+116|ласкающий душу|caressing the soul
+117|пленяющий душу|captivating the soul
+118|пленяющая возлюбленная|captivating beloved
+119|с душой, чистой как луна|with a soul pure as the moon
+120|с радостной душой|glad-hearted
+121|чистый душой|pure-hearted
+122|пригожий|comely
+123|пригожая и любимая девушка|comely and beloved girl
+124|девушка с чарующими глазами|girl with enchanting eyes
+125|сила|strength
+126|сильный|powerful
+127|чистый, как серебро|pure as silver
+128|борец|wrestler
+129|долгожданный друг|long-awaited friend
+130|пылающий|burning
+131|сострадательный|sympathetic
+132|изящество|grace
+133|изящный|graceful
+134|изящная красавица|graceful beauty
+135|изящная девушка|graceful girl
+136|красивый, как тюльпан|beautiful as a tulip
+137|с лицом алым, как тюльпан|with a face red as a tulip
+138|любезный|gracious
+139|одобренный|approved
+140|просвещённый|enlightened
+141|поддержка|support
+142|восхваляемый|the praised one
+143|очаровывающий|enchanting
+144|очаровательная девушка|charming girl
+145|дарующий прощение|granting pardon
+146|царица|queen
+147|довольный|content
+148|удовлетворение|satisfaction
+149|вечно живущий|eternally living
+150|цель|aim
+151|достигший цели|one who reached the goal
+152|восхвалённый|praised
+153|достойный похвалы|praiseworthy
+154|прославленный|glorified
+155|раб Достохвального|servant of the Praiseworthy
+156|отважный богатырь|valiant champion
+157|храбрецы|the valiant
+158|предводитель храбрецов|leader of the brave
+159|милость|mercy
+160|милосердная девушка|merciful girl
+161|жемчужина|pearl
+162|зерно жемчуга|a single pearl
+163|факел|torch
+164|знаменитый|famous
+165|советник|adviser
+166|нежный цветок|tender flower
+167|нежный утренний ветерок|gentle morning breeze
+168|приятный|delightful
+169|гостеприимство|hospitality
+170|любовь|love
+171|добрый|kind
+172|раб Милостивого|servant of the Merciful
+173|воплощение благодарности|embodiment of gratitude
+174|звезда Марс|the planet Mars
+175|обладательница несравненной красоты|possessor of matchless beauty
+176|обладательница несравненной красоты и изящества|possessor of matchless beauty and grace
+177|почтенная женщина|venerable woman
+178|дарующий обильные блага|giver of abundant blessings
+179|изобилие|abundance
+180|подходящий|suitable
+181|благословенная девушка|blessed girl
+182|воплощение любви|embodiment of love
+183|благородный и смелый, как Мухаммад и Али|noble and brave like Muhammad and Ali
+184|юноша из рода почтенных ходжей|young man from a family of venerable khojas
+185|совершенный эмир|perfect emir
+186|мягкий|gentle
+187|мягкость|gentleness
+188|священный порог|sacred threshold
+189|священный город; в честь Медины|holy city; in honour of Medina
+190|наставник|mentor
+191|желание|wish
+192|сын, ставший исполнением желания|son who fulfilled a wish
+193|достигающий желаемого|one who attains his wishes
+194|чистый|clear
+195|чистая жизнь|pure life
+196|с чистыми намерениями|with pure intentions
+197|обладатель чистого сердца|owner of a pure heart
+198|крепкий|firm
+199|независимый|independent
+200|изысканный|refined
+201|благоухающая и скромная, как нежная фиалка|fragrant and modest as a delicate violet
+202|знатная девушка, изящная, как бутон|noble girl, graceful as a bud
+203|изысканная красота|refined beauty
+204|маленький изящный цветок|small delicate flower
+205|изящная девушка|refined girl
+206|спасение|salvation
+207|стройная, как нарцисс, девушка|girl shapely as a narcissus
+208|ниспосланный судьбой|granted by fate
+209|благо|bounty
+210|редкостный|uncommon
+211|честь|honour
+212|благочестивый|honourable
+213|честная девушка|honourable girl
+214|раздающий хлеб|one who shares bread
+215|уникальный|unique
+216|кокетливый|coquettish
+217|нежный|tender
+218|с нежной душой|tender-hearted
+219|нежный и непорочный|tender and pure
+220|нежная и любимая красавица|tender and pampered beauty
+221|нежность|tenderness
+222|утончённый|sensitive
+223|влиятельный бек|influential bek
+224|свет|light
+225|факел, излучающий свет|torch that spreads light
+226|красавица, излучающая свет|beauty who radiates light
+227|лучезарный|luminous
+228|с лучезарным лицом|with a luminous face
+229|лучезарное сияние|luminous brightness
+230|озаряющий|illuminating
+231|его свет|his light
+232|лучи света|rays of light
+233|светлый|bright
+234|со светлым лицом|bright-faced
+235|светлый и ясный бек|bright and clear-minded bek
+236|край|land
+237|луна четырнадцатого дня|moon of the fourteenth day
+238|образованный|educated
+239|рождённый в «рубашке»|born with a caul
+240|преемник|successor
+241|очень добрый|very kind
+242|раб Всемилостивого|servant of the Most Compassionate
+243|раб Всемилосердного|servant of the Most Merciful
+244|острый|keen
+245|обладатель острого ума|possessor of a sharp mind
+246|несравненная красавица|matchless beauty
+247|авторитет|prestige
+248|нераскрывшийся бутон цветка|unopened flower bud
+249|с открытым лицом|cheerful-faced
+250|ясное доказательство|clear proof
+251|девушка с открытой душой|open-hearted girl
+252|с открытым лицом|open-faced
+253|обычай|custom
+254|справедливый|fair
+255|воспитанная девушка|well-mannered girl
+256|сияющий, как солнце|shining like the sun
+257|предостерегающий|warner
+258|дочь, дорогая семье, как сын|daughter as dear to the family as a son
+259|учёный|scholar
+260|учёный правитель|scholarly ruler
+261|высокий|lofty
+262|госпожа высокого положения|lady of high rank
+263|благородный|noble
+264|легендарное существо, не горящее в огне|legendary creature that does not burn in fire
+265|приветствуемый|acclaimed
+266|достойный рукоплесканий|worthy of applause
+267|золото|gold
+268|украшенный золотом|adorned with gold
+269|драгоценный, как золото|precious as gold
+270|удачливый|lucky
+271|невредимый|safe
+272|остался невредим|he stayed safe
+273|пусть будет невредим|may he be safe
+274|пусть выживет|may he survive
+275|остающийся невредимым|one who stays safe
+276|хранитель доверенного|keeper of trusts
+277|верный доверенному|faithful to what is entrusted
+278|благополучие|well-being
+279|мать|mother
+280|белолицый|fair-faced
+281|разумный|sensible
+282|разумный вождь|wise chieftain
+283|разумная|sensible woman
+284|идущий следом|one who walks behind
+285|превосходящий|surpassing
+286|долгожданный бек|long-awaited bek
+287|мечта|dream
+288|долгожданный|long-awaited
+289|желанный ребёнок|longed-for child
+290|достигший своей мечты|one who fulfilled their dream
+291|влюблённый|lover
+292|звезда на небе|star in the sky
+293|легко достигнутый|easily attained
+294|покой|tranquillity
+295|Отабек|Otabek
+296|желанная мечта отца|father's cherished wish
+297|прославленный|renowned
+298|прекрасная, как луна, и изящная, как цветок|beautiful as the moon and graceful as a flower
+299|лунный свет|moonlight
+300|ясный и прозрачный, как лунный свет|bright and clear as moonlight
+301|луноликая|moon-faced
+302|прекрасная, как луна|beautiful as the moon
+303|прекрасная, как луна, пери|fairy beautiful as the moon
+304|девушка, прекрасная, как луна|girl beautiful as the moon
+305|светлый, как луна|bright as the moon
+306|сияющий, как луна|shining like the moon
+307|красавица, сияющая, как луна|beauty shining like the moon
+308|пусть наша дочь, как луна, будет жива|may our moon-like daughter live
+309|несравненная красавица, как луна и цветок|matchless beauty like the moon and a flower
+310|светлая, как луна, девушка|girl bright as the moon
+311|светлый|moonlit
+312|лунное сияние|moonlight radiance
+313|свободный|liberated
+314|опрятная|neat
+315|богатырь|champion
+316|воздержанный|abstinent
+317|подобная пери|fairy-like
+318|из рода пери|of fairy lineage
+319|сын, отмеченный взором Всевышнего или святых|son blessed by the gaze of the Almighty or saints
+320|сияющий, как звёзды Плеяды|shining like the Pleiades
+321|потомок пророка|descendant of the Prophet
+322|сунна пророка|Sunnah of the Prophet
+323|счастье, написанное на роду|happiness written in destiny
+324|передовой|pioneer
+325|его предводитель|his leader
+326|тайно хранимый|secretly cherished
+327|сын, отмеченный взором святых старцев|son blessed by the gaze of holy elders
+328|верный слуга святых старцев|faithful servant of holy elders
+329|крепкий, как сталь|strong as steel
+330|падишах|king
+331|дочь падишаха|daughter of a king
+332|почитаемый по-царски|royally honoured
+333|чистый|pure
+334|непорочный|immaculate
+335|с чистыми помыслами|with pure thoughts
+336|дервиш с чистым сердцем|pure-hearted dervish
+337|чистая девушка|pure girl
+338|чистая; имя дочерей Пророка|pure; a name of the Prophet's daughters
+339|самый чистый|the purest
