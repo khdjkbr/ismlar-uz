@@ -479,8 +479,10 @@ function appendCoreSitemapUrls(xml) {
   const entries = paths.filter((path) => !existing.has(`https://bolagaism.uz${path}`)).map((path) => `<url><loc>https://bolagaism.uz${path}</loc></url>`);
   return entries.length ? xml.replace('</urlset>', `${entries.join('')}</urlset>`) : xml;
 }
+// /sitemap.xml is a static index built by build_site.py; this worker part serves only
+// /sitemap-content.xml: articles, videos and collections that live in the admin database.
 async function publicSitemap(request, env) {
-  const asset = await env.ASSETS.fetch(request); if (!asset.ok) return null;
+  const asset = { ok: true, text: async () => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>' };
   if (!env.DB) return new Response(appendCoreSitemapUrls(await asset.text()), { status: 200, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300' } });
   try {
     let xml = await asset.text();
@@ -518,7 +520,7 @@ export default { async fetch(request, env) {
   { const page = await packedNamePage(request, env, url); if (page) return page; }
   // Russian and English pages are fully static; the Uzbek video/article blocks are not injected there.
   if (url.pathname.startsWith('/ru/') || url.pathname.startsWith('/en/') || url.pathname === '/ru' || url.pathname === '/en') return env.ASSETS.fetch(request);
-  if (url.pathname === '/sitemap.xml') { const dynamic = await publicSitemap(request, env); if (dynamic) return dynamic; }
+  if (url.pathname === '/sitemap-content.xml') { const dynamic = await publicSitemap(request, env); if (dynamic) return dynamic; }
   if (url.pathname.startsWith('/ism/')) {
     const asset = await env.ASSETS.fetch(request);
     if (asset.status !== 404) return asset;

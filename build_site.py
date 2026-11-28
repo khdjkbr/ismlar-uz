@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-from seo_enrich import NameIndex, clean_slug, to_cyrillic
+from seo_enrich import NameIndex, clean_slug, fit_desc, fit_title, to_cyrillic
 import site_i18n as i18n
 from i18n_pages import LocalizedPages
 
@@ -261,7 +261,7 @@ class Builder(LocalizedPages):
             filename = path.lstrip('/') + 'index.html' if path.endswith('/') else path.lstrip('/')
             self.write(filename, doc)
         if not noindex:
-            self.urls.append((path, modified))
+            self.urls.append((path, modified, lang))
 
     def tile(self, item):
         return f'<a class="catalog-name concept-name {item["g"]}" href="{esc(self.href(item))}"><span class="name-initial" aria-hidden="true">{esc(item["l"][0])}</span><h2>{esc(item["l"])}</h2><p>{esc(item.get("m", ""))}</p><small>{esc(item.get("lang", ""))}</small><span class="read-more">Ism haqida batafsil →</span></a>'
@@ -280,7 +280,7 @@ class Builder(LocalizedPages):
             body = f'<section class="catalog-top"><span class="eyebrow">Ismlar katalogi</span><h1>{esc(label)}</h1><p>{len(group):,} ta ism: ma’nosi va kelib chiqishini solishtiring. Harfni tanlang yoki qidiruvdan foydalaning.</p>{self.alphabet(gender)}</section>' + self.search_form()
             featured = [n for n in group if key(n) in self.editorial]
             body += '<section><h2>Ko‘nglingizga yaqin ismni toping</h2><div class="concept-names">' + ''.join(self.tile(n) for n in featured) + '</div></section>' + (ROOT / 'seo/guide.html').read_text(encoding='utf-8')
-            self.page('/' + slug + '/', label + ' va ma’nolari | Bolagaism.uz', label + ': harflar bo‘yicha katalog, ma’nosi va kelib chiqishi.', body, [('Bosh sahifa', '/'), (label, '/' + slug + '/')], gender, alternates={l: i18n.ROUTES[l][gender] for l in i18n.LANGS})
+            self.page('/' + slug + '/', label + ' va ma’nolari | Bolagaism.uz', fit_desc([label + ': alifbo bo‘yicha katalog.', 'Har bir ismning ma’nosi, kelib chiqishi va yozilishi, o‘xshash ismlar va qidiruv.', 'Farzandingizga ma’noli ism tanlang.']), body, [('Bosh sahifa', '/'), (label, '/' + slug + '/')], gender, alternates={l: i18n.ROUTES[l][gender] for l in i18n.LANGS})
             buckets = defaultdict(list)
             for item in group:
                 buckets[first_letter(item['l'])].append(item)
@@ -303,7 +303,11 @@ class Builder(LocalizedPages):
                         url = root if p == 1 else root + f'sahifa/{p}/'
                         body += f'<span aria-current="page">{p}</span>' if p == page else f'<a href="{url}">{p}</a>'
                     body += '</nav>'
-                    self.page(path, title + (f' — {page}-sahifa' if page > 1 else '') + ' | Bolagaism.uz', f'{title}. {page}-sahifa: ' + ', '.join(n['l'] for n in visible[:5]) + ' va boshqa ismlar.', body, [('Bosh sahifa', '/'), (label, '/' + slug + '/'), (letter + (f' · {page}' if page > 1 else ''), path)], gender, alternates={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/')}, switch={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/'), 'ru': i18n.ROUTES['ru'][gender]})
+                    short = f'{letter} harfi bilan {label.lower()}'
+                    sfx = f', {page}-sahifa' if page > 1 else ''
+                    meta_title = fit_title(f'{short}{sfx} | Bolagaism.uz', f'{short}{sfx}', f'{letter} harfi: {label.lower()}{sfx}')
+                    meta_desc = fit_desc([f'{title}: {len(items)} ta ism ma’nosi va kelib chiqishi.', (f'{page}-sahifa: ' if page > 1 else '') + ', '.join(n['l'] for n in visible[:6]) + ' va boshqalar.'], ['Bolagaism.uz — o‘zbek ismlari katalogi.'])
+                    self.page(path, meta_title, meta_desc, body, [('Bosh sahifa', '/'), (label, '/' + slug + '/'), (letter + (f' · {page}' if page > 1 else ''), path)], gender, alternates={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/')}, switch={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/'), 'ru': i18n.ROUTES['ru'][gender]})
 
     def name_link(self, item, label=None):
         return f'<a href="{esc(self.href(item))}">{esc(label or item["l"])}</a>'
@@ -353,22 +357,22 @@ class Builder(LocalizedPages):
             entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': cyrillic, 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
             faq_schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
             indexed = k in self.editorial or self.source_policy.get('global_source_applies', False)
-            description = f'{name} ismining ma’nosi: {entry["meaning"]} Kelib chiqishi: {entry["origin"]}. Kirillcha: {cyrillic}.'
-            if len(description) > 200:
-                description = description[:197].rsplit(' ', 1)[0] + '…'
-            self.page(path, name + ' ismining ma’nosi' + (' — ' + group if k not in self.editorial else '') + ' | Bolagaism.uz', description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema], alternates=self.name_alternates(k))
+            description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}', f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
+                                   ['Bolagaism.uz — o‘zbek ismlari katalogi.', 'Farzandingizga ma’noli ism tanlang.'])
+            title = fit_title(f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
+            self.page(path, title, description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema], alternates=self.name_alternates(k))
 
     def support_pages(self):
         self.page('/qidiruv/', 'Ism qidirish | Bolagaism.uz', 'Ismlar katalogidan qidiring.', '<h1>Ism qidirish</h1><form class="search-panel" action="/qidiruv/"><label for="name-search">Ismni yozing</label><input id="name-search" name="q" type="search" autocomplete="off" placeholder="Masalan: Muhammad" aria-describedby="search-status"><div class="search-filters"><label>Jinsi <select id="filter-gender" name="gender"><option value="">Barchasi</option><option value="m">O‘g‘il bola</option><option value="f">Qiz bola</option></select></label><button type="reset" class="nav-pill">Tozalash</button></div><noscript><p>Qidiruv uchun JavaScript kerak. <a href="/ogil-bola-ismlari/">Alifbo katalogidan foydalaning</a>.</p></noscript></form><p class="search-status" id="search-status" role="status"></p><div id="search-results" class="name-list"></div><button class="nav-pill" id="search-more" hidden>Yana 50 ta</button>', noindex=True, switch={l: i18n.ROUTES[l]['search'] for l in i18n.LANGS})
         self.page('/tanlangan/', 'Tanlangan ismlar | Bolagaism.uz', 'Saqlangan ismlar ro‘yxati.', '<h1>Tanlangan ismlar</h1><p>Tanlangan ismlar shu brauzerda saqlanadi. Brauzer ma’lumotlari tozalansa, ro‘yxat o‘chadi.</p><p id="favorite-status" role="status"></p><div id="favorite-results" class="name-list"></div><noscript><p>Tanlangan ismlarni ko‘rish uchun JavaScript kerak.</p></noscript>', noindex=True, switch={l: i18n.ROUTES[l]['fav'] for l in i18n.LANGS})
-        self.page('/maqolalar/', 'Foydali maqolalar | Bolagaism.uz', 'Ism tanlash va o‘zbek ismlari haqida foydali maqolalar.', '<section class="paper readable"><span class="eyebrow">Foydali maqolalar</span><h1>Ism tanlash bo‘yicha maqolalar</h1><p>Farzandingiz uchun ism tanlashda yordam beradigan tavsiyalar va tushuntirishlar.</p><div class="related-grid"><a class="catalog-tile" href="/maqolalar/ism-tanlash/"><strong>Farzandga ism tanlash</strong><span>Ism ma’nosi, talaffuzi va yozilishini solishtirish bo‘yicha amaliy yo‘riqnoma.</span></a></div></section>', [('Bosh sahifa', '/'), ('Maqolalar', '/maqolalar/')])
+        self.page('/maqolalar/', 'Foydali maqolalar | Bolagaism.uz', 'Ism tanlash va o‘zbek ismlari haqida foydali maqolalar: ma’no, talaffuz va yozilishni solishtirish bo‘yicha ota-onalar uchun maslahatlar.', '<section class="paper readable"><span class="eyebrow">Foydali maqolalar</span><h1>Ism tanlash bo‘yicha maqolalar</h1><p>Farzandingiz uchun ism tanlashda yordam beradigan tavsiyalar va tushuntirishlar.</p><div class="related-grid"><a class="catalog-tile" href="/maqolalar/ism-tanlash/"><strong>Farzandga ism tanlash</strong><span>Ism ma’nosi, talaffuzi va yozilishini solishtirish bo‘yicha amaliy yo‘riqnoma.</span></a></div></section>', [('Bosh sahifa', '/'), ('Maqolalar', '/maqolalar/')])
         self.page('/404.html', 'Sahifa topilmadi | Bolagaism.uz', 'Sahifa topilmadi.', '<div class="paper"><span class="eyebrow">404</span><h1>Sahifa topilmadi</h1><p>Manzil o‘zgargan yoki xato yozilgan bo‘lishi mumkin.</p><div class="action-row"><a class="primary" href="/qidiruv/">Ism qidirish</a><a href="/">Bosh sahifa</a></div></div>', noindex=True)
         body = '''<article class="paper readable"><h1>Ismlar ma’nosi: manbalar va tekshirish</h1><p>Bolagaism.uz ismlarni tanlash va ularning ma’nosini solishtirish uchun yaratilgan. Katalogdagi o‘zbek ismlari ma’no va kelib chiqish bo‘yicha «O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007 nashridan ma’lumotnoma asosi sifatida foydalanadi.</p><h2>Ma’lumotlar qanday tayyorlanadi?</h2><p>Kitobdagi ma’nolar sayt uchun qisqa va tushunarli o‘zbekcha shaklda qayta bayon qilinadi; matn so‘zma-so‘z ko‘chirilmaydi. Ism sahifalarining pastida umumiy bibliografik manba kichik yozuvda ko‘rsatiladi. Ayrim tahririy sahifalarda qo‘shimcha ochiq manbalar bilan solishtirish ham berilgan.</p><h2>Izoh qanday tayyorlanadi?</h2><p>Ma’no, kelib chiqishi va yozilish variantlari alohida ko‘rsatiladi. Bahsli etimologiya taxmin sifatida bayon qilinadi. Ismdan kelib chiqib bolaning fe’l-atvori yoki kelajagi haqida xulosa qilinmaydi.</p><h2>Tuzatish yuborish</h2><p>Xato ko‘rsangiz, ismni, taklif etilgan tuzatishni va manba havolasini <a href="/contact.html">aloqa sahifasi orqali</a> yuboring.</p></article>'''
-        self.page('/manbalar/', 'Manbalar va tekshirish usuli | Bolagaism.uz', 'Ismlar izohining manbalari, tekshirish usuli va tuzatish yuborish.', body, [('Bosh sahifa', '/'), ('Manbalar', '/manbalar/')])
+        self.page('/manbalar/', 'Manbalar va tekshirish usuli | Bolagaism.uz', 'Ismlar izohining manbalari: Begmatov E.A. «O‘zbek ismlari ma’nosi» (2007), ma’lumotlarni tekshirish usuli va xato haqida xabar berish tartibi.', body, [('Bosh sahifa', '/'), ('Manbalar', '/manbalar/')])
         body = '''<article class="paper readable"><span class="eyebrow">Ota-onalar uchun</span><h1>Farzandingizga ism tanlash</h1><p>Ism tanlashda oilangiz uchun muhim bo‘lgan ma’no, qulay talaffuz va yozilishni birgalikda ko‘rib chiqing. Quyidagi oddiy tartib variantlarni solishtirishga yordam beradi.</p><section><h2>Avval kichik ro‘yxat tuzing</h2><p>Bir necha yoqqan ismni tanlanganlarga qo‘shing. Har birining ma’nosini o‘qing va sizga aynan nimasi yoqqanini yozib qo‘ying. Ma’nosi muhim bo‘lsa, uning manbasi borligini ham tekshiring.</p></section><section><h2>Familiya bilan birga ayting</h2><p>Ismni familiya bilan ovoz chiqarib aytib ko‘ring. Kundalik murojaatda talaffuzi sizga qulaymi? Oila a’zolari uni qanday qisqartirishini ham muhokama qilishingiz mumkin.</p></section>'''
         body += self.ad('article_after_section')
         body += '''<section><h2>Yozilish variantlarini solishtiring</h2><p>Lotin va kirill yozuvida ishlatadigan shaklingizni oldindan kelishib oling. Bir ism turli tillarda turlicha yozilishi mumkin; o‘xshash yozilgan barcha ismlar bir xil ma’noni anglatmaydi.</p></section><section><h2>Tanlovni birgalikda muhokama qiling</h2><p>Yoqtirgan ismingiz sahifasini Telegram orqali yaqinlaringizga yuborishingiz mumkin. Tanlanganlar shu brauzerda saqlanadi, shuning uchun yakuniy ro‘yxatingizni alohida yozib qo‘yish foydali.</p></section><div class="action-row"><a href="/ogil-bola-ismlari/">O'g'il bolalar ismlari</a><a href="/qiz-bola-ismlari/">Qiz bolalar ismlari</a></div></article>'''
-        self.page('/maqolalar/ism-tanlash/', 'Farzandga ism tanlash: amaliy yo‘riqnoma | Bolagaism.uz', 'Ismlarni ma’nosi, talaffuzi va yozilishi bo‘yicha solishtirish uchun amaliy yo‘riqnoma.', body, [('Bosh sahifa', '/'), ('Ism tanlash', '/maqolalar/ism-tanlash/')])
+        self.page('/maqolalar/ism-tanlash/', 'Farzandga ism tanlash: amaliy yo‘riqnoma | Bolagaism.uz', 'Farzandga ism tanlash: ma’no, talaffuz va yozilishni solishtirish, familiya bilan uyg‘unligini tekshirish va oila bilan kelishish bo‘yicha yo‘riqnoma.', body, [('Bosh sahifa', '/'), ('Ism tanlash', '/maqolalar/ism-tanlash/')])
 
     def home(self):
         self.legacy_home()
@@ -377,7 +381,7 @@ class Builder(LocalizedPages):
         body += '<section><div class="section-heading-concept"><div><h2>Ko‘nglingizga yaqin ismni toping</h2><p>Har bir ism ortida o‘ziga xos ma’no bor.</p></div><a href="/tanlangan/">♡ Tanlanganlar</a></div><div class="concept-names">' + featured + '</div></section>'
         body += self.ad('home_after_guide') + (ROOT / 'seo/guide.html').read_text(encoding='utf-8')
         body += '<script>if(location.search){const p=new URLSearchParams(location.search);if(p.has("ism")||p.has("jins")){location.replace("/legacy/"+location.search)}else if(p.has("q")){location.replace("/qidiruv/"+location.search)}}</script>'
-        self.page('/', "O'zbek ismlari ma’nosi va kelib chiqishi | Bolagaism.uz", 'Farzandingiz uchun ism tanlang: o‘g‘il va qiz bolalar ismlari, ma’nolari va alifbo katalogi.', body, alternates={l: i18n.ROUTES[l]['home'] for l in i18n.LANGS})
+        self.page('/', "O'zbek ismlari ma’nosi va kelib chiqishi | Bolagaism.uz", '11 700 dan ortiq o‘zbek ismlarining ma’nosi va kelib chiqishi: o‘g‘il va qiz bolalar ismlari, alifbo katalogi, qidiruv va tanlanganlar. Ma’noli ism tanlang.', body, alternates={l: i18n.ROUTES[l]['home'] for l in i18n.LANGS})
 
     def legacy_home(self):
         source = (ROOT / 'index.html').read_text(encoding='utf-8')
@@ -411,6 +415,45 @@ class Builder(LocalizedPages):
             source = source.replace(f'href="{filename}"', f'href="/{filename}"')
         self.write('legacy/index.html', source)
 
+    def llms_txt(self):
+        """Guide for AI assistants and answer engines (https://llmstxt.org)."""
+        boys = sum(n['g'] == 'm' for n in self.unique)
+        girls = len(self.unique) - boys
+        examples = [self.by_key[k] for k in self.editorial]
+        lines = [
+            '# Bolagaism.uz',
+            '',
+            f'> Catalogue of {len(self.unique):,} Uzbek personal names ({boys:,} boys, {girls:,} girls) with meaning, origin, '
+            'Uzbek Latin and Cyrillic spelling. Available in Uzbek (default), Russian and English. Free to read, no login.',
+            '',
+            'Bolagaism.uz helps parents choose a name for a child. Every name has its own page with the meaning, the language of origin '
+            '(Arabic, Persian-Tajik, Uzbek/Turkic, Hebrew and others), the spelling in Uzbek Cyrillic, the parts of compound names '
+            '(for example Abbosbek = Abbos + bek), names derived from it and names with a similar meaning.',
+            '',
+            '## Data and sources',
+            '- Meanings are based on E.A. Begmatov, «O‘zbek ismlari ma’nosi», National Encyclopedia of Uzbekistan, 2007, restated by the Bolagaism.uz editors; '
+            'Russian and English texts are translations by the editors. Sources page: ' + BASE + '/manbalar/',
+            '- Spelling variants of one name are merged into the spelling that is more common in Uzbek texts and matches official Uzbek Latin '
+            '(Xadicha, not Hadicha; O‘tkir, not Utkir); the other spelling is listed on the page.',
+            '- Please cite the page of the specific name, e.g. ' + BASE + '/ism/muhammad/',
+            '',
+            '## URL structure',
+            f'- Uzbek: {BASE}/ism/<name>/ · boys {BASE}/ogil-bola-ismlari/ · girls {BASE}/qiz-bola-ismlari/ · by letter {BASE}/ogil-bola-ismlari/a/',
+            f'- Russian: {BASE}/ru/imya/<name>/ · {BASE}/ru/muzhskie-imena/ · {BASE}/ru/zhenskie-imena/',
+            f'- English: {BASE}/en/name/<name>/ · {BASE}/en/boy-names/ · {BASE}/en/girl-names/',
+            '- <name> is the Uzbek Latin spelling in lower case without apostrophes: O‘tkir → otkir, G‘ayrat → gayrat.',
+            '',
+            '## Key pages',
+            f'- [Home (Uzbek)]({BASE}/): search and catalogue',
+            f'- [Russian version]({BASE}/ru/): Узбекские имена: значение и происхождение',
+            f'- [English version]({BASE}/en/): Uzbek baby names: meanings and origins',
+            f'- [How to choose a name]({BASE}/maqolalar/ism-tanlash/) (Uzbek)',
+            f'- [Sitemap]({BASE}/sitemap.xml)',
+            '',
+            '## Example name pages',
+        ] + [f'- [{n["l"]}]({BASE}{self.routes[key(n)]}): {n.get("m", "")}' for n in examples] + ['']
+        return '\n'.join(lines)
+
     def build(self):
         self.catalogs()
         self.name_pages()
@@ -440,6 +483,7 @@ class Builder(LocalizedPages):
         self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': ' '.join([n.get('k', '')] + self.variants.get(key(n), [])), 'alias': [l for l, (w, _) in self.merges.items() if w == key(n)], 'g': n['g'], 'origin': n.get('lang', ''), 'm': n.get('m', ''), 'url': self.href(n)} for n in self.unique]))
         if self.ads_mode == 'live' and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
+        self.write('llms.txt', self.llms_txt())
         self.write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /_names/\n\nSitemap: ' + BASE + '/sitemap.xml\n')
         self.write('.nojekyll', '')
         self.write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M27 12h10l2 7H25l2-7Z" fill="#9CC9F5"/><path d="M25 18h14l2 5H23l2-5Z" fill="#F7C7D8"/><path d="M24 23h16v28H24z" rx="7" fill="#FFDDE7" stroke="#E7A9C0" stroke-width="2"/><path d="M28 29h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M28 38h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M30 12c0-3 4-3 4 0" fill="none" stroke="#F4B85E" stroke-width="2" stroke-linecap="round"/></svg>')
@@ -462,7 +506,19 @@ class Builder(LocalizedPages):
         shutil.copyfile(social, self.out / 'social-card.png')
         self.files.add('social-card.png')
         urls = self.urls if self.production else []
-        self.write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + esc(BASE + path) + '</loc>' + (f'<lastmod>{date}</lastmod>' if date else '') + '</url>' for path, date in urls) + '</urlset>')
+        # One sitemap per language plus /sitemap-content.xml (articles, videos and collections from
+        # the admin database, generated by the worker), listed in the /sitemap.xml index.
+        lastmod = json.loads((ROOT / 'seo/lastmod.json').read_text(encoding='utf-8'))
+        parts = []
+        for lang in i18n.LANGS:
+            rows = [(path, max(filter(None, [modified, lastmod[lang]]))) for path, modified, l in urls if l == lang]
+            if not rows and self.production:
+                continue
+            self.write(f'sitemap-{lang}.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(BASE + path)}</loc><lastmod>{date}</lastmod></url>' for path, date in rows) + '</urlset>')
+            parts.append((f'/sitemap-{lang}.xml', max([d for _, d in rows], default=lastmod[lang])))
+        if self.production:
+            parts.append(('/sitemap-content.xml', None))
+        self.write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<sitemap><loc>{BASE}{p}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</sitemap>' for p, d in parts) + '</sitemapindex>')
         # Reports stay outside the public artifact.
         report_dir = ROOT / 'artifacts'
         report_dir.mkdir(exist_ok=True)

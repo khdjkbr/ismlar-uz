@@ -174,3 +174,35 @@ class NameIndex:
             if len(picked) >= limit:
                 break
         return picked
+
+
+# --------------------------------------------------------------- meta tags ---
+TITLE_MAX = 60
+DESC_MIN, DESC_MAX = 120, 160
+
+
+def fit_title(*variants: str) -> str:
+    """First variant that fits in 60 characters (Google cuts longer titles), else the shortest."""
+    for v in variants:
+        if len(v) <= TITLE_MAX:
+            return v
+    return min(variants, key=len)
+
+
+def fit_desc(parts, tails=()) -> str:
+    """Join sentences up to 160 characters; add generic tails if still under 120."""
+    text = ''
+    for part in parts:
+        candidate = (text + ' ' + part).strip()
+        if len(candidate) <= DESC_MAX:
+            text = candidate
+        elif not text:
+            cut = part[:DESC_MAX - 1].rsplit(' ', 1)[0].rstrip(',;:—- ')
+            return cut + '…'
+    for tail in tails:
+        if len(text) >= DESC_MIN:
+            break
+        candidate = (text + ' ' + tail).strip()
+        if len(candidate) <= DESC_MAX:
+            text = candidate
+    return text
