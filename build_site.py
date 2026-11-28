@@ -11,6 +11,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
+from seo_enrich import NameIndex, clean_slug, to_cyrillic
+
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://bolagaism.uz'
 ALPHABET = list('ABDEFGHIJKLMNOPQRSTUVXYZ') + ["O'", "G'", 'Sh', 'Ch']
@@ -111,10 +113,37 @@ class Builder:
             raise ValueError(f'Data validation failed: missing editorial keys={missing}, invalid={self.audit["invalid_records"]}')
         self.unique = sorted(by_key.values(), key=lambda n: norm(n['l']))
         self.by_key = by_key
+        # Clean permanent URLs: /ism/abbos/. Earlier builds used /ism/abbos-<hash>/;
+        # those paths are kept in self.redirects and answered with 301 by the worker.
+        self.redirects = {}
+        groups = defaultdict(list)
         for k, item in by_key.items():
             if k not in self.routes:
-                slug = re.sub(r'[^a-z0-9]+', '-', norm(item['l'])).strip('-') or 'ism'
-                self.routes[k] = '/ism/' + slug + '-' + hashlib.sha256(k.encode()).hexdigest()[:12] + '/'
+                groups[clean_slug(item['l'])].append(k)
+        taken = set(used)
+        for slug in sorted(groups):
+            keys = groups[slug]
+            # Per gender, the spelling without apostrophes owns the clean slug.
+            # A girl's name that shares a slug with a boy's name gets "-qiz".
+            keys.sort(key=lambda k: ("'" in k.split(':', 1)[1], k))
+            has_boy = any(k[0] == 'm' for k in keys)
+            primary = {}
+            for k in keys:
+                primary.setdefault(k[0], k)
+            for k in keys:
+                candidate = None
+                if primary[k[0]] == k:
+                    candidate = slug if k[0] == 'm' or not has_boy else slug + '-qiz'
+                    if candidate in taken:
+                        candidate = None
+                legacy = '/ism/' + (re.sub(r'[^a-z0-9]+', '-', norm(by_key[k]['l'])).strip('-') or 'ism') + '-' + hashlib.sha256(k.encode()).hexdigest()[:12] + '/'
+                if candidate:
+                    taken.add(candidate)
+                    self.routes[k] = '/ism/' + candidate + '/'
+                    self.redirects[legacy] = self.routes[k]
+                else:
+                    self.routes[k] = legacy
+        self.index = NameIndex(self.unique, key)
         self.audit['unique_count'] = len(self.unique)
         self.audit['remaining_editorial_review'] = len(self.unique) - len(self.editorial)
         self.audit['repeated_meanings'] = [{'meaning': m, 'count': c} for m, c in Counter(n.get('m', '') for n in self.unique).items() if c > 1]
@@ -138,7 +167,7 @@ class Builder:
         block_id = f' data-block-id="{esc(config["block_id"])}"' if self.ads_mode == 'live' else ''
         return f'<aside class="ad-placement" aria-label="Reklama" data-placement="{placement}"{block_id}><span class="ad-label">Reklama</span><div class="ad-space {config["size"]}">{placeholder}</div></aside>'
 
-    def head(self, title, description, path, noindex=False, crumbs=None, main_entity=None, modified=None):
+    def head(self, title, description, path, noindex=False, crumbs=None, main_entity=None, modified=None, extra_schema=None):
         noindex = noindex or not self.production
         schema = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': description, 'url': BASE + path, 'inLanguage': 'uz', 'isPartOf': {'@type': 'WebSite', 'name': 'Bolagaism.uz', 'url': BASE + '/'}}]
         if main_entity:
@@ -147,6 +176,7 @@ class Builder:
             schema[0]['dateModified'] = modified
         if crumbs:
             schema.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': label, 'item': BASE + url} for i, (label, url) in enumerate(crumbs)]})
+        schema += extra_schema or []
         return f'''<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <meta name="robots" content="{'noindex, follow' if noindex else 'index, follow'}">
@@ -160,8 +190,8 @@ class Builder:
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','G-WMMETC5LY8');</script>
 <script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();k=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(112365590,'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true}});</script>'''
 
-    def page(self, path, title, description, body, crumbs=None, gender='', noindex=False, modified=None, main_entity=None):
-        head = self.head(title, description, path, noindex, crumbs, main_entity, modified)
+    def page(self, path, title, description, body, crumbs=None, gender='', noindex=False, modified=None, main_entity=None, extra_schema=None):
+        head = self.head(title, description, path, noindex, crumbs, main_entity, modified, extra_schema)
         if path != '/maqolalar/' and not path.startswith('/maqolalar/'):
             body += '<section class="video-carousel article-carousel article-teasers" aria-label="Foydali maqolalar"><div class="video-carousel-head"><div><span class="eyebrow">Foydali maqolalar</span></div><div class="video-carousel-controls"><button type="button" class="video-scroll" data-article-scroll="prev" aria-label="Oldingi maqolalar">←</button><button type="button" class="video-scroll" data-article-scroll="next" aria-label="Keyingi maqolalar">→</button></div></div><div class="video-track article-track" data-article-track><article class="video-card article-card"><a class="video-thumb article-thumb" href="/maqolalar/ism-tanlash/" aria-label="Farzandga ism tanlash"><span class="article-placeholder" aria-hidden="true">📖</span></a><h3><a href="/maqolalar/ism-tanlash/">Farzandga ism tanlash</a></h3><p>Ism ma’nosi, talaffuzi va yozilishini solishtirish bo‘yicha amaliy yo‘riqnoma.</p></article></div></section>'
         breadcrumb = '<nav class="breadcrumbs" aria-label="Sahifa yo‘li">' + ' <span aria-hidden="true">›</span> '.join(f'<a href="{esc(url)}">{esc(label)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{esc(label)}</span>' for i, (label, url) in enumerate(crumbs)) + '</nav>' if crumbs else ''
@@ -219,31 +249,57 @@ class Builder:
                     body += '</nav>'
                     self.page(path, title + (f' — {page}-sahifa' if page > 1 else '') + ' | Bolagaism.uz', f'{title}. {page}-sahifa: ' + ', '.join(n['l'] for n in visible[:5]) + ' va boshqa ismlar.', body, [('Bosh sahifa', '/'), (label, '/' + slug + '/'), (letter + (f' · {page}' if page > 1 else ''), path)], gender)
 
+    def name_link(self, item, label=None):
+        return f'<a href="{esc(self.href(item))}">{esc(label or item["l"])}</a>'
+
     def name_pages(self):
         for k, item in self.by_key.items():
             entry = self.editorial.get(k, {'meaning': item.get('m') or 'Ma’no hali kiritilmagan.', 'origin': item.get('lang') or 'Aniqlanmagan', 'note': '', 'variants': '', 'reviewed': None})
             item = self.by_key[k]
             path = self.routes[k]
             slug, group = GROUPS[item['g']]
-            share = 'https://t.me/share/url?' + urlencode({'url': BASE + path, 'text': f'{item["l"]} — {entry["meaning"]}'})
-            metadata = f'<dl class="detail-facts"><div class="detail-fact fact-gender"><dt>Jinsi</dt><dd>{"O‘g‘il bola" if item["g"] == "m" else "Qiz bola"}</dd></div><div class="detail-fact fact-origin"><dt>Kelib chiqishi</dt><dd>{esc(entry["origin"])}</dd></div></dl>'
-            if entry.get('k'):
-                metadata += f'<span class="name-kirilcha">Kirillcha: {esc(entry["k"])}</span>'
-            body = f'''<article class="concept-detail"><div class="detail-banner"><span class="name-initial" aria-hidden="true">{esc(item['l'][0])}</span><h1><strong>{esc(item['l'])}</strong> ismining ma’nosi</h1>{metadata}</div><div class="detail-content"><p class="meaning-caption">Ma’nosi</p><p class="meaning-lead">{esc(entry['meaning'])}</p>
-<div class="detail-sections"><section><h2>Kelib chiqishi</h2><p>{esc(entry['note'])}</p></section><section><h2>Yozilish variantlari</h2><p>{esc(entry['variants'])}</p></section></div>
-<div class="action-row action-row-bottom"><button data-save-name="{esc(k)}" data-name-label="{esc(item['l'])}" aria-pressed="false">♡ Tanlanganlarga qo'shish</button><a class="primary" href="{esc(share)}" target="_blank" rel="noopener">Telegramda ulashish</a></div><div class="status-message" role="status" data-save-status></div></article>'''
-            body = body.replace('</article>', '</div></article>')
-            if not entry['note']:
-                body = body.replace('<section><h2>Kelib chiqishi</h2><p></p></section>', '')
-            if not entry['variants']:
-                body = body.replace('<section><h2>Yozilish variantlari</h2><p></p></section>', '')
+            name = item['l']
+            gender_label = "O‘g‘il bola" if item['g'] == 'm' else 'Qiz bola'
+            cyrillic = entry.get('k') or to_cyrillic(name)
+            share = 'https://t.me/share/url?' + urlencode({'url': BASE + path, 'text': f'{name} — {entry["meaning"]}'})
+            metadata = f'<dl class="detail-facts"><div class="detail-fact fact-gender"><dt>Jinsi</dt><dd>{gender_label}</dd></div><div class="detail-fact fact-origin"><dt>Kelib chiqishi</dt><dd>{esc(entry["origin"])}</dd></div></dl>'
+            metadata += f'<span class="name-kirilcha">Kirillcha: {esc(cyrillic)}</span>'
+            sections = []
+            if entry['note']:
+                sections.append(f'<section><h2>Kelib chiqishi</h2><p>{esc(entry["note"])}</p></section>')
+            if entry['variants']:
+                sections.append(f'<section><h2>Yozilish variantlari</h2><p>{esc(entry["variants"])}</p></section>')
+            parts = self.index.composition(item)
+            derived = self.index.derived(item)
+            if parts:
+                head, tail_item, tail = parts
+                tail_html = self.name_link(tail_item, tail_item['l']) if tail_item else esc(tail)
+                sections.append(f'<section class="name-parts"><h2>Ism tarkibi</h2><p><strong>{esc(name)}</strong> ismi ikki qismdan tuzilgan: {self.name_link(head)} + {tail_html}. Har bir qismning ma’nosini alohida sahifada ko‘rishingiz mumkin.</p></section>')
+            body = f'''<article class="concept-detail"><div class="detail-banner"><span class="name-initial" aria-hidden="true">{esc(name[0])}</span><h1><strong>{esc(name)}</strong> ismining ma’nosi</h1>{metadata}</div><div class="detail-content"><p class="meaning-caption">Ma’nosi</p><p class="meaning-lead">{esc(entry['meaning'])}</p>
+<div class="detail-sections">{''.join(sections)}</div>
+<div class="action-row action-row-bottom"><button data-save-name="{esc(k)}" data-name-label="{esc(name)}" aria-pressed="false">♡ Tanlanganlarga qo'shish</button><a class="primary" href="{esc(share)}" target="_blank" rel="noopener">Telegramda ulashish</a></div><div class="status-message" role="status" data-save-status></div></div></article>'''
             body += self.ad('name_after_sources')
-            related = [self.by_key[r] for r in self.editorial if self.by_key[r]['g'] == item['g'] and r != k][:3]
-            body += '<section class="name-related"><h2>Yana ko‘rib chiqing</h2><div class="related-grid">' + ''.join(self.tile(n) for n in related) + '</div></section>'
-            body += f'<p><a href="/{slug}/{letter_slug(first_letter(item["l"]))}/">{esc(first_letter(item["l"]))} harfi bilan boshlanuvchi boshqa ismlar →</a></p>'
-            entity = {'@type': 'DefinedTerm', 'name': item['l'], 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
+            if derived:
+                body += f'<section class="name-derived"><h2>{esc(name)} ismidan yasalgan ismlar</h2><p class="name-chips">' + ' '.join(self.name_link(n) for n in derived) + '</p></section>'
+            related = self.index.related(item, exclude=[key(n) for n in derived], family=norm(parts[0]['l']) if parts else None)
+            if len(related) < 4:
+                related += [self.by_key[r] for r in self.editorial if self.by_key[r]['g'] == item['g'] and r != k and self.by_key[r] not in related][:4 - len(related)]
+            body += '<section class="name-related"><h2>Ma’nosi o‘xshash ismlar</h2><div class="related-grid">' + ''.join(self.tile(n) for n in related) + '</div></section>'
+            faq = [
+                (f'{name} ismining ma’nosi nima?', f'{name} — {entry["meaning"]}'),
+                (f'{name} ismi qaysi tildan kelib chiqqan?', f'{name} ismining kelib chiqishi: {entry["origin"]}.'),
+                (f'{name} ismi kirillchada qanday yoziladi?', f'Kirill yozuvida: {cyrillic}.'),
+                (f'{name} ismi kimga qo‘yiladi?', f'{name} — {gender_label.lower()}larga qo‘yiladigan ism.'),
+            ]
+            body += '<section class="name-faq"><h2>Ko‘p so‘raladigan savollar</h2>' + ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq) + '</section>'
+            body += f'<p><a href="/{slug}/{letter_slug(first_letter(name))}/">{esc(first_letter(name))} harfi bilan boshlanuvchi boshqa ismlar →</a></p>'
+            entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': cyrillic, 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
+            faq_schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
             indexed = k in self.editorial or self.source_policy.get('global_source_applies', False)
-            self.page(path, item['l'] + ' ismining ma’nosi' + (' — ' + group if k not in self.editorial else '') + ' | Bolagaism.uz', item['l'] + ': ' + entry['meaning'], body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (item['l'], path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity)
+            description = f'{name} ismining ma’nosi: {entry["meaning"]} Kelib chiqishi: {entry["origin"]}. Kirillcha: {cyrillic}.'
+            if len(description) > 200:
+                description = description[:197].rsplit(' ', 1)[0] + '…'
+            self.page(path, name + ' ismining ma’nosi' + (' — ' + group if k not in self.editorial else '') + ' | Bolagaism.uz', description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema])
 
     def support_pages(self):
         self.page('/qidiruv/', 'Ism qidirish | Bolagaism.uz', 'Ismlar katalogidan qidiring.', '<h1>Ism qidirish</h1><form class="search-panel" action="/qidiruv/"><label for="name-search">Ismni yozing</label><input id="name-search" name="q" type="search" autocomplete="off" placeholder="Masalan: Muhammad" aria-describedby="search-status"><div class="search-filters"><label>Jinsi <select id="filter-gender" name="gender"><option value="">Barchasi</option><option value="m">O‘g‘il bola</option><option value="f">Qiz bola</option></select></label><button type="reset" class="nav-pill">Tozalash</button></div><noscript><p>Qidiruv uchun JavaScript kerak. <a href="/ogil-bola-ismlari/">Alifbo katalogidan foydalaning</a>.</p></noscript></form><p class="search-status" id="search-status" role="status"></p><div id="search-results" class="name-list"></div><button class="nav-pill" id="search-more" hidden>Yana 50 ta</button>', noindex=True)
@@ -318,6 +374,7 @@ class Builder:
         self.write('ads-config.js', 'window.BOLAGA_ADS = ' + js_json({'mode': self.ads_mode, 'network': self.ads.get('network', 'yandex'), 'consentVerified': self.ads['consent_setup_verified']}) + ';')
         self.write('routes.js', 'window.NAME_ROUTES = ' + js_json(self.routes) + ';')
         self.write('routes.json', js_json(self.routes))
+        self.write('redirects.json', js_json(self.redirects))
         self.write('names.json', js_json(self.names))
         self.write('names_data.js', 'window.ALL_NAMES = ' + js_json(self.names) + ';')
         self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': n.get('k', ''), 'g': n['g'], 'origin': n.get('lang', ''), 'm': n.get('m', ''), 'url': self.href(n)} for n in self.unique]))

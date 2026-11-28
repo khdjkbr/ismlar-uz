@@ -387,6 +387,20 @@ async function publicVideoPage(request, env, url) {
   const html = `<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="index, follow"><link rel="canonical" href="${canonical}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:type" content="video.other"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://i.ytimg.com/vi/${encodeURIComponent(row.video_id)}/hqdefault.jpg"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/seo.css"><link rel="stylesheet" href="/design.css"><script type="application/ld+json">${JSON.stringify(videoSchema).replace(/<\/script/gi, '<\\/script>')}</script></head><body><header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="/"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a></div></div></header><main id="main" class="page-shell">${content}</main><footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/maqolalar/">Maqolalar</a></nav></div></footer></body></html>`;
   return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
+// Old name URLs looked like /ism/abbos-1a2b3c4d5e6f/. The build writes redirects.json
+// (old path -> clean path) so search engines and shared links land on /ism/abbos/.
+let legacyRedirects = null;
+async function legacyNameRedirect(request, env, url) {
+  let path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
+  if (!/^\/ism\/[a-z0-9-]+-[0-9a-f]{12}\/$/.test(path)) return null;
+  if (!legacyRedirects) {
+    try {
+      const res = await env.ASSETS.fetch(new Request(new URL('/redirects.json', request.url)));
+      legacyRedirects = res.ok ? await res.json() : {};
+    } catch (_) { return null; }
+  }
+  return legacyRedirects[path] || null;
+}
 async function publicNamePage(request, env, url) {
   const match = url.pathname.match(/^\/ism\/([^/]+)\/?$/); if (!match || !env.DB) return null;
   const slug = decodeURIComponent(match[1]); let row; try { row = await env.DB.prepare('SELECT * FROM names WHERE slug = ? AND status = \'published\'').bind(slug).first(); } catch (_) { return null; } if (!row) return null;
@@ -485,7 +499,12 @@ export default { async fetch(request, env) {
     return env.ASSETS.fetch(request);
   }
   if (url.pathname === '/sitemap.xml') { const dynamic = await publicSitemap(request, env); if (dynamic) return dynamic; }
-  if (url.pathname.startsWith('/ism/')) return env.ASSETS.fetch(request);
+  if (url.pathname.startsWith('/ism/')) {
+    const asset = await env.ASSETS.fetch(request);
+    if (asset.status !== 404) return asset;
+    const target = await legacyNameRedirect(request, env, url);
+    return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : asset;
+  }
   if (url.pathname === '/video/' || url.pathname === '/video') { if (env.DB) return publicVideoIndex(env); }
   if (url.pathname.startsWith('/video/')) { const dynamic = await publicVideoPage(request, env, url); if (dynamic) return withVideos(dynamic, env, request); }
   if (url.pathname.startsWith('/ism/')) { const dynamic = await publicNamePage(request, env, url); if (dynamic) return withVideos(dynamic, env, request); }
