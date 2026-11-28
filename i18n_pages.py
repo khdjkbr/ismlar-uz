@@ -8,7 +8,7 @@ from collections import defaultdict
 from urllib.parse import urlencode
 
 import site_i18n as i18n
-from seo_enrich import norm, to_cyrillic
+from seo_enrich import fit_desc, fit_title, norm, to_cyrillic
 
 BASE = 'https://bolagaism.uz'
 PAGE_SIZE = 48
@@ -131,14 +131,15 @@ class LocalizedPages:
         entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': [item['l'], uz_cyr], 'description': entry['meaning'], 'inLanguage': lang,
                   'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz', 'url': BASE + R[g]}}
         faq_schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
-        description = U['desc_name'].format(name=name, meaning=entry['meaning'], origin=entry['origin'])
-        if len(description) > 200:
-            description = description[:197].rsplit(' ', 1)[0] + '…'
-        if lang == 'ru' and self.ru_collisions().get((g, name), 0) > 1:
-            name_t = f'{name} ({item["l"]})'  # Hadicha and Xadicha both read «Хадича» in Russian
+        name_t = f'{name} ({item["l"]})' if lang == 'ru' and self.ru_collisions().get((g, name), 0) > 1 else name
+        if lang == 'ru':
+            description = fit_desc([f'Значение имени {name}: {entry["meaning"]}', f'Происхождение: {entry["origin"].lower()}.', f'По-узбекски: {item["l"]}.', 'Похожие имена и ответы на частые вопросы.'],
+                                   ['Каталог узбекских имён Bolagaism.uz.', 'Выберите имя со смыслом для ребёнка.'])
+            title = fit_title(f'Имя {name_t}: значение и происхождение | Bolagaism.uz', f'Имя {name_t}: значение | Bolagaism.uz', f'Значение имени {name_t} | Bolagaism.uz', f'Имя {name_t} | Bolagaism.uz')
         else:
-            name_t = name
-        title = U['title_name'].format(name=name_t, group=group)
+            description = fit_desc([f'{name} name meaning: {entry["meaning"]}', f'Origin: {entry["origin"]}.', f'Uzbek Cyrillic: {uz_cyr}.', 'Similar names and answers to common questions.'],
+                                   ['Catalogue of Uzbek names on Bolagaism.uz.', 'Choose a meaningful name for your baby.'])
+            title = fit_title(f'{name_t}: Uzbek name meaning and origin | Bolagaism.uz', f'{name_t}: name meaning and origin | Bolagaism.uz', f'{name_t} name meaning | Bolagaism.uz', f'{name_t} | Bolagaism.uz')
         indexed = k in self.editorial or self.source_policy.get('global_source_applies', False)
         self.page(path, title, description, body, [(U['home'], R['home']), (group, R[g]), (name, path)], g, noindex=not indexed,
                   modified=self.editorial.get(k, {}).get('reviewed'), main_entity=entity, extra_schema=[faq_schema], lang=lang, alternates=self.name_alternates(k))
@@ -213,9 +214,14 @@ class LocalizedPages:
                     else:
                         alternates, switch = None, {l: i18n.ROUTES[l][gender] for l in i18n.LANGS}
                         switch['ru'] = path
-                    suffix = U['page_suffix'].format(page=page) if page > 1 else ''
-                    desc = f'{title}{suffix}: ' + ', '.join(self.l_name(n, lang) for n in visible[:5]) + '…'
-                    self.page(path, title + suffix + ' | Bolagaism.uz', desc, body, [(U['home'], R['home']), (label, R[gender]), (letter + (f' · {page}' if page > 1 else ''), path)],
+                    suffix = ((', страница ' if lang == 'ru' else ', page ') + str(page)) if page > 1 else ''
+                    short = f'{label} на букву {letter}' if lang == 'ru' else f'Uzbek {label.lower()}: {letter}'
+                    meta_title = fit_title(f'{title}{suffix} | Bolagaism.uz', f'{short}{suffix} | Bolagaism.uz', f'{short}{suffix}')
+                    names = ', '.join(self.l_name(n, lang) for n in visible[:6])
+                    lead = f'{title}: {len(items)} ' + ('имён со значением и происхождением.' if lang == 'ru' else 'names with meaning and origin.')
+                    listing = ((f'Страница {page}: ' if lang == 'ru' else f'Page {page}: ') if page > 1 else '') + names + (' и другие.' if lang == 'ru' else ' and more.')
+                    desc = fit_desc([lead, listing], ['Каталог узбекских имён Bolagaism.uz.', 'Выберите имя для ребёнка.'] if lang == 'ru' else ['Catalogue of Uzbek names on Bolagaism.uz.', 'Find a name for your baby.'])
+                    self.page(path, meta_title, desc, body, [(U['home'], R['home']), (label, R[gender]), (letter + (f' · {page}' if page > 1 else ''), path)],
                               gender, lang=lang, alternates=alternates, switch=switch)
 
     # ----------------------------------------------------- home & helpers ---
