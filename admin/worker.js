@@ -387,6 +387,20 @@ async function publicVideoPage(request, env, url) {
   const html = `<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="index, follow"><link rel="canonical" href="${canonical}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:type" content="video.other"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://i.ytimg.com/vi/${encodeURIComponent(row.video_id)}/hqdefault.jpg"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/seo.css"><link rel="stylesheet" href="/design.css"><script type="application/ld+json">${JSON.stringify(videoSchema).replace(/<\/script/gi, '<\\/script>')}</script></head><body><header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="/"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a></div></div></header><main id="main" class="page-shell">${content}</main><footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/maqolalar/">Maqolalar</a></nav></div></footer></body></html>`;
   return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
+// Russian/English name pages are bundled into /_names/<lang>/<shard>.txt by build_site.py
+// (Cloudflare free plan: 20,000 files per deploy). Record format: \x1e<path>\x1f<html>.
+function nameShard(slug) { let h = 5381; for (let i = 0; i < slug.length; i++) h = (Math.imul(h, 33) + slug.charCodeAt(i)) >>> 0; return h % 1024; }
+async function packedNamePage(request, env, url) {
+  const match = url.pathname.match(/^\/(ru|en)\/(imya|name)\/([a-z0-9-]+)\/?$/); if (!match) return null;
+  if ((match[1] === 'ru') !== (match[2] === 'imya')) return null;
+  const path = `/${match[1]}/${match[2]}/${match[3]}/`;
+  if (url.pathname !== path) return Response.redirect(`${url.origin}${path}${url.search}`, 301);
+  const res = await env.ASSETS.fetch(new Request(new URL(`/_names/${match[1]}/${String(nameShard(match[3])).padStart(4, '0')}.txt`, request.url)));
+  if (!res.ok) return null;
+  const text = await res.text(); const start = text.indexOf('\x1e' + path + '\x1f'); if (start < 0) return null;
+  const from = start + path.length + 2; const end = text.indexOf('\x1e', from);
+  return new Response(end < 0 ? text.slice(from) : text.slice(from, end), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+}
 // Old name URLs looked like /ism/abbos-1a2b3c4d5e6f/. The build writes redirects.json
 // (old path -> clean path) so search engines and shared links land on /ism/abbos/.
 let legacyRedirects = null;
@@ -498,6 +512,10 @@ export default { async fetch(request, env) {
     if (!user && !url.pathname.startsWith('/oshxona/login')) return Response.redirect(`${url.origin}/oshxona/login`, 302);
     return env.ASSETS.fetch(request);
   }
+  if (url.pathname.startsWith('/_names/')) return new Response('Not found', { status: 404 });
+  { const page = await packedNamePage(request, env, url); if (page) return page; }
+  // Russian and English pages are fully static; the Uzbek video/article blocks are not injected there.
+  if (url.pathname.startsWith('/ru/') || url.pathname.startsWith('/en/') || url.pathname === '/ru' || url.pathname === '/en') return env.ASSETS.fetch(request);
   if (url.pathname === '/sitemap.xml') { const dynamic = await publicSitemap(request, env); if (dynamic) return dynamic; }
   if (url.pathname.startsWith('/ism/')) {
     const asset = await env.ASSETS.fetch(request);

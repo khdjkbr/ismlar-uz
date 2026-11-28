@@ -4,15 +4,21 @@
     try { if (typeof window.gtag === 'function') window.gtag('event', name, params); } catch (e) {}
     try { if (typeof window.ym === 'function') window.ym(112365590, 'reachGoal', name, params); } catch (e) {}
   };
+  const LANG = ['ru', 'en'].includes(document.documentElement.lang) ? document.documentElement.lang : 'uz';
+  const T = {
+    uz: {loadErr: 'Qidiruv yuklanmadi. Qayta urinib ko‘ring.', remove: '♥ Tanlanganlardan olib tashlash', add: "♡ Tanlanganlarga qo'shish", boy: "O'g'il bola", girl: 'Qiz bola', noMeaning: 'Ma’no hali kiritilmagan.', favEmpty: 'Hozircha tanlangan ismlar yo‘q.', removeBtn: 'Olib tashlash', removeAria: n => n + ' ismini olib tashlash', savedHere: 'Shu brauzerda saqlangan', favMissing: 'Ayrim saqlangan ismlar katalogda topilmadi.', removed: 'Ro‘yxatdan olib tashlandi.', saved: 'Shu brauzerda saqlandi.', noStorage: 'Brauzer saqlashga ruxsat bermadi. Tanlov faqat shu sahifa ochiq paytda saqlanadi.', favLoadErr: 'Saqlangan ismlar yuklanmadi. Qayta urinib ko‘ring.', favReload: 'Saqlangan ismlar yuklanmadi. Sahifani yangilang.', prompt: 'Ism yozing yoki jinsni tanlang.', searching: 'Qidirilmoqda…', found: n => n + ' ta ism topildi', none: 'Ism topilmadi. Boshqa yozilish variantini sinab ko‘ring.'},
+    ru: {loadErr: 'Поиск не загрузился. Попробуйте ещё раз.', remove: '♥ Убрать из избранного', add: '♡ В избранное', boy: 'Мальчик', girl: 'Девочка', noMeaning: 'Значение пока не добавлено.', favEmpty: 'В избранном пока нет имён.', removeBtn: 'Убрать', removeAria: n => 'Убрать имя ' + n, savedHere: 'Сохранено в этом браузере', favMissing: 'Некоторые сохранённые имена не найдены в каталоге.', removed: 'Убрано из списка.', saved: 'Сохранено в этом браузере.', noStorage: 'Браузер не разрешил сохранение. Выбор сохранится, только пока страница открыта.', favLoadErr: 'Не удалось загрузить избранное. Попробуйте ещё раз.', favReload: 'Не удалось загрузить избранное. Обновите страницу.', prompt: 'Введите имя или выберите пол.', searching: 'Ищем…', found: n => 'Найдено имён: ' + n, none: 'Имя не найдено. Попробуйте другое написание.'},
+    en: {loadErr: 'Search failed to load. Please try again.', remove: '♥ Remove from saved', add: '♡ Save', boy: 'Boy', girl: 'Girl', noMeaning: 'Meaning not added yet.', favEmpty: 'No saved names yet.', removeBtn: 'Remove', removeAria: n => 'Remove ' + n, savedHere: 'Saved in this browser', favMissing: 'Some saved names were not found in the catalogue.', removed: 'Removed from the list.', saved: 'Saved in this browser.', noStorage: 'Your browser blocked saving. The choice is kept only while this page is open.', favLoadErr: 'Saved names failed to load. Please try again.', favReload: 'Saved names failed to load. Please refresh the page.', prompt: 'Type a name or choose a gender.', searching: 'Searching…', found: n => n + ' names found', none: 'No names found. Try another spelling.'},
+  }[LANG];
   const STORE = 'ismlar_favorites_v3';
   const WEEK = 7 * 86400000;
-  const normalize = s => (s || '').replace(/[‘ʻ`’ʼ]/g, "'").trim().toLowerCase();
+  const normalize = s => (s || '').replace(/[‘ʻ`’ʼ]/g, "'").trim().toLowerCase().replace(/ё/g, 'е');
   let indexPromise, memory = [], writable = true;
   const read = name => { try { return localStorage.getItem(name); } catch (e) { writable = false; return null; } };
   const write = () => { try { localStorage.setItem(STORE, JSON.stringify(memory)); } catch (e) { writable = false; } };
   function index() {
-    if (!indexPromise) indexPromise = fetch('/search-index.json').then(r => {
-      if (!r.ok) throw new Error('Qidiruv yuklanmadi. Qayta urinib ko‘ring.');
+    if (!indexPromise) indexPromise = fetch(LANG === 'uz' ? '/search-index.json' : '/search-index-' + LANG + '.json').then(r => {
+      if (!r.ok) throw new Error(T.loadErr);
       return r.json();
     }).catch(e => { indexPromise = null; throw e; });
     return indexPromise;
@@ -53,7 +59,7 @@
     document.querySelectorAll('[data-save-name]').forEach(el => {
       const active = memory.some(f => f.key === el.dataset.saveName);
       el.setAttribute('aria-pressed', String(active));
-      el.textContent = active ? '♥ Tanlanganlardan olib tashlash' : "♡ Tanlanganlarga qo'shish";
+      el.textContent = active ? T.remove : T.add;
     });
   }
   function tile(item) {
@@ -63,9 +69,9 @@
     const heading = document.createElement('h2');
     heading.textContent = item.l;
     const subtitle = document.createElement('small');
-    subtitle.textContent = (item.g === 'm' ? "O'g'il bola" : 'Qiz bola') + (item.origin ? ' · ' + item.origin : '');
+    subtitle.textContent = (item.g === 'm' ? T.boy : T.girl) + (item.origin ? ' · ' + item.origin : '');
     const meaning = document.createElement('p');
-    meaning.textContent = item.m || 'Ma’no hali kiritilmagan.';
+    meaning.textContent = item.m || T.noMeaning;
     link.append(heading, meaning, subtitle);
     return link;
   }
@@ -76,7 +82,7 @@
     await loadFavorites();
     updateButtons();
     favoritesList.replaceChildren();
-    if (!memory.length) { status.textContent = 'Hozircha tanlangan ismlar yo‘q.'; return; }
+    if (!memory.length) { status.textContent = T.favEmpty; return; }
     const names = await index();
     let missing = 0;
     for (const favorite of memory) {
@@ -86,8 +92,8 @@
       const button = document.createElement('button');
       button.className = 'nav-pill';
       button.type = 'button';
-      button.textContent = 'Olib tashlash';
-      button.setAttribute('aria-label', item.l + ' ismini olib tashlash');
+      button.textContent = T.removeBtn;
+      button.setAttribute('aria-label', T.removeAria(item.l));
       button.addEventListener('click', async () => {
         await loadFavorites();
         memory = memory.filter(f => f.key !== item.key);
@@ -96,11 +102,11 @@
       });
       const left = document.createElement('p');
       left.className = 'note';
-      left.textContent = 'Shu brauzerda saqlangan';
+      left.textContent = T.savedHere;
       row.append(tile(item), left, button);
       favoritesList.append(row);
     }
-    status.textContent = missing ? 'Ayrim saqlangan ismlar katalogda topilmadi.' : '';
+    status.textContent = missing ? T.favMissing : '';
   }
   const status = document.querySelector('[data-save-status]');
   document.querySelectorAll('[data-save-name]').forEach(button => button.addEventListener('click', async () => {
@@ -111,13 +117,13 @@
       const active = memory.some(f => f.key === k);
       memory = active ? memory.filter(f => f.key !== k) : [...memory, {key: k, addedAt: Date.now()}];
       write(); updateButtons();
-      if (status) status.textContent = writable ? (active ? 'Ro‘yxatdan olib tashlandi.' : 'Shu brauzerda saqlandi.') : 'Brauzer saqlashga ruxsat bermadi. Tanlov faqat shu sahifa ochiq paytda saqlanadi.';
-    } catch (e) { if (status) status.textContent = 'Saqlangan ismlar yuklanmadi. Qayta urinib ko‘ring.'; }
+      if (status) status.textContent = writable ? (active ? T.removed : T.saved) : T.noStorage;
+    } catch (e) { if (status) status.textContent = T.favLoadErr; }
     finally { button.disabled = false; }
   }));
   loadFavorites().then(async () => { updateButtons(); await renderFavorites(); }).catch(() => {
     const el = status || document.getElementById('favorite-status');
-    if (el) el.textContent = 'Saqlangan ismlar yuklanmadi. Sahifani yangilang.';
+    if (el) el.textContent = T.favReload;
   });
   window.addEventListener('storage', () => loadFavorites().then(() => { updateButtons(); return renderFavorites(); }).catch(() => {}));
   window.addEventListener('focus', () => loadFavorites().then(() => { updateButtons(); return renderFavorites(); }).catch(() => {}));
@@ -162,8 +168,8 @@
       if (q) params.set('q', input.value);
       if (gender.value) params.set('gender', gender.value);
       history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
-      if (!q && !gender.value) { status.textContent = 'Ism yozing yoki jinsni tanlang.'; return; }
-      status.textContent = 'Qidirilmoqda…';
+      if (!q && !gender.value) { status.textContent = T.prompt; return; }
+      status.textContent = T.searching;
       try {
         const names = await index();
         if (id !== requestId) return;
@@ -171,9 +177,9 @@
         matches = matches.filter(n => !gender.value || n.g === gender.value);
         matches.sort((a, b) => Number(normalize(b.l).startsWith(q)) - Number(normalize(a.l).startsWith(q)) || a.l.localeCompare(b.l));
         limit = 50;
-        status.textContent = matches.length ? matches.length + ' ta ism topildi' : 'Ism topilmadi. Boshqa yozilish variantini sinab ko‘ring.';
+        status.textContent = matches.length ? T.found(matches.length) : T.none;
         render();
-      } catch (e) { if (id === requestId) status.textContent = 'Qidiruv yuklanmadi. Qayta urinib ko‘ring.'; }
+      } catch (e) { if (id === requestId) status.textContent = T.loadErr; }
     }
     input.value = new URLSearchParams(location.search).get('q') || '';
     gender.value = new URLSearchParams(location.search).get('gender') || '';
@@ -185,6 +191,8 @@
     search();
   }
   document.addEventListener('click', e => {
+    const langLink = e.target.closest('.lang-switch a[data-lang]');
+    if (langLink) { try { localStorage.setItem('bolaga_lang', langLink.dataset.lang); } catch (err) {} track('language_switch', {lang: langLink.dataset.lang}); }
     const save = e.target.closest('[data-save-name]');
     if (save) track('favorite_toggle', {name: save.getAttribute('data-name-label') || ''});
     const share = e.target.closest('a[href*="t.me/share"]');

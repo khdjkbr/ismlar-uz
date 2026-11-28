@@ -1,0 +1,26 @@
+{
+  "m:muhammad": {
+    "ru": {"meaning": "Достойный похвалы, восхваляемый.", "origin": "Арабское", "note": "Происходит от арабского корня со значением «хвалить». Как имя пророка Мухаммада широко распространено у мусульманских народов.", "variants": "Mohammad и Mohammed — варианты написания в других языках. Узбекская форма — Muhammad."},
+    "en": {"meaning": "Praiseworthy, praised.", "origin": "Arabic", "note": "Derived from an Arabic root meaning “to praise”. As the name of the Prophet Muhammad it is used across Muslim nations.", "variants": "Mohammad and Mohammed are spellings used in other languages. The Uzbek form is Muhammad."}
+  },
+  "m:ali": {
+    "ru": {"meaning": "Высокий, возвышенный, высокого положения.", "origin": "Арабское", "note": "Арабский корень имени связан с понятиями высоты и возвышенности. В истории известен Али ибн Абу Талиб.", "variants": "Алия и Алийя — женские имена от того же корня; это не варианты написания имени Али."},
+    "en": {"meaning": "High, exalted, of great rank.", "origin": "Arabic", "note": "The Arabic root of the name is linked to height and loftiness. Historically known through Ali ibn Abi Talib.", "variants": "Aliya and Aliyya are female names from the same root; they are not spellings of Ali."}
+  },
+  "m:umar": {
+    "ru": {"meaning": "Живущий, долгожитель; процветающий.", "origin": "Арабское", "note": "Имя связано с арабским понятием жизни, срока жизни. Его носили такие исторические личности, как Умар ибн аль-Хаттаб и Омар Хайям.", "variants": "Omar и Omer — варианты в других языках. Узбекское написание — Umar."},
+    "en": {"meaning": "Living, long-lived; flourishing.", "origin": "Arabic", "note": "A name connected with the Arabic notion of life and lifetime. Borne by historical figures such as Umar ibn al-Khattab and Omar Khayyam.", "variants": "Omar and Omer are forms found in other languages. The Uzbek spelling is Umar."}
+  },
+  "m:yusuf": {
+    "ru": {"meaning": "Арабская форма древнего имени, связанного с понятием «прибавлять, умножать».", "origin": "Древнееврейский корень, арабская форма", "note": "Юсуф — арабская форма имени Йосеф. Значение корня связано с прибавлением или умножением. Форма Юсуф встречается и в Коране.", "variants": "Yousef и Yousuf — другие варианты написания. Иосиф (Joseph) — форма этого древнего имени в других языках."},
+    "en": {"meaning": "Arabic form of an ancient name linked to the idea of adding or increasing.", "origin": "Ancient Hebrew root, Arabic form", "note": "Yusuf is the Arabic form of Yosef. The root's meaning relates to adding or increasing. The form Yusuf also appears in the Quran.", "variants": "Yousef and Yousuf are other spellings. Joseph is the form of this ancient name in other languages."}
+  },
+  "f:maryam": {
+    "ru": {"meaning": "Арабская форма имени Мирьям; исходное значение слова точно не установлено.", "origin": "Арабская форма древнего имени Мирьям", "note": "Марьям — имя, упоминаемое в Коране. О его древнем корне существуют разные толкования, поэтому мы не приводим одну версию как точный перевод.", "variants": "Mariam и Mariyam — формы, встречающиеся в других языках. Их написание и произношение зависят от языка."},
+    "en": {"meaning": "Arabic form of Miryam; the original meaning of the word is uncertain.", "origin": "Arabic form of the ancient name Miryam", "note": "Maryam is a name found in the Quran. There are several interpretations of its ancient root, so we do not present a single guess as a definitive translation.", "variants": "Mariam and Mariyam are forms used in other languages. Their spelling and pronunciation vary by language."}
+  },
+  "f:safiya": {
+    "ru": {"meaning": "Чистая, непорочная.", "origin": "Арабское", "note": "Сафия — вариант написания арабского имени Сафийя. Сафийя — женская форма имени Сафи, связанного со значением «чистота».", "variants": "Safiyya, Safiyyah и Safia — другие варианты написания этого имени."},
+    "en": {"meaning": "Pure, chaste.", "origin": "Arabic", "note": "Safiya is a spelling of the Arabic name Safiyya, the feminine form of Safi, linked to the meaning “purity”.", "variants": "Safiyya, Safiyyah and Safia are other spellings of this name."}
+  }
+}
