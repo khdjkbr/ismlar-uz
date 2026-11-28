@@ -11,13 +11,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-from seo_enrich import NameIndex, clean_slug, fit_desc, fit_title, to_cyrillic
+from seo_enrich import NameIndex, changes_in_new, clean_slug, fit_desc, fit_title, keep, modernize_html, strip_keep, to_cyrillic, to_new
 import site_i18n as i18n
 from i18n_pages import LocalizedPages
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://bolagaism.uz'
-ALPHABET = list('ABDEFGHIJKLMNOPQRSTUVXYZ') + ["O'", "G'", 'Sh', 'Ch']
+# Order of the 2027 alphabet (law O‘RQ-1184): ... G Ğ H ... O Ö P Q R S Ş Ç T ...
+ALPHABET = ['A', 'B', 'D', 'E', 'F', 'G', "G'", 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', "O'", 'P', 'Q', 'R', 'S', 'Sh', 'Ch', 'T', 'U', 'V', 'X', 'Y', 'Z']
 GROUPS = {'m': ('ogil-bola-ismlari', "O'g'il bolalar ismlari"), 'f': ('qiz-bola-ismlari', 'Qiz bolalar ismlari')}
 PAGE_SIZE = 48
 
@@ -252,6 +253,7 @@ class Builder(LocalizedPages):
 <main id="main" class="page-shell">{breadcrumb}{body}</main>
 {footer}
 <script src="/page.js" defer></script><script src="/ads-config.js"></script><script src="/ads.js" defer></script></body></html>'''
+        doc = modernize_html(doc) if lang == 'uz' else strip_keep(doc)
         packed = re.fullmatch(r'/(ru|en)/(?:imya|name)/([a-z0-9-]+)/', path)
         if packed and self.production:
             # Cloudflare's free plan allows 20,000 static files per deploy, so Russian/English
@@ -324,6 +326,9 @@ class Builder(LocalizedPages):
             share = 'https://t.me/share/url?' + urlencode({'url': BASE + path, 'text': f'{name} — {entry["meaning"]}'})
             metadata = f'<dl class="detail-facts"><div class="detail-fact fact-gender"><dt>Jinsi</dt><dd>{gender_label}</dd></div><div class="detail-fact fact-origin"><dt>Kelib chiqishi</dt><dd>{esc(entry["origin"])}</dd></div></dl>'
             metadata += f'<span class="name-kirilcha">Kirillcha: {esc(cyrillic)}</span>'
+            changed = changes_in_new(name)
+            if changed:
+                metadata += f'<span class="name-kirilcha name-old">Eski yozuvda: {esc(keep(name))}</span>'
             sections = []
             if entry['note']:
                 sections.append(f'<section><h2>Kelib chiqishi</h2><p>{esc(entry["note"])}</p></section>')
@@ -351,15 +356,15 @@ class Builder(LocalizedPages):
                 (f'{name} ismi qaysi tildan kelib chiqqan?', f'{name} ismining kelib chiqishi: {entry["origin"]}.'),
                 (f'{name} ismi kirillchada qanday yoziladi?', f'Kirill yozuvida: {cyrillic}.'),
                 (f'{name} ismi kimga qo‘yiladi?', f'{name} — {gender_label.lower()}larga qo‘yiladigan ism.'),
-            ]
+            ] + ([(f'{name} ismi yangi alifboda qanday yoziladi?', f'2027-yil 22-apreldan kuchga kiradigan yangi lotin alifbosida {name} deb yoziladi. Eski yozuvda: {keep(name)}.')] if changed else [])
             body += '<section class="name-faq"><h2>Ko‘p so‘raladigan savollar</h2>' + ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq) + '</section>'
             body += f'<p><a href="/{slug}/{letter_slug(first_letter(name))}/">{esc(first_letter(name))} harfi bilan boshlanuvchi boshqa ismlar →</a></p>'
             entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': cyrillic, 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
             faq_schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
             indexed = k in self.editorial or self.source_policy.get('global_source_applies', False)
-            description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}', f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
+            description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}'] + ([f'Eski yozuvda: {keep(name)}.'] if changed else []) + [f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
                                    ['Bolagaism.uz — o‘zbek ismlari katalogi.', 'Farzandingizga ma’noli ism tanlang.'])
-            title = fit_title(f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
+            title = fit_title(*([f'{name} ({keep(name)}) ismining ma’nosi | Bolagaism.uz', f'{name} ({keep(name)}) ismi ma’nosi | Bolagaism.uz'] if changed else []), f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
             self.page(path, title, description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema], alternates=self.name_alternates(k))
 
     def support_pages(self):
@@ -435,13 +440,15 @@ class Builder(LocalizedPages):
             'Russian and English texts are translations by the editors. Sources page: ' + BASE + '/manbalar/',
             '- Spelling variants of one name are merged into the spelling that is more common in Uzbek texts and matches official Uzbek Latin '
             '(Xadicha, not Hadicha; O‘tkir, not Utkir); the other spelling is listed on the page.',
+            '- Uzbek pages use the 2027 Uzbek Latin alphabet (law O‘RQ-1184 of 21.10.2026, in force from 22.04.2027): O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç. '
+            'Names that change are also shown in the old spelling (Ötkir, old spelling O‘tkir). URLs use plain Latin letters: Şohruh → /ism/shohruh/.',
             '- Please cite the page of the specific name, e.g. ' + BASE + '/ism/muhammad/',
             '',
             '## URL structure',
             f'- Uzbek: {BASE}/ism/<name>/ · boys {BASE}/ogil-bola-ismlari/ · girls {BASE}/qiz-bola-ismlari/ · by letter {BASE}/ogil-bola-ismlari/a/',
             f'- Russian: {BASE}/ru/imya/<name>/ · {BASE}/ru/muzhskie-imena/ · {BASE}/ru/zhenskie-imena/',
             f'- English: {BASE}/en/name/<name>/ · {BASE}/en/boy-names/ · {BASE}/en/girl-names/',
-            '- <name> is the Uzbek Latin spelling in lower case without apostrophes: O‘tkir → otkir, G‘ayrat → gayrat.',
+            '- <name> is the Uzbek Latin spelling in lower case without apostrophes or diacritics: Ötkir (O‘tkir) → otkir, Ğayrat → gayrat, Şohruh → shohruh.',
             '',
             '## Key pages',
             f'- [Home (Uzbek)]({BASE}/): search and catalogue',
@@ -451,7 +458,7 @@ class Builder(LocalizedPages):
             f'- [Sitemap]({BASE}/sitemap.xml)',
             '',
             '## Example name pages',
-        ] + [f'- [{n["l"]}]({BASE}{self.routes[key(n)]}): {n.get("m", "")}' for n in examples] + ['']
+        ] + [f'- [{to_new(n["l"])}]({BASE}{self.routes[key(n)]}): {to_new(n.get("m", ""))}' for n in examples] + ['']
         return '\n'.join(lines)
 
     def build(self):
@@ -480,7 +487,7 @@ class Builder(LocalizedPages):
         self.write('redirects.json', js_json(self.redirects))
         self.write('names.json', js_json(self.names))
         self.write('names_data.js', 'window.ALL_NAMES = ' + js_json(self.names) + ';')
-        self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': ' '.join([n.get('k', '')] + self.variants.get(key(n), [])), 'alias': [l for l, (w, _) in self.merges.items() if w == key(n)], 'g': n['g'], 'origin': n.get('lang', ''), 'm': n.get('m', ''), 'url': self.href(n)} for n in self.unique]))
+        self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': to_new(n['l']), 'k': ' '.join([n.get('k', ''), n['l']] + self.variants.get(key(n), [])), 'alias': [l for l, (w, _) in self.merges.items() if w == key(n)], 'g': n['g'], 'origin': to_new(n.get('lang', '')), 'm': to_new(self.editorial.get(key(n), {}).get('meaning') or n.get('m', '')), 'url': self.href(n)} for n in self.unique]))
         if self.ads_mode == 'live' and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
         self.write('llms.txt', self.llms_txt())
