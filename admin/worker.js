@@ -345,8 +345,9 @@ async function withVideos(response, env, request) {
   const lang = ((html.match(/<html lang="([a-z]{2})"/) || [])[1] || 'uz');
   const [media, collections] = await Promise.all([mediaCarousels(env, MEDIA[lang] ? lang : 'uz'), lang === 'uz' ? nameCollectionsMarkup(env, request) : '']);
   let updated = html;
-  if (updated.includes('article-teasers')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, media.articles || (lang === 'uz' ? '$&' : ''));
-  if (media.videos && !updated.includes('data-video-track')) updated = updated.replace('</main>', `${media.videos}</main>`);
+  if (updated.includes('data-article-list')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, '');
+  else if (updated.includes('article-teasers')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, media.articles || (lang === 'uz' ? '$&' : ''));
+  if (media.videos && !updated.includes('data-video-track') && !updated.includes('data-video-list')) updated = updated.replace('</main>', `${media.videos}</main>`);
   if (collections && (updated.includes('class="concept-hero"') || updated.includes('id="stepWelcome"')) && !updated.includes('name-collections')) updated = updated.replace('</main>', `${collections}</main>`);
   // The body was already read above, so always build a new Response (returning `response` here
   // throws "Body has already been used" and Cloudflare answers 500 / error 1101).

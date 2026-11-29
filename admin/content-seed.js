@@ -3,7 +3,7 @@
 // Uzbek texts are written in the current Latin alphabet; pages show them in the 2027 alphabet.
 
 export const SEED_ARTICLES = [
-  // ---------------------------------------------------------------- choosing a name
+  // The original Uzbek article (already on the site).
   {
     id: 'builtin-ism-tanlash', lang: 'uz', group: 'choose-name', slug: 'ism-tanlash', category: 'Ota-onalar uchun',
     title: 'Farzandga ism tanlash',
@@ -24,211 +24,243 @@ Lotin va kirill yozuvida ishlatadigan shaklingizni oldindan kelishib oling. Bir 
 Tanlovni birgalikda muhokama qiling
 Yoqtirgan ismingiz sahifasini Telegram orqali yaqinlaringizga yuborishingiz mumkin. Tanlanganlar shu brauzerda saqlanadi, shuning uchun yakuniy ro‘yxatingizni alohida yozib qo‘yish foydali.`,
   },
+  // ------------------------------------------------ naming a child in Islam
   {
-    id: 'builtin-ru-kak-vybrat-imya', lang: 'ru', group: 'choose-name', slug: 'kak-vybrat-imya-rebenku', category: 'Для родителей',
-    title: 'Как выбрать имя ребёнку: практическое руководство',
-    excerpt: 'Как сравнить значение, звучание и написание имени и спокойно договориться всей семьёй.',
-    seo_title: 'Как выбрать имя ребёнку: практическое руководство | Bolagaism.uz',
-    seo_description: 'Как выбрать имя ребёнку: сравнить значение, звучание и написание, проверить сочетание с фамилией и отчеством и договориться всей семьёй.',
-    content: `Имя ребёнок будет носить всю жизнь, поэтому выбирать его стоит без спешки. Ниже — простой порядок, который помогает сравнить варианты и не утонуть в длинных списках.
+    id: 'builtin-uz-islomda-ism', lang: 'uz', group: 'islam-naming', slug: 'islomda-ism-qoyish', category: 'Islom va ism',
+    title: 'Islomda farzandga ism qo‘yish: sunnatda nimalar aytilgan',
+    excerpt: 'Payg‘ambarimiz (s.a.v.) qanday ismlarni yaxshi ko‘rgan, qaysi ismlarni o‘zgartirgan va ism tanlashda nimalarga e’tibor berish kerak.',
+    seo_title: 'Islomda farzandga ism qo‘yish: sunnat va odoblar | Bolagaism.uz',
+    seo_description: 'Islomda farzandga ism qo‘yish: Allohga eng sevimli ismlar, Payg‘ambarimiz (s.a.v.) o‘zgartirgan ismlar, qo‘yilmaydigan ismlar va tanlash bo‘yicha maslahatlar.',
+    content: `Farzandga chiroyli ism qo‘yish ota-onaning unga qiladigan birinchi yaxshiliklaridan biri. Ism bola bilan butun umr birga bo‘ladi, shuning uchun musulmon oilalar uni ma’nosiga qarab, duo bilan tanlaydi.
 
-Составьте короткий список
-Добавьте в избранное пять–десять имён, которые нравятся вам обоим. Прочитайте значение каждого и запишите, чем именно оно вам близко. Если для вас важен смысл, проверьте, на какой источник опирается толкование.
+Allohga eng sevimli ismlar
+Abdulloh ibn Umar (r.a.) rivoyat qilgan hadisda Payg‘ambarimiz (s.a.v.): «Allohga eng sevimli ismlaringiz Abdulloh va Abdurrohmandir», deganlar (Imom Muslim rivoyati). Shu sababli «Abdu» — «bandasi» so‘zi Allohning go‘zal ismlaridan biriga qo‘shilgan ismlar ko‘p qo‘yiladi: [Abdurahmon](/ism/abdurahmon/), Abdulaziz, Abdulkarim va boshqalar.
 
-Произнесите имя вместе с фамилией и отчеством
-Скажите вслух полное имя: имя, отчество и фамилию. Удобно ли его произносить? Нет ли неудачных сочетаний звуков? Подумайте и о том, как имя будут сокращать родные, друзья и одноклассники.
+Payg‘ambarlar ismlari
+Payg‘ambarimiz (s.a.v.) o‘g‘illariga bobolari Ibrohim (a.s.) ismini qo‘yganlar (Imom Muslim rivoyati). Payg‘ambarlar ismlari musulmonlar orasida eng ko‘p qo‘yiladigan ismlardandir: [Muhammad](/ism/muhammad/), [Ibrohim](/ism/ibrohim/), [Yusuf](/ism/yusuf/), [Ismoil](/ism/ismoil/), [Muso](/ism/muso/), [Yahyo](/ism/yahyo/).
 
-Сравните написание
-В Узбекистане имя пишут латиницей, кириллицей, а в документах для поездок — ещё и в международной транслитерации. Заранее договоритесь, какую форму будете использовать. С 22 апреля 2027 года вступает в силу новый узбекский латинский алфавит, и часть имён будет писаться по-новому: например, O‘tkir станет Ötkir.
+Ma’nosi yaxshi bo‘lsin
+Payg‘ambarimiz (s.a.v.) ma’nosi yoqimsiz ismlarni chiroyli ismga almashtirganlar. Masalan, Umar (r.a.)ning qizi Osiya («itoatsiz») ismini [Jamila](/ism/jamila/) («go‘zal»)ga o‘zgartirganlar (Imom Muslim rivoyati). Shuning uchun ism tanlashda uning ma’nosini albatta tekshiring — har bir ism sahifasida ma’nosi va kelib chiqishi berilgan.
 
-Не путайте похожие имена
-Похожие по звучанию имена не всегда означают одно и то же. Проверяйте значение конкретного написания, а не «соседнего» варианта.
+Qanday ismlar qo‘yilmaydi
+Ulamolar Allohdan boshqaga bandalikni bildiradigan ismlarni (masalan, «Abdunnabiy» — «Payg‘ambar bandasi») qo‘ymaslikni aytganlar. Faqat Allohga xos ismlar «Abdu»siz yolg‘iz qo‘yilmaydi: Alloh, ar-Rohman, al-Xoliq. Lekin insonga ham sifat bo‘la oladigan ismlar — [Karim](/ism/karim/), [Aziz](/ism/aziz/), Rahim — qo‘yilaveradi. Ma’nosi yomon yoki kulgili ismlardan ham saqlanish kerak.
 
-Обсудите выбор с семьёй
-Отправьте страницы понравившихся имён близким в Telegram и выслушайте их мнение. Окончательное решение остаётся за родителями, но спокойное обсуждение помогает избежать обид. Избранное хранится в вашем браузере, поэтому итоговый список полезно записать отдельно.`,
+Amaliy maslahatlar
+Bir nechta ismni tanlab, ularning ma’nosini solishtiring va oilangiz bilan maslahatlashing. Fiqhiy savollar bo‘yicha mahallangiz imomiga yoki O‘zbekiston musulmonlari idorasi mutaxassislariga murojaat qiling. Alloh farzandingizni ismiga monand solih inson qilsin.`,
   },
   {
-    id: 'builtin-en-choose-name', lang: 'en', group: 'choose-name', slug: 'how-to-choose-a-baby-name', category: 'For parents',
-    title: 'How to choose a baby name: a practical guide',
-    excerpt: 'Compare meaning, sound and spelling, and agree on a name together as a family.',
-    seo_title: 'How to choose a baby name: a practical guide | Bolagaism.uz',
-    seo_description: 'How to choose a baby name: compare meaning, sound and spelling, check how it works with the surname and agree on the final choice as a family.',
-    content: `Your child will carry their name for life, so it is worth choosing without rushing. Here is a simple routine that helps you compare options instead of scrolling through endless lists.
+    id: 'builtin-ru-imya-v-islame', lang: 'ru', group: 'islam-naming', slug: 'imya-rebenku-v-islame', category: 'Ислам и имя',
+    title: 'Имя ребёнку в исламе: что говорит Сунна',
+    excerpt: 'Какие имена любил Пророк ﷺ, какие имена он менял и на что обратить внимание, выбирая имя ребёнку.',
+    seo_title: 'Имя ребёнку в исламе: что говорит Сунна | Bolagaism.uz',
+    seo_description: 'Как выбрать имя ребёнку в исламе: самые любимые Аллаху имена, имена, которые менял Пророк ﷺ, какие имена не дают и практические советы родителям.',
+    content: `Красивое имя — одно из первых благ, которые родители дарят ребёнку. Имя остаётся с человеком на всю жизнь, поэтому в мусульманских семьях его выбирают по смыслу и с мольбой.
 
-Start with a short list
-Save five to ten names you both like. Read the meaning of each one and write down what exactly you like about it. If the meaning matters to you, check which source the explanation is based on.
+Самые любимые Аллаху имена
+В хадисе от Абдуллаха ибн Умара (да будет доволен им Аллах) Пророк ﷺ сказал: «Самые любимые Аллаху ваши имена — Абдуллах и Абдуррахман» (передал Муслим). Поэтому популярны имена, в которых слово «Абд» — «раб» — соединено с одним из прекрасных имён Аллаха: [Абдурахмон](/ism/abdurahmon/), Абдулазиз, Абдулкарим и другие.
 
-Say it with the surname
-Say the full name out loud, together with the surname (and the patronymic, if your family uses one). Is it easy to pronounce? Do any sounds clash? Think about the nicknames relatives, friends and classmates are likely to use.
+Имена пророков
+Пророк ﷺ назвал своего сына Ибрахимом — в честь своего предка, пророка Ибрахима (мир ему) (передал Муслим). Имена пророков — одни из самых распространённых у мусульман: [Мухаммад](/ru/imya/muhammad/), [Ибрахим](/ru/imya/ibrohim/), [Юсуф](/ru/imya/yusuf/), [Исмаил](/ru/imya/ismoil/), [Муса](/ru/imya/muso/), [Яхья](/ru/imya/yahyo/).
 
-Compare spellings
-Uzbek names are written in Latin and Cyrillic letters, and passports for travel use an international transliteration as well. Agree in advance which form you will use. A new Uzbek Latin alphabet comes into force on 22 April 2027, so some names will be spelled differently: for example, O‘tkir becomes Ötkir.
+Важно хорошее значение
+Пророк ﷺ менял имена с неблагозвучным смыслом на красивые. Например, дочь Умара (да будет доволен им Аллах) звали Асия — «непокорная», и Пророк ﷺ дал ей имя [Джамиля](/ru/imya/jamila/) — «красивая» (передал Муслим). Поэтому обязательно проверяйте значение имени: на странице каждого имени в каталоге указаны его значение и происхождение.
 
-Do not mix up similar names
-Names that sound alike do not always mean the same thing. Check the meaning of the exact spelling you plan to use.
+Какие имена не дают
+Учёные говорят, что нельзя давать имена, означающие служение кому-либо, кроме Аллаха (например, «Абдун-Наби» — «раб Пророка»). Имена, присущие только Аллаху, не дают без слова «Абд»: Аллах, ар-Рахман, аль-Халик. А имена, которые могут описывать и человека, — [Карим](/ru/imya/karim/), [Азиз](/ru/imya/aziz/), Рахим — давать можно. Стоит избегать и имён с плохим или смешным значением.
 
-Decide together
-Send the pages of your favourite names to your family on Telegram and listen to their opinions. The final decision belongs to the parents, but a calm conversation helps avoid hurt feelings. Saved names are kept in your browser, so it is a good idea to write your final list down separately.`,
-  },
-
-  // ---------------------------------------------------------- compound names
-  {
-    id: 'builtin-uz-qoshma-ismlar', lang: 'uz', group: 'compound-names', slug: 'qoshma-ismlar', category: 'Ismlar haqida',
-    title: 'Qo‘shma ismlar: -bek, -jon, -xon, -oy, -gul qo‘shimchalari nimani anglatadi',
-    excerpt: 'O‘zbek ismlarining ko‘pi ikki qismdan tuzilgan. Ikkinchi qism ismga qanday ma’no qo‘shishini ko‘rib chiqamiz.',
-    seo_title: 'Qo‘shma ismlar: -bek, -jon, -xon, -oy, -gul ma’nosi | Bolagaism.uz',
-    seo_description: 'O‘zbek qo‘shma ismlari: -bek, -jon, -xon, -boy, -mirzo, -oy, -gul, -bonu, -niso kabi qismlar ismga qanday ma’no qo‘shadi va ismni qanday tanlash kerak.',
-    content: `O‘zbek ismlarining katta qismi ikki qismdan tuzilgan: asosiy ism va unga qo‘shilgan so‘z. Masalan, Abbosbek — Abbos va bek, Aminaoy — Amina va oy. Bolagaism.uz katalogida bunday ismlar sahifasida «Ism tarkibi» bo‘limi bor: har bir qismning ma’nosini alohida ochib ko‘rishingiz mumkin.
-
-O‘g‘il bolalar ismlarida
--bek — hukmdor, janob ma’nosidagi unvon. Katalogda -bek bilan tugaydigan 370 dan ortiq ism bor: Abbosbek, Jasurbek, Sardorbek.
--jon — «jon, aziz» ma’nosidagi erkalovchi qism: Alijon, Valijon.
--xon — xon, hukmdor unvoni; qiz bolalar ismlarida hurmat qo‘shimchasi sifatida ham keladi.
--boy — boy, badavlat; farovonlik tilagi bilan qo‘yiladi.
--mirzo — «amirzoda», keyinchalik o‘qimishli, kotib ma’nosida ishlatilgan.
--xo‘ja va -qul — diniy-ma’naviy mazmundagi qismlar: xo‘ja — muhtaram nasl vakili, qul — «banda, xizmatkor» (ko‘pincha Allohning bandasi ma’nosida).
-
-Qiz bolalar ismlarida
--oy — oy; go‘zallik va nurlilik ramzi: Oydin, Aminaoy.
--gul — gul; nafislik ramzi: Aminagul, Gulafruza.
--bonu, -bibi, -begim — bonu, xonim, hurmatli ayol ma’nosidagi qismlar.
--niso — arabcha «ayol» so‘zidan.
--poshsha — malika, poshsho; erka va hurmatli qiz.
-
-Tanlashda nimaga e’tibor berish kerak
-Qo‘shma ismning ma’nosi odatda ikki qism ma’nosining yig‘indisi. Shuning uchun avval asosiy ismning ma’nosini tekshiring, keyin qo‘shimcha unga mos kelishini ko‘ring. Ismni familiya bilan birga aytib ko‘ring: juda uzun bo‘lib ketmayaptimi? Ba’zi oilalar rasmiy hujjatda qisqa ismni yozib, uyda -jon yoki -xon qo‘shib chaqiradi — bu ham yaxshi yechim.`,
+Практические советы
+Выберите несколько имён, сравните их значения и посоветуйтесь с семьёй. С вопросами фикха обращайтесь к имаму вашей мечети или к специалистам Управления мусульман Узбекистана. Пусть Аллах сделает вашего ребёнка праведным человеком, достойным своего имени.`,
   },
   {
-    id: 'builtin-ru-sostavnye-imena', lang: 'ru', group: 'compound-names', slug: 'sostavnye-uzbekskie-imena', category: 'Об именах',
-    title: 'Составные узбекские имена: что значат -bek, -jon, -xon, -oy и -gul',
-    excerpt: 'Многие узбекские имена состоят из двух частей. Разбираем, какой смысл добавляет вторая часть.',
-    seo_title: 'Составные узбекские имена: -bek, -jon, -xon, -oy, -gul | Bolagaism.uz',
-    seo_description: 'Составные узбекские имена: что означают части -bek, -jon, -xon, -boy, -mirzo, -oy, -gul, -bonu и -niso и как выбрать такое имя ребёнку.',
-    content: `Большая часть узбекских имён состоит из двух частей: основного имени и присоединённого к нему слова. Например, Аббосбек — это Аббос и бек, Аминаой — Амина и ой. На страницах таких имён в каталоге Bolagaism.uz есть блок «Состав имени»: значение каждой части можно открыть отдельно.
+    id: 'builtin-en-islam-naming', lang: 'en', group: 'islam-naming', slug: 'naming-a-child-in-islam', category: 'Islam and names',
+    title: 'Naming a child in Islam: what the Sunnah teaches',
+    excerpt: 'Which names the Prophet ﷺ loved, which names he changed, and what to keep in mind when choosing a name for your child.',
+    seo_title: 'Naming a child in Islam: what the Sunnah teaches | Bolagaism.uz',
+    seo_description: 'How to name a child in Islam: the names most beloved to Allah, names the Prophet ﷺ changed, names to avoid and practical advice for Muslim parents.',
+    content: `A good name is one of the first gifts parents give their child. It stays with a person for life, so Muslim families choose it for its meaning and with a prayer.
 
-В мужских именах
--bek (-бек) — титул со значением «господин, правитель». В каталоге больше 370 имён на -бек: Аббосбек, Жасурбек, Сардорбек.
--jon (-жон) — ласковая часть со значением «душа, дорогой»: Алижон, Валижон.
--xon (-хон) — титул «хан, правитель»; в женских именах — почтительная частица.
--boy (-бой) — «богатый»; имя дают с пожеланием достатка.
--mirzo (-мирзо) — от «амирзода», «сын эмира»; позже — образованный человек, писарь.
--xo‘ja (-ходжа) и -qul (-кул) — части с религиозным смыслом: ходжа — представитель почитаемого рода, кул — «раб, слуга» (чаще всего — раб Божий).
+The names most beloved to Allah
+In a hadith narrated by Abdullah ibn Umar (may Allah be pleased with him), the Prophet ﷺ said: “The most beloved of your names to Allah are Abdullah and Abdur-Rahman” (narrated by Muslim). That is why names joining “Abd”, “servant”, with one of Allah’s beautiful names are so common: [Abdurahmon](/en/name/abdurahmon/), Abdulaziz, Abdulkarim and others.
 
-В женских именах
--oy (-ой) — «луна», символ красоты и света: Ойдин, Аминаой.
--gul (-гуль) — «цветок», символ изящества: Аминагуль, Гулафруза.
--bonu, -bibi, -begim (-бону, -биби, -бегим) — «госпожа, почтенная женщина».
--niso (-нисо) — от арабского слова «женщина».
--poshsha (-пошша) — «царица»; так называют любимую и уважаемую дочь.
+Names of the prophets
+The Prophet ﷺ named his son Ibrahim after his forefather, the Prophet Ibrahim (peace be upon him) (narrated by Muslim). Names of prophets are among the most popular Muslim names: [Muhammad](/en/name/muhammad/), [Ibrohim](/en/name/ibrohim/), [Yusuf](/en/name/yusuf/), [Ismoil](/en/name/ismoil/), [Muso](/en/name/muso/), [Yahyo](/en/name/yahyo/).
 
-На что обратить внимание
-Значение составного имени обычно складывается из значений двух частей. Поэтому сначала проверьте значение основного имени, а потом — подходит ли к нему вторая часть. Произнесите имя вместе с фамилией и отчеством: не получается ли слишком длинно? Многие семьи записывают в документах короткое имя, а дома добавляют -жон или -хон — это тоже хорошее решение.`,
-  },
-  {
-    id: 'builtin-en-compound-names', lang: 'en', group: 'compound-names', slug: 'uzbek-compound-names', category: 'About names',
-    title: 'Uzbek compound names: what -bek, -jon, -xon, -oy and -gul mean',
-    excerpt: 'Many Uzbek names are made of two parts. Here is what the second part adds to the meaning.',
-    seo_title: 'Uzbek compound names: -bek, -jon, -xon, -oy, -gul | Bolagaism.uz',
-    seo_description: 'Uzbek compound names explained: what -bek, -jon, -xon, -boy, -mirzo, -oy, -gul, -bonu and -niso mean and how to choose such a name for your baby.',
-    content: `Many Uzbek names are built from two parts: a base name and a word attached to it. Abbosbek, for example, is Abbos plus bek, and Aminaoy is Amina plus oy. Pages of such names on Bolagaism.uz have a “Name parts” block, so you can open the meaning of each part separately.
+A good meaning matters
+The Prophet ﷺ changed names with an unpleasant meaning into good ones. The daughter of Umar (may Allah be pleased with him) was called Asiya, “disobedient”, and the Prophet ﷺ renamed her [Jamila](/en/name/jamila/), “beautiful” (narrated by Muslim). So always check what a name means: every name page in our catalogue shows its meaning and origin.
 
-In boy names
--bek is a title meaning “lord, ruler”. The catalogue has more than 370 names ending in -bek: Abbosbek, Jasurbek, Sardorbek.
--jon is an affectionate part meaning “soul, dear”: Alijon, Valijon.
--xon means “khan, ruler”; in girl names it is used as an honorific.
--boy means “rich” and expresses a wish for prosperity.
--mirzo comes from amirzoda, “son of an emir”, and later came to mean an educated man or scribe.
--xo‘ja and -qul have a religious sense: a khoja belongs to a revered lineage, and qul means “servant”, most often “servant of God”.
+Names to avoid
+Scholars say a child should not be given a name that means servitude to anyone other than Allah, such as “Abdun-Nabi”, “servant of the Prophet”. Names that belong to Allah alone are not given without “Abd”: Allah, ar-Rahman, al-Khaliq. Names that can also describe a person, such as [Karim](/en/name/karim/), [Aziz](/en/name/aziz/) and Rahim, are fine. Names with a bad or ridiculous meaning are best avoided too.
 
-In girl names
--oy means “moon”, a symbol of beauty and light: Oydin, Aminaoy.
--gul means “flower”, a symbol of grace: Aminagul, Gulafruza.
--bonu, -bibi and -begim mean “lady, honoured woman”.
--niso comes from the Arabic word for “woman”.
--poshsha means “queen” and is used for a beloved, respected daughter.
-
-What to keep in mind
-The meaning of a compound name is usually the sum of its two parts. Check the meaning of the base name first, then see whether the second part suits it. Say the name together with the surname: is it getting too long? Many families register a short name in official documents and add -jon or -xon at home, which works well too.`,
+Practical advice
+Shortlist a few names, compare their meanings and talk them over with your family. For questions of fiqh, ask the imam of your local mosque or a qualified scholar. May Allah make your child a righteous person worthy of their name.`,
   },
 
-  // ------------------------------------------------------------ new alphabet
+  // ------------------------------------------- welcoming a newborn: adhan, naming, aqiqah
   {
-    id: 'builtin-uz-yangi-alifbo', lang: 'uz', group: 'new-alphabet', slug: 'yangi-alifbo-ismlar', category: 'Yangiliklar',
-    title: 'Yangi o‘zbek alifbosi: ismlar qanday yoziladi',
-    excerpt: '2027-yil 22-apreldan O‘, G‘, Sh va Ch harflari Ö, Ğ, Ş va Ç bilan almashtiriladi. Bu ismlarning yozilishiga qanday ta’sir qiladi?',
-    seo_title: 'Yangi o‘zbek alifbosi 2027: ismlar qanday yoziladi | Bolagaism.uz',
-    seo_description: 'O‘RQ-1184-son qonun: 2027-yil 22-apreldan O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç. Ismlarning yangi yozilishi va Bolagaism.uz katalogida nima o‘zgardi.',
-    content: `2026-yil 21-oktabrda Prezident «Lotin yozuviga asoslangan o‘zbek alifbosini joriy etish to‘g‘risida»gi Qonunga o‘zgartirish kiritish haqidagi O‘RQ-1184-son Qonunni imzoladi. Qonun 2027-yil 22-apreldan kuchga kiradi.
+    id: 'builtin-uz-chaqaloq-sunnatlari', lang: 'uz', group: 'newborn-sunnah', slug: 'chaqaloq-azon-aqiqa', category: 'Islom va ism',
+    title: 'Chaqaloq tug‘ilganda: azon, ism qo‘yish va aqiqa',
+    excerpt: 'Yangi tug‘ilgan farzand qulog‘iga azon aytish, tahnik, ism qo‘yish vaqti va aqiqa haqida qisqacha.',
+    seo_title: 'Chaqaloq tug‘ilganda: azon, ism qo‘yish va aqiqa | Bolagaism.uz',
+    seo_description: 'Farzand tug‘ilganda qilinadigan sunnatlar: qulog‘iga azon aytish, tahnik, ism qo‘yish vaqti, aqiqa qurbonligi va sochini olish. O‘zbek an’analari bilan.',
+    content: `Farzand tug‘ilishi oila uchun katta ne’mat. Islomda yangi tug‘ilgan chaqaloqni kutib olishning chiroyli odoblari bor, ularning ko‘pi o‘zbek xonadonlarida asrlar davomida saqlanib kelmoqda.
 
-Nima o‘zgaradi
-Alifbo 26 ta harf va 3 ta harf birikmasi o‘rniga 28 ta harf va 1 ta tutuq belgisidan iborat bo‘ladi. To‘rtta harf yangi shaklga o‘tadi: O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç. Ng alifbodagi alohida birlik sifatida chiqariladi, lekin so‘zlarda yozilaveradi. Tutuq belgisi saqlanadi: Is’hoq, Ra’no kabi ismlar avvalgidek yoziladi.
+Qulog‘iga azon aytish
+Abu Rofe’ (r.a.) Payg‘ambarimiz (s.a.v.) Fotima (r.a.) Hasanni tuqqanda uning qulog‘iga namoz azonini aytganlarini ko‘rganini rivoyat qilgan (Abu Dovud va Termiziy rivoyati). Bizda odatda o‘ng qulog‘iga azon, chap qulog‘iga takbir aytiladi va shu bilan birga ismi aytilib, duo qilinadi. Buni ko‘pincha oilaning hurmatli keksasi yoki mahalla imomi bajaradi.
 
-Ismlarga ta’siri
-Tarkibida shu harflar bor ismlar yangi shaklda yoziladi: O‘tkir → Ötkir, G‘ayrat → Ğayrat, Shohruh → Şohruh, Chinor → Çinor. Ma’nosi va talaffuzi o‘zgarmaydi — faqat yozilishi.
+Tahnik
+Abu Muso (r.a.) aytadi: «O‘g‘lim tug‘ildi, uni Payg‘ambar (s.a.v.)ning huzurlariga olib bordim. U zot unga Ibrohim deb ism qo‘ydilar, xurmoni chaynab, og‘ziga surtdilar va unga baraka so‘rab duo qildilar» (Imom Buxoriy rivoyati). Bu amal tahnik deyiladi.
 
-Bolagaism.uz katalogida
-O‘zbekcha sahifalarimiz yangi alifboda. Odamlar hali eski yozuvda ham qidirgani uchun, o‘zgargan ismlar sahifasida eski yozilishi ham ko‘rsatilgan: «Eski yozuvda: O‘tkir». Qidiruv ikkala shaklni ham topadi. Sahifa manzillari o‘zgarmadi.
+Ism qachon qo‘yiladi
+Yuqoridagi hadisdan ismni tug‘ilgan kuniyoq qo‘yish mumkinligi ma’lum bo‘ladi. Boshqa bir hadisda yettinchi kuni aqiqa so‘yilishi, sochi olinishi va ism qo‘yilishi zikr qilingan (Abu Dovud va Termiziy rivoyati). Demak, ikkala yo‘l ham joiz.
 
-Hujjatlar haqida
-Hujjatlarni almashtirish tartibi qonun va unga asosan qabul qilinadigan hujjatlar bilan belgilanadi. Farzandingiz hujjatlari bo‘yicha savollarni rasmiy manbalardan — lex.uz va davlat xizmatlaridan aniqlang.`,
+Aqiqa
+Aqiqa — farzand tug‘ilganiga shukr sifatida so‘yiladigan qurbonlik. Hadislarda o‘g‘il bola uchun ikki, qiz bola uchun bir qo‘y so‘yish zikr qilingan (Abu Dovud rivoyati). Hanafiy mazhabida aqiqa vojib emas, mustahab amal hisoblanadi; uni qilish imkoni bo‘lmasa, gunoh bo‘lmaydi. Go‘shti qarindoshlar, qo‘shnilar va muhtojlarga ulashiladi.
+
+Sochini olish
+Rivoyatlarda chaqaloqning sochini olib, og‘irligicha kumush sadaqa qilish zikr qilingan. Ko‘p oilalar bugun ham shu odatni davom ettiradi.
+
+O‘zbek an’analari
+Beshik to‘yi, chilla kabi odatlar diniy amal emas, xalq an’analari. Ularni isrofsiz va oilaga og‘ir kelmaydigan tarzda o‘tkazish maqsadga muvofiq. Fiqhiy savollar bo‘yicha mahallangiz imomiga murojaat qiling.`,
   },
   {
-    id: 'builtin-ru-novyj-alfavit', lang: 'ru', group: 'new-alphabet', slug: 'novyj-uzbekskij-alfavit-imena', category: 'Новости',
-    title: 'Новый узбекский алфавит: как теперь пишутся имена',
-    excerpt: 'С 22 апреля 2027 года буквы O‘, G‘, Sh и Ch заменяются на Ö, Ğ, Ş и Ç. Что это значит для написания имён.',
-    seo_title: 'Новый узбекский алфавит 2027: как пишутся имена | Bolagaism.uz',
-    seo_description: 'Закон O‘RQ-1184: с 22 апреля 2027 года O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç. Как меняется написание узбекских имён латиницей и что изменилось на Bolagaism.uz.',
-    content: `21 октября 2026 года президент подписал закон O‘RQ-1184 об изменении закона «О введении узбекского алфавита, основанного на латинской графике». Закон вступает в силу 22 апреля 2027 года.
+    id: 'builtin-ru-sunny-novorozhdennogo', lang: 'ru', group: 'newborn-sunnah', slug: 'azan-imyanarechenie-akika', category: 'Ислам и имя',
+    title: 'Рождение ребёнка в исламе: азан, имянаречение и акика',
+    excerpt: 'Коротко о том, как в исламе встречают новорождённого: азан в ухо, тахник, когда давать имя и что такое акика.',
+    seo_title: 'Рождение ребёнка в исламе: азан, имя и акика | Bolagaism.uz',
+    seo_description: 'Сунны при рождении ребёнка: азан в ухо новорождённого, тахник, когда давать имя, жертвоприношение акика и бритьё волос. С учётом узбекских традиций.',
+    content: `Рождение ребёнка — большая милость для семьи. В исламе есть красивые обычаи встречи новорождённого, и многие из них веками сохраняются в узбекских домах.
 
-Что меняется
-Вместо 26 букв и 3 буквосочетаний алфавит будет состоять из 28 букв и одного знака апострофа (тутук). Четыре буквы получают новую форму: O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç. Сочетание ng перестаёт считаться отдельной единицей алфавита, но в словах продолжает писаться. Апостроф-тутук сохраняется: имена вроде Is’hoq и Ra’no пишутся как раньше.
+Азан в ухо новорождённого
+Абу Рафи (да будет доволен им Аллах) передал, что видел, как Посланник Аллаха ﷺ произнёс азан в ухо аль-Хасана, когда его родила Фатима (передали Абу Дауд и ат-Тирмизи). У нас обычно читают азан в правое ухо и икамат в левое, затем произносят имя ребёнка и делают дуа. Часто это делает уважаемый старший в семье или имам махалли.
 
-Как это касается имён
-Имена с этими буквами в узбекской латинице будут писаться по-новому: O‘tkir → Ötkir, G‘ayrat → Ğayrat, Shohruh → Şohruh, Chinor → Çinor. Значение и произношение имени не меняются — меняется только написание. В кириллице и в русском написании (Уткир, Гайрат, Шохрух) ничего не меняется.
+Тахник
+Абу Муса (да будет доволен им Аллах) рассказывал: «У меня родился сын, и я принёс его к Пророку ﷺ. Он назвал его Ибрахимом, разжевал финик, помазал им нёбо младенца и попросил для него благодати» (передал аль-Бухари). Это действие называется тахник.
 
-Что изменилось на Bolagaism.uz
-Узбекские страницы сайта уже на новом алфавите. Пока многие ищут по-старому, у изменившихся имён указано и прежнее написание, а поиск находит оба варианта. На русских страницах в строке «По-узбекски» показаны обе формы. Адреса страниц не изменились.
+Когда давать имя
+Из этого хадиса видно, что имя можно дать в день рождения. В другом хадисе упоминается, что на седьмой день за ребёнка совершают акику, бреют ему голову и дают имя (передали Абу Дауд и ат-Тирмизи). Значит, допустимы оба варианта.
 
-О документах
-Порядок замены документов определяется законом и принятыми на его основе актами. Вопросы о документах ребёнка уточняйте в официальных источниках — на lex.uz и в центрах госуслуг.`,
+Акика
+Акика — жертвоприношение в благодарность за рождение ребёнка. В хадисах упоминается два барана за мальчика и один за девочку (передал Абу Дауд). В ханафитском мазхабе, которого придерживается большинство мусульман Узбекистана, акика — желательное, но не обязательное действие: если возможности нет, греха в этом нет. Мясо раздают родственникам, соседям и нуждающимся.
+
+Бритьё волос
+В преданиях упоминается, что новорождённому бреют голову и раздают в виде милостыни серебро по весу волос. Многие семьи сохраняют этот обычай и сегодня.
+
+Узбекские традиции
+Бешик-туй и чилля — народные обычаи, а не религиозные обряды. Их лучше проводить скромно, без расточительства и без лишней нагрузки на семью. С вопросами фикха обращайтесь к имаму вашей мечети.`,
   },
   {
-    id: 'builtin-en-new-alphabet', lang: 'en', group: 'new-alphabet', slug: 'new-uzbek-alphabet-names', category: 'News',
-    title: 'The new Uzbek alphabet: how names are spelled now',
-    excerpt: 'From 22 April 2027 the letters O‘, G‘, Sh and Ch are replaced by Ö, Ğ, Ş and Ç. Here is what that means for names.',
-    seo_title: 'New Uzbek alphabet 2027: how names are spelled | Bolagaism.uz',
-    seo_description: 'Law O‘RQ-1184: from 22 April 2027 O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç. How Uzbek names are spelled in the new Latin alphabet and what changed on Bolagaism.uz.',
-    content: `On 21 October 2026 the President of Uzbekistan signed law O‘RQ-1184, which amends the law on the introduction of the Uzbek alphabet based on the Latin script. The law comes into force on 22 April 2027.
+    id: 'builtin-en-newborn-sunnah', lang: 'en', group: 'newborn-sunnah', slug: 'newborn-adhan-naming-aqiqah', category: 'Islam and names',
+    title: 'Welcoming a newborn in Islam: adhan, naming and aqiqah',
+    excerpt: 'A short guide to the Sunnah of welcoming a baby: the adhan in the ear, tahnik, when to give the name and the aqiqah.',
+    seo_title: 'Welcoming a newborn in Islam: adhan, name, aqiqah | Bolagaism.uz',
+    seo_description: 'The Sunnah of welcoming a newborn: adhan in the baby’s ear, tahnik, when to give the name, the aqiqah sacrifice and shaving the hair, with Uzbek traditions.',
+    content: `The birth of a child is a great blessing for a family. Islam has beautiful customs for welcoming a newborn, and many of them have been kept in Uzbek homes for centuries.
 
-What changes
-Instead of 26 letters and 3 letter combinations, the alphabet will have 28 letters and one apostrophe sign (tutuq). Four letters get a new form: O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç. The combination ng is no longer counted as a separate unit of the alphabet, but it is still written in words. The tutuq apostrophe stays, so names such as Is’hoq and Ra’no are spelled as before.
+The adhan in the baby’s ear
+Abu Rafi‘ (may Allah be pleased with him) reported that he saw the Messenger of Allah ﷺ call the adhan in the ear of al-Hasan when Fatima gave birth to him (narrated by Abu Dawud and at-Tirmidhi). In Uzbekistan the adhan is usually said in the right ear and the iqamah in the left, then the child’s name is spoken and a prayer is made. This is often done by a respected elder of the family or the local imam.
 
-What it means for names
-Names with these letters are spelled differently in Uzbek Latin: O‘tkir → Ötkir, G‘ayrat → Ğayrat, Shohruh → Şohruh, Chinor → Çinor. The meaning and pronunciation stay the same; only the spelling changes. Cyrillic spellings do not change.
+Tahnik
+Abu Musa (may Allah be pleased with him) said: “A son was born to me and I brought him to the Prophet ﷺ. He named him Ibrahim, chewed a date, rubbed it on his palate and prayed for blessings for him” (narrated by al-Bukhari). This is called tahnik.
 
-What changed on Bolagaism.uz
-Our Uzbek pages already use the new alphabet. Since many people still search with the old spelling, pages of names that change also show the old form, and the search finds both. English pages show Uzbek names in the new letters with the old spelling noted. Page addresses have not changed.
+When to give the name
+This hadith shows that a name can be given on the day of birth. Another hadith mentions that on the seventh day the aqiqah is offered for the child, the head is shaved and the name is given (narrated by Abu Dawud and at-Tirmidhi). So both are permissible.
 
-About documents
-How documents are reissued is defined by the law and the regulations based on it. For questions about your child’s documents, check official sources such as lex.uz and public service centres.`,
+The aqiqah
+The aqiqah is a sacrifice offered in gratitude for the birth of a child. The hadiths mention two sheep for a boy and one for a girl (narrated by Abu Dawud). In the Hanafi school, followed by most Muslims in Uzbekistan, the aqiqah is recommended but not obligatory, so there is no sin if a family cannot afford it. The meat is shared with relatives, neighbours and those in need.
+
+Shaving the hair
+Narrations mention shaving the newborn’s head and giving the weight of the hair in silver as charity. Many families keep this custom today.
+
+Uzbek traditions
+The beshik-to‘y (cradle celebration) and chilla are folk customs, not religious rites. It is best to hold them modestly, without waste and without burdening the family. For questions of fiqh, ask the imam of your local mosque.`,
+  },
+
+  // --------------------------------------------------- names of prophets and companions
+  {
+    id: 'builtin-uz-paygambarlar-ismlari', lang: 'uz', group: 'prophet-names', slug: 'paygambarlar-va-sahobalar-ismlari', category: 'Islom va ism',
+    title: 'Payg‘ambarlar va sahobalar ismlari',
+    excerpt: 'Qur’onda nomi zikr qilingan 25 payg‘ambar, xalifalar, sahobalar va muborak ayollar ismlari.',
+    seo_title: 'Payg‘ambarlar va sahobalar ismlari | Bolagaism.uz',
+    seo_description: 'Qur’onda nomi zikr qilingan 25 payg‘ambar ismlari, to‘rt xalifa, sahobalar va muborak ayollar ismlari — o‘g‘il va qiz bolalar uchun barakali ismlar.',
+    content: `Ko‘p musulmon oilalar farzandiga payg‘ambarlar yoki sahobalar ismini qo‘yadi. Bunda ism bilan birga o‘sha zotlarning go‘zal xulqiga ergashish niyati ham bor.
+
+Qur’onda nomi zikr qilingan 25 payg‘ambar
+Odam, Idris, Nuh, Hud, Solih, Ibrohim, Lut, Ismoil, Is’hoq, Ya’qub, Yusuf, Ayyub, Shuayb, Muso, Horun, Zulkifl, Dovud, Sulaymon, Ilyos, Alyasa’, Yunus, Zakariyo, Yahyo, Iso va Muhammad (alayhimus-salom).
+
+Bizda ko‘p qo‘yiladiganlari
+[Muhammad](/ism/muhammad/), [Ibrohim](/ism/ibrohim/), [Yusuf](/ism/yusuf/), [Ismoil](/ism/ismoil/), [Muso](/ism/muso/), [Yahyo](/ism/yahyo/), [Dovud](/ism/dovud/), [Ilyos](/ism/ilyos/), [Yunus](/ism/yunus/), [Yoqub](/ism/yoqub/). Bulardan qo‘shma ismlar ham yasaladi: Muhammadali, Yusufbek, Ibrohimjon.
+
+Xalifalar va sahobalar
+To‘rt xalifa — Abu Bakr, [Umar](/ism/umar/), [Usmon](/ism/usmon/) va [Ali](/ism/ali/) (r.a.) ismlari xalqimizda juda hurmatli. Payg‘ambarimiz (s.a.v.)ning amakilari [Hamza](/ism/hamza/) va [Abbos](/ism/abbos/), ilk muazzin [Bilol](/ism/bilol/) ismlari ham ko‘p uchraydi.
+
+Muborak ayollar ismlari
+Qur’onda nomi alohida sura bilan zikr qilingan yagona ayol — [Maryam](/ism/maryam/) (r.a.). Payg‘ambarimiz (s.a.v.)ning ahli baytidan [Xadicha](/ism/xadicha/), [Oysha](/ism/oysha/) va [Fotima](/ism/fotima/) (r.a.), mo‘minlar onasi [Safiya](/ism/safiya/) (r.a.) ismlari qizlarga eng ko‘p qo‘yiladigan ismlardandir.
+
+Tanlashda
+Ismning to‘g‘ri yozilishiga e’tibor bering: bir ism turli tillarda turlicha yoziladi (Ibrohim — Ibrahim, Yoqub — Ya’qub). Katalogimizda har bir ism sahifasida ma’nosi, kelib chiqishi va yozilish variantlari berilgan.`,
+  },
+  {
+    id: 'builtin-ru-imena-prorokov', lang: 'ru', group: 'prophet-names', slug: 'imena-prorokov-i-spodvizhnikov', category: 'Ислам и имя',
+    title: 'Имена пророков и сподвижников',
+    excerpt: '25 пророков, упомянутых в Коране, праведные халифы, сподвижники и благословенные женщины ислама.',
+    seo_title: 'Имена пророков и сподвижников для ребёнка | Bolagaism.uz',
+    seo_description: 'Имена 25 пророков, упомянутых в Коране, праведных халифов, сподвижников и благословенных женщин ислама — имена для мальчиков и девочек с узбекским написанием.',
+    content: `Многие мусульманские семьи называют детей в честь пророков и сподвижников. Вместе с именем родители выражают надежду, что ребёнок будет следовать их прекрасному нраву.
+
+25 пророков, упомянутых в Коране
+Адам, Идрис, Нух, Худ, Салих, Ибрахим, Лут, Исмаил, Исхак, Якуб, Юсуф, Айюб, Шуайб, Муса, Харун, Зуль-Кифль, Дауд, Сулейман, Ильяс, аль-Ясаа, Юнус, Закария, Яхья, Иса и Мухаммад (мир им всем).
+
+Популярные в Узбекистане
+По-узбекски многие из этих имён пишутся иначе, чем по-арабски: [Мухаммад](/ru/imya/muhammad/), [Иброхим](/ru/imya/ibrohim/), [Юсуф](/ru/imya/yusuf/), [Исмоил](/ru/imya/ismoil/), [Мусо](/ru/imya/muso/), [Яхё](/ru/imya/yahyo/), [Довуд](/ru/imya/dovud/), [Ильёс](/ru/imya/ilyos/), [Юнус](/ru/imya/yunus/), [Ёкуб](/ru/imya/yoqub/). От них образуют и составные имена: Мухаммадали, Юсуфбек, Иброхимжон.
+
+Халифы и сподвижники
+Имена четырёх праведных халифов — Абу Бакра, [Умара](/ru/imya/umar/), [Усмона (Усмана)](/ru/imya/usmon/) и [Али](/ru/imya/ali/) (да будет доволен ими Аллах) — особенно почитаются в Узбекистане. Часто встречаются имена дядей Пророка ﷺ [Хамзы](/ru/imya/hamza/) и [Аббоса (Аббаса)](/ru/imya/abbos/), а также первого муэдзина [Билола (Биляля)](/ru/imya/bilol/).
+
+Благословенные женщины
+Единственная женщина, чьим именем названа сура Корана, — [Марьям](/ru/imya/maryam/) (мир ей). Имена из семьи Пророка ﷺ — [Хадича](/ru/imya/xadicha/), [Ойша (Аиша)](/ru/imya/oysha/) и [Фотима (Фатима)](/ru/imya/fotima/), а также матери правоверных [Сафия](/ru/imya/safiya/) — одни из самых любимых женских имён.
+
+При выборе
+Обратите внимание на написание: одно и то же имя по-узбекски и по-арабски пишется по-разному (Иброхим — Ибрахим, Ёкуб — Якуб). На странице каждого имени в каталоге указаны значение, происхождение и узбекское написание.`,
+  },
+  {
+    id: 'builtin-en-prophet-names', lang: 'en', group: 'prophet-names', slug: 'names-of-prophets-and-companions', category: 'Islam and names',
+    title: 'Names of the prophets and companions',
+    excerpt: 'The 25 prophets named in the Quran, the rightly guided caliphs, the companions and the blessed women of Islam.',
+    seo_title: 'Names of prophets and companions for your baby | Bolagaism.uz',
+    seo_description: 'Names of the 25 prophets mentioned in the Quran, the rightly guided caliphs, companions and blessed women of Islam — boy and girl names with Uzbek spellings.',
+    content: `Many Muslim families name their children after prophets and companions. With the name, parents express the hope that the child will follow their noble character.
+
+The 25 prophets named in the Quran
+Adam, Idris, Nuh, Hud, Salih, Ibrahim, Lut, Ismail, Ishaq, Yaqub, Yusuf, Ayyub, Shuayb, Musa, Harun, Dhul-Kifl, Dawud, Sulayman, Ilyas, al-Yasa, Yunus, Zakariya, Yahya, Isa and Muhammad (peace be upon them all).
+
+Popular in Uzbekistan
+In Uzbek many of these names are spelled differently from Arabic: [Muhammad](/en/name/muhammad/), [Ibrohim](/en/name/ibrohim/), [Yusuf](/en/name/yusuf/), [Ismoil](/en/name/ismoil/), [Muso](/en/name/muso/), [Yahyo](/en/name/yahyo/), [Dovud](/en/name/dovud/), [Ilyos](/en/name/ilyos/), [Yunus](/en/name/yunus/), [Yoqub](/en/name/yoqub/). Compound names are formed from them too: Muhammadali, Yusufbek, Ibrohimjon.
+
+Caliphs and companions
+The names of the four rightly guided caliphs, Abu Bakr, [Umar](/en/name/umar/), [Usmon (Uthman)](/en/name/usmon/) and [Ali](/en/name/ali/) (may Allah be pleased with them), are especially honoured in Uzbekistan. The names of the Prophet’s ﷺ uncles [Hamza](/en/name/hamza/) and [Abbos (Abbas)](/en/name/abbos/), and of the first muezzin [Bilol (Bilal)](/en/name/bilol/), are common as well.
+
+Blessed women
+The only woman after whom a surah of the Quran is named is [Maryam](/en/name/maryam/) (peace be upon her). Names from the Prophet’s ﷺ family, [Xadicha (Khadija)](/en/name/xadicha/), [Oysha (Aisha)](/en/name/oysha/) and [Fotima (Fatima)](/en/name/fotima/), and of the mother of the believers [Safiya](/en/name/safiya/), are among the most loved girl names.
+
+When choosing
+Pay attention to spelling: the same name is written differently in Uzbek and in Arabic (Ibrohim and Ibrahim, Yoqub and Yaqub). Every name page in our catalogue shows the meaning, origin and Uzbek spelling.`,
   },
 ];
 
 export const SEED_VIDEOS = [
-  // Russian
-  { lang: 'ru', video_id: 'QZ0lPMEYm3o', order: 1, title: 'Как правильно выбрать имя ребёнку — советы перинатального психолога', description: 'Перинатальный психолог Лариса Пульная о том, как родителям выбрать имя спокойно и осознанно.' },
-  { lang: 'ru', video_id: 'KlH2WCjyraQ', order: 2, title: 'Как выбрать имя ребёнку и не поссориться с близкими', description: 'Канал «Далай Мама»: как договориться об имени с родственниками и сохранить хорошие отношения.' },
-  { lang: 'ru', video_id: 'OxmpK551QP8', order: 3, title: 'Как выбрать хорошее имя ребёнку — Муфтий Менк', description: 'Муфтий Менк о том, каким должно быть хорошее имя для ребёнка в исламской традиции (русский перевод, канал ISLAM DOSE).' },
-  { lang: 'ru', video_id: 'kTnSFoJm2Q0', order: 4, title: 'Узбекские имена и традиции узбеков', description: 'Онлайн-школа узбекского языка Uzbekonline рассказывает об узбекских именах и связанных с ними традициях.' },
-  { lang: 'ru', video_id: 'MD97s770Xwo', order: 5, title: 'Лучшее мусульманское имя для дочери', description: 'Канал «Ислам LIFE» о выборе имени для девочки в мусульманской семье.' },
-  { lang: 'ru', video_id: 'b-GIFRHb--g', order: 6, title: 'Арабские мусульманские женские имена и их значение', description: 'Подборка арабских женских имён с толкованием значений — многие из них популярны и в Узбекистане.' },
-  { lang: 'ru', video_id: 'gIxJzfpFn7k', order: 7, title: 'Редкие мужские мусульманские имена и их значение', description: 'Редкие мужские имена арабского происхождения и их значения.' },
+  // Russian: traditional, mainstream sources (muftiates, well-known imams)
+  { lang: 'ru', video_id: 'G6vFyUGg-v0', order: 1, title: 'Имянаречение: как дать имя ребёнку — урок с муфтием Айнуром Биргалиным', description: 'Практический урок Духовного управления мусульман Республики Башкортостан: как по сунне проводится имянаречение новорождённого.' },
+  { lang: 'ru', video_id: '5qesAny4-v0', order: 2, title: 'Чтение азана и икамата новорождённому ребёнку', description: 'Канал «Умма» имама Шамиля Аляутдинова: как читают азан и икамат в уши новорождённого и в чём смысл этой сунны.' },
+  { lang: 'ru', video_id: 's6-rnf7ulCw', order: 3, title: 'Как дать имя ребёнку: обряд имянаречения', description: 'Имам Тимур Шабакаев показывает и объясняет обряд имянаречения (исем кушу) — азан, икамат и произнесение имени.' },
+  { lang: 'ru', video_id: 'jAGyVioj-i0', order: 4, title: 'Какое имя является мусульманским?', description: 'Короткий ответ на частый вопрос: какие имена считаются мусульманскими и на что смотреть при выборе.' },
+  { lang: 'ru', video_id: 'WQOb4xtytxw', order: 5, title: 'Имена, которыми Пророк ﷺ запрещал называть детей', description: 'ИсламДаг о том, каких имён следует избегать мусульманам и почему.' },
+  { lang: 'ru', video_id: 'OxmpK551QP8', order: 6, title: 'Как выбрать хорошее имя ребёнку — Муфтий Менк', description: 'Муфтий Исмаил Менк о том, каким должно быть хорошее имя в исламе (русский перевод).' },
+  { lang: 'ru', video_id: 'cgx_iRZoXfo', order: 7, title: 'Тахник — сунна новорождённого', description: 'Муфтий Менк о тахнике: почему новорождённому дают финик и как это делал Пророк ﷺ (русский перевод).' },
   // English
-  { lang: 'en', video_id: 'gxGsKSgKW44', order: 1, title: 'How to choose a good name for a baby — Mufti Menk', description: 'Mufti Menk on what makes a good name for a child in the Islamic tradition.' },
-  { lang: 'en', video_id: 'Bv-NAPBDRsM', order: 2, title: 'How (not) to name a baby — Eleanor Turner, TEDx', description: 'A TEDx talk on how names shape first impressions and what parents can learn from that.' },
-  { lang: 'en', video_id: '93D4x6ZU4gc', order: 3, title: 'Advice for choosing a baby name — Mumsnet', description: 'Parents share practical advice on finding a name that the whole family is happy with.' },
-  { lang: 'en', video_id: 'O-ga6IJMoms', order: 4, title: 'Tips for choosing a baby name you won’t hate later', description: 'Tamron Hall Show: expert tips for picking a name that still feels right years from now.' },
-  { lang: 'en', video_id: 'pBM1S9y4LUY', order: 5, title: 'Avoid these mistakes when naming your baby', description: 'Dad University on common naming mistakes, from tricky spellings to unfortunate initials.' },
-  { lang: 'en', video_id: '3Z8pge1DKfM', order: 6, title: 'Baby girl names inspired by the Quran', description: 'Girl names from the Quran with their meanings; many are used in Uzbekistan as well.' },
-  { lang: 'en', video_id: '1mOfOKJImeM', order: 7, title: 'Modern Muslim baby boy names with meanings', description: 'FirstCry Parenting: popular modern Muslim boy names and what they mean.' },
+  { lang: 'en', video_id: 'gxGsKSgKW44', order: 1, title: 'How to choose a good name for your child — Mufti Menk', description: 'Mufti Ismail Menk on what makes a good name in Islam and how parents should choose one.' },
+  { lang: 'en', video_id: 'upm3V2z5nuk', order: 2, title: 'Sunnah of welcoming a newborn child — Sheikh Muiz Bukhary', description: 'The Sunnah practices when a baby is born: adhan, tahnik, naming, aqiqah and more.' },
+  { lang: 'en', video_id: '6bTKWnlkbp4', order: 3, title: 'What are the rules of aqiqah?', description: 'Islam Channel explains the aqiqah sacrifice for a newborn: when it is done and how.' },
+  { lang: 'en', video_id: 'qZeolw7GVT0', order: 4, title: 'Etiquettes of the aqiqah from the Sunnah — Yasir Qadhi', description: 'A short lecture on the etiquettes of welcoming a child: the aqiqah, naming and shaving the hair.' },
+  { lang: 'en', video_id: 'Yq3y-V8sud8', order: 5, title: 'The importance of a good name — Dr. Omar Suleiman', description: 'Dr. Omar Suleiman on why a good name matters in Islam.' },
+  { lang: 'en', video_id: 'RH-b2fZ0C78', order: 6, title: 'Effects of calling your children bad names — Mufti Menk', description: 'Mufti Menk on the names and nicknames parents use for their children every day.' },
 ];
