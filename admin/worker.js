@@ -1,4 +1,4 @@
-import { MEDIA, ensureMedia, mediaCarousels, mediaPage, mediaSitemapUrls, mediaSlug } from './media.js';
+import { MEDIA, ensureMedia, mediaCarousels, mediaPage, mediaSitemapUrls, mediaSlug, renderShell, toNew } from './media.js';
 const ADMIN_EMAIL = 'khdjkbr@yandex.com';
 const SESSION_DAYS = 7;
 const INDEXNOW_KEY = '2c155b3f192c4d3e9e3a0ceb8733f171';
@@ -13,15 +13,6 @@ function normalizeOriginValue(value) {
 }
 function originCandidates(value) {
   return [...new Set(String(value || '').split('/').map((part) => part.trim()).filter(Boolean))];
-}
-const SINGLE_NAME_EXCEPTIONS = new Set(['gulbahor']);
-const SINGLE_NAME_SUFFIXES = ['bek', 'jon', 'xon'];
-const COMPOUND_PARTS = ['muhammad', 'abdulloh', 'abdulla', 'abduali', 'ali', 'umar', 'nazar', 'murod', 'vali', 'shoh', 'mirzo', 'polvon', 'qul', 'berdi', 'botir', 'gul', 'bahor'];
-function isSingleName(value) {
-  const name = String(value || '').trim().toLocaleLowerCase().replace(/[‘’ʻ]/g, "'");
-  if (!name || SINGLE_NAME_EXCEPTIONS.has(name) || name.startsWith('mir')) return true;
-  if (SINGLE_NAME_SUFFIXES.some((suffix) => name.endsWith(suffix) && name.length > suffix.length)) return true;
-  return !COMPOUND_PARTS.some((part) => name.startsWith(part) && name.length > part.length + 1 && COMPOUND_PARTS.some((other) => other !== part && name.endsWith(other)));
 }
 async function submitIndexNow(paths) {
   const urlList = [...new Set(paths)].filter(Boolean).map((path) => `https://bolagaism.uz${path.startsWith('/') ? path : `/${path}`}`);
@@ -276,65 +267,61 @@ const DEFAULT_COLLECTIONS = [
   ['hindcha-ismlar', 'Hindcha ismlar', 'Hindcha kelib chiqishidagi ismlar.', 'Hindcha', 6]
 ];
 function collectionOriginSql(origin) { return origin === "O'zbekcha" ? "origin LIKE '%O''zbekcha%'" : `origin LIKE '%${String(origin).replace(/'/g, "''")}%'`; }
-function nameFamilyKey(value) {
-  const normalized = String(value || '').trim().toLocaleLowerCase().replace(/[‘’ʻ]/g, "'").replace(/[^a-z0-9а-яё']/gi, '');
-  return normalized.replace(/(?:bek|jon|xon)+$/g, '') || normalized;
-}
-function randomUniqueNameRows(rows, usedFamilies, limit = 10) {
-  const shuffled = [...rows].sort(() => Math.random() - 0.5);
-  const selected = [];
-  for (const row of shuffled) {
-    const family = nameFamilyKey(row.name);
-    if (!family || usedFamilies.has(family)) continue;
-    usedFamilies.add(family);
-    selected.push(row);
-    if (selected.length >= limit) break;
-  }
-  return selected;
-}
 async function ensureDefaultCollections(env) {
   if (!env.DB) return;
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS name_collections (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', origin TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published', sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
   for (const [slug, title, description, origin, order] of DEFAULT_COLLECTIONS) await env.DB.prepare('INSERT OR IGNORE INTO name_collections (id, slug, title, description, origin, status, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(`builtin-${slug}`, slug, title, description, origin, 'published', order).run();
 }
-async function collectionRows(env, collection, usedFamilies = new Set()) {
-  const where = collectionOriginSql(collection.origin);
-  const rows = (await env.DB.prepare(`SELECT slug, name, gender, meaning, origin FROM names WHERE status='published' AND ${where} ORDER BY RANDOM() LIMIT 400`).all()).results || [];
-  return randomUniqueNameRows(rows.filter((row) => isSingleName(row.name)), usedFamilies, 10);
+// Names come from /collections.json, written by build_site.py: only names that search engines
+// index (no template combinations), in the 2027 alphabet, most common in Uzbek texts first.
+let collectionNames = null;
+async function loadCollectionNames(env, request) {
+  if (collectionNames) return collectionNames;
+  const res = await env.ASSETS.fetch(new Request(new URL('/collections.json', request ? request.url : 'https://bolagaism.uz')));
+  if (!res.ok) return [];
+  const data = await res.json();
+  collectionNames = data.names.map(([path, name, gender, meaning, origin, count]) => ({ path, name, gender, meaning, origin, count }));
+  return collectionNames;
 }
-function nameCollectionCard(row) { const genderClass = row.gender === 'f' ? 'gender-f' : 'gender-m'; return `<a class="collection-name-card ${genderClass}" href="/ism/${encodeURIComponent(row.slug)}/"><strong>${escapeHtml(row.name)}</strong><span>${escapeHtml(row.meaning || row.origin || '')}</span></a>`; }
-async function nameCollectionsMarkup(env, request) {
-  const render = (collections, rowsBySlug) => {
-    if (!collections.length) return '';
-    const cards = collections.map((collection) => {
-      const rows = (rowsBySlug.get(collection.slug) || []).slice(0, 10);
-      return `<article class="collection-panel"><div class="collection-panel-head"><span class="eyebrow">${escapeHtml(collection.origin)}</span><a href="/ismlar-toplamlari/${encodeURIComponent(collection.slug)}/">Barchasi</a></div><div class="collection-name-list">${rows.map(nameCollectionCard).join('')}</div></article>`;
-    });
-    return `<section class="name-collections" aria-label="Ismlar to‘plamlari"><div class="section-heading-concept"><span class="eyebrow">Ismlar to‘plamlari</span><a href="/ismlar-toplamlari/">Barcha to‘plamlar</a></div><div class="collections-grid">${cards.join('')}</div></section>`;
-  };
+const originKey = (value) => String(value || '').toLocaleLowerCase().replace(/[‘’ʻ`]/g, "'");
+async function collectionCandidates(env, request, collection, limit) {
+  const wanted = originKey(collection.origin);
+  const used = new Set();
+  const rows = [];
+  for (const row of await loadCollectionNames(env, request)) {
+    if (!originKey(row.origin).includes(wanted)) continue;
+    // One entry per family: Iskandar, Iskandarbek and Iskandarxöja → Iskandar (the most common comes first).
+    const plain = originKey(row.name);
+    if ([...used].some((base) => plain.startsWith(base))) continue;
+    used.add(plain);
+    rows.push(row);
+    if (rows.length >= limit) break;
+  }
+  return rows;
+}
+const MIN_COLLECTION = 8;  // smaller collections (Hindcha: only Nilufar) stay off the home page and out of the index
+function nameCollectionCard(row) { const genderClass = row.gender === 'f' ? 'gender-f' : 'gender-m'; return `<a class="collection-name-card ${genderClass}" href="${escapeHtml(row.path)}"><strong>${escapeHtml(row.name)}</strong><span>${escapeHtml(row.meaning || row.origin || '')}</span></a>`; }
+async function publishedCollections(env) {
   try {
-    if (!env.DB) throw new Error('D1 unavailable');
     await ensureDefaultCollections(env);
-    const collections = (await env.DB.prepare("SELECT slug,title,description,origin FROM name_collections WHERE status='published' ORDER BY sort_order ASC, title ASC LIMIT 6").all()).results || [];
-    const usedFamilies = new Set();
-    const rowsBySlug = new Map();
-    for (const collection of collections) rowsBySlug.set(collection.slug, await collectionRows(env, collection, usedFamilies));
-    const markup = render(collections, rowsBySlug);
-    if (markup) return markup;
+    const rows = (await env.DB.prepare("SELECT slug,title,description,origin FROM name_collections WHERE status='published' ORDER BY sort_order ASC, title ASC").all()).results || [];
+    if (rows.length) return rows;
   } catch (_) {}
-  // Keep the homepage useful even while D1 is unavailable or a legacy schema is being migrated.
+  return DEFAULT_COLLECTIONS.map(([slug, title, description, origin]) => ({ slug, title, description, origin }));
+}
+async function nameCollectionsMarkup(env, request) {
   try {
-    const assetUrl = request ? new URL('/names_data.js', request.url) : new URL('/names_data.js', 'https://bolagaism.uz');
-    const source = await env.ASSETS.fetch(new Request(assetUrl));
-    const text = await source.text(); const match = text.match(/window\.ALL_NAMES\s*=\s*(\[.*\])\s*;?\s*$/s);
-    if (!match) return '';
-    const all = JSON.parse(match[1]); const rowsBySlug = new Map(); const usedFamilies = new Set();
-    for (const [slug, , , origin] of DEFAULT_COLLECTIONS) {
-      const candidates = all.filter((item) => isSingleName(item.l) && String(item.lang || '').toLowerCase().includes(origin.toLowerCase().replace('o\'zbekcha', 'o\'zbekcha'))).map((item) => ({ slug: String(item.l || '').toLowerCase().replace(/[^a-z0-9а-яё']+/gi, '-').replace(/^-|-$/g, ''), name: item.l, gender: item.g, meaning: item.m || '', origin: item.lang || '' }));
-      const rows = randomUniqueNameRows(candidates, usedFamilies, 10);
-      rowsBySlug.set(slug, rows);
+    const panels = [];
+    for (const collection of await publishedCollections(env)) {
+      // Ten names picked at random from the 40 most common, so the home page varies but stays sensible.
+      const pool = await collectionCandidates(env, request, collection, 40);
+      if (pool.length < MIN_COLLECTION) continue;
+      const rows = [...pool].sort(() => Math.random() - 0.5).slice(0, 10).sort((x, y) => y.count - x.count);
+      panels.push(`<article class="collection-panel"><div class="collection-panel-head"><span class="eyebrow">${escapeHtml(toNew(collection.origin))}</span><a href="/ismlar-toplamlari/${encodeURIComponent(collection.slug)}/">Barçasi</a></div><div class="collection-name-list">${rows.map(nameCollectionCard).join('')}</div></article>`);
+      if (panels.length >= 6) break;
     }
-    return render(DEFAULT_COLLECTIONS.map(([slug, title, description, origin]) => ({ slug, title, description, origin })), rowsBySlug);
+    if (!panels.length) return '';
+    return `<section class="name-collections" aria-label="Ismlar töplamlari"><div class="section-heading-concept"><span class="eyebrow">Ismlar töplamlari</span><a href="/ismlar-toplamlari/">Barça töplamlar</a></div><div class="collections-grid">${panels.join('')}</div></section>`;
   } catch (_) { return ''; }
 }
 async function withVideos(response, env, request) {
@@ -396,38 +383,44 @@ async function publicNamePage(request, env, url) {
   html = html.replace(/(<div class="detail-fact fact-origin">[\s\S]*?<dd>)[\s\S]*?(<\/dd>)/i, `$1${escapeHtml(row.origin)}$2`);
   return new Response(html, { status: asset.status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
-async function publicCollectionPage(env, url) {
+async function publicCollectionPage(env, url, request) {
   const match = url.pathname.match(/^\/ismlar-toplamlari(?:\/([^/]+))?\/?$/); if (!match) return null;
   const slug = match[1];
-  let collections = [];
-  try {
-    await ensureDefaultCollections(env);
-    collections = (await env.DB.prepare("SELECT slug,title,description,origin FROM name_collections WHERE status='published' ORDER BY sort_order ASC,title ASC").all()).results || [];
-  } catch (_) {}
-  if (!collections.length) collections = DEFAULT_COLLECTIONS.map(([slug, title, description, origin]) => ({ slug, title, description, origin }));
+  const collections = await publishedCollections(env);
+  const home = ['Bosh sahifa', '/'];
   if (!slug) {
-    const cards = collections.map((item) => `<a class="collection-index-card" href="/ismlar-toplamlari/${encodeURIComponent(item.slug)}/"><span class="eyebrow">${escapeHtml(item.origin)}</span><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.description)}</p><strong>50 ta ismni ko‘rish →</strong></a>`).join('');
-    return collectionResponse('Ismlar to‘plamlari | Bolagaism.uz','Kelib chiqishi bo‘yicha o‘zbek ismlari to‘plamlari.',url.pathname,`<section class="paper collection-index"><nav class="breadcrumbs"><a href="/">Bosh sahifa</a><span>›</span><span>Ismlar to‘plamlari</span></nav><span class="eyebrow">Ismlar to‘plamlari</span><h1>Kelib chiqishi bo‘yicha ismlar</h1><p class="meaning-lead">Turli kelib chiqishdagi ismlarni solishtiring va farzandingizga mos ismni toping.</p><div class="collection-directory">${cards}</div></section>`);
+    const sizes = await Promise.all(collections.map((item) => collectionCandidates(env, request, item, MIN_COLLECTION)));
+    const cards = collections.filter((_, i) => sizes[i].length >= MIN_COLLECTION).map((item) => `<a class="collection-index-card" href="/ismlar-toplamlari/${encodeURIComponent(item.slug)}/"><span class="eyebrow">${escapeHtml(toNew(item.origin))}</span><h2>${escapeHtml(toNew(item.title))}</h2><p>${escapeHtml(toNew(item.description))}</p><strong>Ismlarni köriş →</strong></a>`).join('');
+    const title = 'Ismlar töplamlari: kelib çiqişi böyiça | Bolagaism.uz';
+    const description = 'Arabça, fors-tojikça, özbekça va ibroniyça ismlar töplamlari: eng köp qöllanadigan ismlar, ma’nosi bilan.';
+    const main = `<section class="paper collection-index">${crumbsHtml([home, ['Ismlar töplamlari', url.pathname]])}<span class="eyebrow">Ismlar töplamlari</span><h1>Kelib çiqişi böyiça ismlar</h1><p class="meaning-lead">Turli kelib çiqişdagi ismlarni soliştiring va farzandingizga mos ismni toping.</p><div class="collection-directory">${cards}</div></section>`;
+    return collectionResponse(request, env, { path: url.pathname, title, description, main, schema: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `https://bolagaism.uz${url.pathname}`, inLanguage: 'uz' } });
   }
-  const collection = collections.find((item) => item.slug === decodeURIComponent(slug)); if (!collection) return new Response('Not found',{status:404,headers:{'content-type':'text/plain; charset=utf-8'}});
-  let rows = [];
-  try { rows = await collectionRows(env, collection); } catch (_) {
-    try {
-      const source = await env.ASSETS.fetch(new Request(new URL('/names_data.js', 'https://bolagaism.uz')));
-      const matchData = (await source.text()).match(/window\.ALL_NAMES\s*=\s*(\[.*\])\s*;?\s*$/s);
-      const all = matchData ? JSON.parse(matchData[1]) : [];
-      const candidates = all.filter((item) => isSingleName(item.l) && String(item.lang || '').toLowerCase().includes(collection.origin.toLowerCase().replace('o\'zbekcha', 'o\'zbekcha'))).map((item) => ({ slug: String(item.l || '').toLowerCase().replace(/[^a-z0-9а-яё']+/gi, '-').replace(/^-|-$/g, ''), name: item.l, gender: item.g, meaning: item.m || '', origin: item.lang || '' }));
-      rows = randomUniqueNameRows(candidates, new Set(), 50);
-    } catch (_) {}
-  }
-  const cards = rows.map(nameCollectionCard).join(''); const title = `${collection.title} | Bolagaism.uz`; const description = collection.description || `${collection.title} ma’nosi va kelib chiqishi.`;
-  const listSchema = { '@context':'https://schema.org', '@type':'CollectionPage', name:title, description, url:`https://bolagaism.uz${url.pathname}`, inLanguage:'uz', mainEntity:{ '@type':'ItemList', itemListElement:rows.map((row,index)=>({ '@type':'ListItem', position:index+1, name:row.name, url:`https://bolagaism.uz/ism/${encodeURIComponent(row.slug)}/` })) } };
-  return collectionResponse(title, description, url.pathname, `<section class="paper collection-index"><nav class="breadcrumbs"><a href="/">Bosh sahifa</a><span>›</span><a href="/ismlar-toplamlari/">Ismlar to‘plamlari</a><span>›</span><span>${escapeHtml(collection.title)}</span></nav><span class="eyebrow">${escapeHtml(collection.origin)}</span><h1>${escapeHtml(collection.title)}</h1><p class="meaning-lead">${escapeHtml(description)}</p><div class="collection-toolbar"><span>Top ${rows.length} ism</span><select aria-label="Filtr"><option>Alifbo bo‘yicha</option></select></div><div class="collection-name-grid">${cards || '<p>Bu kelib chiqish bo‘yicha hozircha ism topilmadi.</p>'}</div></section>`, listSchema);
+  const collection = collections.find((item) => item.slug === decodeURIComponent(slug)); if (!collection) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  // The 50 most common names of this origin, shown in alphabetical order.
+  const rows = (await collectionCandidates(env, request, collection, 50)).sort((x, y) => x.name.localeCompare(y.name, 'uz'));
+  const name = toNew(collection.title);
+  const title = `${name}: ma’nosi va kelib çiqişi | Bolagaism.uz`;
+  const description = toNew(collection.description || `${collection.title} ma’nosi va kelib chiqishi.`);
+  const cards = rows.map(nameCollectionCard).join('');
+  const main = `<section class="paper collection-index">${crumbsHtml([home, ['Ismlar töplamlari', '/ismlar-toplamlari/'], [name, url.pathname]])}<span class="eyebrow">${escapeHtml(toNew(collection.origin))}</span><h1>${escapeHtml(name)}</h1><p class="meaning-lead">${escapeHtml(description)}</p><p>${rows.length} ta eng köp qöllanadigan ism, alifbo böyiça.</p><div class="collection-name-grid">${cards || '<p>Bu kelib çiqiş böyiça hozirça ism topilmadi.</p>'}</div></section>`;
+  const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `https://bolagaism.uz${url.pathname}`, inLanguage: 'uz', mainEntity: { '@type': 'ItemList', itemListElement: rows.map((row, index) => ({ '@type': 'ListItem', position: index + 1, name: row.name, url: `https://bolagaism.uz${row.path}` })) } };
+  return collectionResponse(request, env, { path: url.pathname, title, description, main, schema, noindex: rows.length < MIN_COLLECTION });
 }
-function collectionResponse(title, description, path, content, schema) { const canonical = `https://bolagaism.uz${path}`; const data = schema || { '@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:canonical,inLanguage:'uz' }; return new Response(`<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="index,follow"><link rel="canonical" href="${canonical}"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/seo.css"><link rel="stylesheet" href="/design.css"><script type="application/ld+json">${JSON.stringify(data).replace(/<\/script/gi,'<\\/script>')}</script></head><body><header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="/"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a></div></div></header><main id="main" class="page-shell">${content}</main><footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/video/">Videolar</a><a href="/maqolalar/">Maqolalar</a></nav></div></footer></body></html>`,{status:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}}); }
+function crumbsHtml(items) {
+  return `<nav class="breadcrumbs">${items.map(([label, href], i) => (i < items.length - 1 ? `<a href="${href}">${escapeHtml(label)}</a>` : `<span aria-current="page">${escapeHtml(label)}</span>`)).join(' <span aria-hidden="true">›</span> ')}</nav>`;
+}
+async function collectionResponse(request, env, page) {
+  // Same header, footer, language switcher and ads as the rest of the site (the /_shell/uz/ template).
+  const res = await renderShell(request, env, 'uz', { ...page, switchTo: { ru: '/ru/', en: '/en/' } });
+  if (!res) return new Response('Not found', { status: 404 });
+  if (!page.noindex) return res;
+  const html = (await res.text()).replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, follow">');
+  return new Response(html, { status: 200, headers: res.headers });
+}
 function appendCoreSitemapUrls(xml) {
   const existing = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]));
-  const paths = ['/video/', '/maqolalar/', '/ismlar-toplamlari/', ...DEFAULT_COLLECTIONS.map(([slug]) => `/ismlar-toplamlari/${slug}/`)];
+  const paths = ['/video/', '/maqolalar/', '/ismlar-toplamlari/', ...DEFAULT_COLLECTIONS.slice(0, 4).map(([slug]) => `/ismlar-toplamlari/${slug}/`)];  // Hindcha and Yunoncha are too small to index
   const entries = paths.filter((path) => !existing.has(`https://bolagaism.uz${path}`)).map((path) => `<url><loc>https://bolagaism.uz${path}</loc></url>`);
   return entries.length ? xml.replace('</urlset>', `${entries.join('')}</urlset>`) : xml;
 }
@@ -448,8 +441,9 @@ async function publicSitemap(request, env) {
     const add = (path, updated) => { const loc = `https://bolagaism.uz${path}`; if (existing.has(loc)) return; existing.add(loc); const date = (updated || '').slice(0, 10); entries.push(`<url><loc>${loc}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`); };
     for (const path of mediaUrls) add(path);
     add('/ismlar-toplamlari/');
-    for (const row of (collections.results || [])) add(`/ismlar-toplamlari/${encodeURIComponent(row.slug)}/`, row.updated_at);
-    for (const [slug] of DEFAULT_COLLECTIONS) add(`/ismlar-toplamlari/${slug}/`);
+    for (const row of (collections.results || [])) {
+      if ((await collectionCandidates(env, request, row, MIN_COLLECTION)).length >= MIN_COLLECTION) add(`/ismlar-toplamlari/${encodeURIComponent(row.slug)}/`, row.updated_at);
+    }
     if (entries.length) xml = xml.replace('</urlset>', `${entries.join('')}</urlset>`);
     return new Response(xml, { status: 200, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300' } });
   } catch (_) { return new Response(appendCoreSitemapUrls(await asset.text()), { status: 200, headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=300' } }); }
@@ -480,7 +474,7 @@ export default { async fetch(request, env) {
     return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : asset;
   }
   if (url.pathname.startsWith('/ism/')) { const dynamic = await publicNamePage(request, env, url); if (dynamic) return withVideos(dynamic, env, request); }
-  if (url.pathname.startsWith('/ismlar-toplamlari')) { const dynamic = await publicCollectionPage(env, url); if (dynamic) return dynamic; }
+  if (url.pathname.startsWith('/ismlar-toplamlari')) { const dynamic = await publicCollectionPage(env, url, request); if (dynamic) return dynamic; }
   return withVideos(await env.ASSETS.fetch(request), env, request);
  } catch (_) {
   return env.ASSETS.fetch(request);
