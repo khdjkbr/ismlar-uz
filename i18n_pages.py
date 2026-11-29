@@ -143,7 +143,7 @@ class LocalizedPages:
             description = fit_desc([f'{name} name meaning: {entry["meaning"]}', f'Origin: {entry["origin"]}.', f'Uzbek Cyrillic: {uz_cyr}.', 'Similar names and answers to common questions.'],
                                    ['Catalogue of Uzbek names on Bolagaism.uz.', 'Choose a meaningful name for your baby.'])
             title = fit_title(*([f'{name_t} ({item["l"]}): Uzbek name meaning | Bolagaism.uz', f'{name_t} ({item["l"]}) name meaning | Bolagaism.uz'] if changed else []), f'{name_t}: Uzbek name meaning and origin | Bolagaism.uz', f'{name_t}: name meaning and origin | Bolagaism.uz', f'{name_t} name meaning | Bolagaism.uz', f'{name_t} | Bolagaism.uz')
-        indexed = k in self.editorial or self.source_policy.get('global_source_applies', False)
+        indexed = k in self.editorial or (self.source_policy.get('global_source_applies', False) and k not in self.hidden)
         self.page(path, title, description, body, [(U['home'], R['home']), (group, R[g]), (name, path)], g, noindex=not indexed,
                   modified=self.editorial.get(k, {}).get('reviewed'), main_entity=entity, extra_schema=[faq_schema], lang=lang, alternates=self.name_alternates(k))
 
@@ -157,7 +157,7 @@ class LocalizedPages:
         return to_new(letter), f'{R[item["g"]]}{uz_letter_slug(letter)}/'
 
     def l_buckets(self, gender, lang):
-        group = [n for n in self.unique if n['g'] == gender]
+        group = [n for n in self.unique if n['g'] == gender and key(n) not in self.hidden]
         buckets = defaultdict(list)
         if lang == 'ru':
             group.sort(key=lambda n: i18n.russian(n['l']).lower())
