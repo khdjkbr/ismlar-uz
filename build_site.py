@@ -68,6 +68,7 @@ class Builder(LocalizedPages):
         self.previous = json.loads((self.out / '.build-manifest.json').read_text()) if (self.out / '.build-manifest.json').exists() else []
         self.files, self.urls = set(), []
         self.packed = {}
+        self.page_hashes = {}  # path → [sha1 of the page, indexed?]; used by seo/indexnow.py
         self.ads_mode = ads
         self.ads = json.loads((ROOT / 'seo/ads.json').read_text(encoding='utf-8'))
         self.source_policy = json.loads((ROOT / 'seo/source-policy.json').read_text(encoding='utf-8'))
@@ -294,6 +295,7 @@ class Builder(LocalizedPages):
         else:
             filename = path.lstrip('/') + 'index.html' if path.endswith('/') else path.lstrip('/')
             self.write(filename, doc)
+        self.page_hashes[path] = [hashlib.sha1(doc.encode('utf-8')).hexdigest()[:16], not noindex]
         if not noindex:
             self.urls.append((path, modified, lang))
 
@@ -574,6 +576,7 @@ class Builder(LocalizedPages):
         report_dir.mkdir(exist_ok=True)
         (report_dir / 'data-audit.json').write_text(json.dumps(self.audit, ensure_ascii=False, indent=2), encoding='utf-8')
         summary = {'html_pages': len([f for f in self.files if f.endswith('.html')]), 'name_pages': len(self.routes), 'reviewed_name_pages': len(self.editorial), 'source_covered_name_pages': len(self.routes) if self.source_policy.get('global_source_applies') else len(self.editorial), 'indexed_name_pages': len(set(self.routes) - self.hidden) if self.production and self.source_policy.get('global_source_applies') else len(self.editorial), 'hidden_name_pages': len(set(self.routes) & self.hidden), 'sitemap_urls': len(urls), 'ad_mode': self.ads_mode, 'production': self.production}
+        (report_dir / 'page-hashes.json').write_text(json.dumps(self.page_hashes, sort_keys=True), encoding='utf-8')
         (report_dir / 'build-summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
         suffixes = ('ali', 'bek', 'jon', 'berdi', 'botir', 'boy', 'murod', 'nazar', 'polvon', 'qul', 'toy', 'to‘ra', "to'ra", 'vali', 'xon', 'xo‘ja', "xo'ja", 'shoh', 'mirzo')
         candidates = []

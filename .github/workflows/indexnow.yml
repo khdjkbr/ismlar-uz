@@ -1,0 +1,58 @@
+name: IndexNow
+
+# After a push to main, build the site before and after the push, find the pages that
+# changed and send them to IndexNow (Bing, Yandex and other engines). Run it by hand with
+# "all" to send every indexed page.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      all:
+        description: 'Send every indexed page, not only the changed ones'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build current version
+        run: |
+          python build_site.py --production --ads off > /dev/null
+          cp artifacts/page-hashes.json /tmp/new.json
+
+      - name: Build previous version
+        if: ${{ !inputs.all }}
+        run: |
+          git worktree add /tmp/prev HEAD^
+          cd /tmp/prev
+          python build_site.py --production --ads off > /dev/null
+          if [ -f artifacts/page-hashes.json ]; then cp artifacts/page-hashes.json /tmp/old.json; else echo '{}' > /tmp/old.json; fi
+
+      - name: Wait for Cloudflare to publish the new version
+        run: sleep 420
+
+      - name: Check the key file is live
+        run: curl -fsS https://bolagaism.uz/2c155b3f192c4d3e9e3a0ceb8733f171.txt
+
+      - name: Send changed pages to IndexNow
+        run: python seo/indexnow.py ${{ inputs.all && '-' || '/tmp/old.json' }} /tmp/new.json
