@@ -102,6 +102,16 @@ class Builder(LocalizedPages):
                 self.names.append({'id': next_id, 'g': gender, 'l': spelling.capitalize(), 'lang': entry['origin'], 'm': entry['meaning']})
                 self.audit['editorial_additions'].append(k)
                 next_id += 1
+        # Names added by the editors (prophets, companions, common Muslim names); see seo/added_names.json.
+        existing_keys = {key(n) for n in self.names if isinstance(n.get('l'), str) and n.get('g') in GROUPS}
+        self.audit['added_names'] = []
+        for extra in json.loads((ROOT / 'seo/added_names.json').read_text(encoding='utf-8'))['names']:
+            if key(extra) in existing_keys:
+                continue
+            self.names.append({'id': next_id, 'v': 500, **extra})
+            self.audit['added_names'].append(key(extra))
+            existing_keys.add(key(extra))
+            next_id += 1
         by_key = {}
         for item in self.names:
             if not isinstance(item.get('l'), str) or not item['l'].strip() or item.get('g') not in GROUPS:
