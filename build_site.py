@@ -233,6 +233,8 @@ class Builder(LocalizedPages):
 
     def page(self, path, title, description, body, crumbs=None, gender='', noindex=False, modified=None, main_entity=None, extra_schema=None, lang='uz', alternates=None, switch=None):
         head = self.head(title, description, path, noindex, crumbs, main_entity, modified, extra_schema, lang, alternates)
+        if lang != 'uz' and not path.startswith(('/ru/stati/', '/en/articles/')):
+            body += '<section class="article-teasers" hidden></section>'  # filled by the worker with articles in this language
         if lang == 'uz' and path != '/maqolalar/' and not path.startswith('/maqolalar/'):
             body += '<section class="video-carousel article-carousel article-teasers" aria-label="Foydali maqolalar"><div class="video-carousel-head"><div><span class="eyebrow">Foydali maqolalar</span></div><div class="video-carousel-controls"><button type="button" class="video-scroll" data-article-scroll="prev" aria-label="Oldingi maqolalar">←</button><button type="button" class="video-scroll" data-article-scroll="next" aria-label="Keyingi maqolalar">→</button></div></div><div class="video-track article-track" data-article-track><article class="video-card article-card"><a class="video-thumb article-thumb" href="/maqolalar/ism-tanlash/" aria-label="Farzandga ism tanlash"><span class="article-placeholder" aria-hidden="true">📖</span></a><h3><a href="/maqolalar/ism-tanlash/">Farzandga ism tanlash</a></h3><p>Ism ma’nosi, talaffuzi va yozilishini solishtirish bo‘yicha amaliy yo‘riqnoma.</p></article></div></section>'
         breadcrumb = '<nav class="breadcrumbs" aria-label="Sahifa yo‘li">' + ' <span aria-hidden="true">›</span> '.join(f'<a href="{esc(url)}">{esc(label)}</a>' if i < len(crumbs) - 1 else f'<span aria-current="page">{esc(label)}</span>' for i, (label, url) in enumerate(crumbs)) + '</nav>' if crumbs else ''
@@ -243,10 +245,10 @@ class Builder(LocalizedPages):
         switcher = '<span class="lang-switch" role="group" aria-label="' + ('Sayt tili' if lang == 'uz' else i18n.UI[lang]['lang_nav']) + '">' + ''.join(
             f'<a href="{esc(switch.get(l) or i18n.ROUTES[l]["home"])}" hreflang="{l}" lang="{l}" data-lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{i18n.LABEL[l]}</a>' for l in i18n.LANGS) + '</span>'
         if lang == 'uz':
-            footer = '''<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>'''
+            footer = '''<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/maqolalar/">Maqolalar</a><a href="/video/">Video</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>'''
         else:
             U = i18n.UI[lang]
-            footer = f'<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>{esc(U["footer_tag"])}</p><nav class="footer-links"><a href="{R["m"]}">{esc(U["group_m"])}</a><a href="{R["f"]}">{esc(U["group_f"])}</a><a href="{R["search"]}">{esc(U["search_nav"])}</a><a href="{R["fav"]}">{esc(U["fav_nav"])}</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Contact</a></nav><p class="footer-source">{esc(U["footer_source"])}</p><p>© 2026 Bolagaism.uz</p></div></footer>'
+            footer = f'<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>{esc(U["footer_tag"])}</p><nav class="footer-links"><a href="{R["m"]}">{esc(U["group_m"])}</a><a href="{R["f"]}">{esc(U["group_f"])}</a><a href="{R["search"]}">{esc(U["search_nav"])}</a><a href="{R["fav"]}">{esc(U["fav_nav"])}</a><a href="{"/ru/stati/" if lang == "ru" else "/en/articles/"}">{"Статьи" if lang == "ru" else "Articles"}</a><a href="{"/ru/video/" if lang == "ru" else "/en/videos/"}">{"Видео" if lang == "ru" else "Videos"}</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Contact</a></nav><p class="footer-source">{esc(U["footer_source"])}</p><p>© 2026 Bolagaism.uz</p></div></footer>'
         doc = f'''<!doctype html><html lang="{lang}"><head>{head}</head><body class="gender-{gender}">
 <a class="skip-link" href="#main">{ {'uz': "Asosiy matnga o'tish", 'ru': 'Перейти к содержанию', 'en': 'Skip to content'}[lang] }</a>{banner}
 <header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="{R["home"]}"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a><nav class="nav-actions" aria-label="Asosiy"><a class="nav-pill icon-nav" href="{R["search"]}" aria-label="{search_nav}" title="{search_nav}">🔍</a><a class="nav-pill favorite-nav" href="{R["fav"]}" aria-label="{fav_nav}"><span aria-hidden="true">❤️</span> <span data-fav-count>0</span></a>{switcher}</nav></div></div></header>
@@ -420,6 +422,16 @@ class Builder(LocalizedPages):
             source = source.replace(f'href="{filename}"', f'href="/{filename}"')
         self.write('legacy/index.html', source)
 
+    def shell_templates(self):
+        """Page templates for articles and videos rendered by the worker (admin/media.js).
+
+        Same header, language switcher, footer, analytics and ads as the static pages; the worker
+        fills __TTL__, __DSC__, __MAIN__ and the __SW_<lang>__ switcher links.
+        """
+        for lang in i18n.LANGS:
+            self.page(f'/_shell/{lang}/', '__TTL__', '__DSC__', '__MAIN__', noindex=True, lang=lang,
+                      switch={l: f'__SW_{l}__' for l in i18n.LANGS})
+
     def llms_txt(self):
         """Guide for AI assistants and answer engines (https://llmstxt.org)."""
         boys = sum(n['g'] == 'm' for n in self.unique)
@@ -491,7 +503,8 @@ class Builder(LocalizedPages):
         if self.ads_mode == 'live' and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
         self.write('llms.txt', self.llms_txt())
-        self.write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /_names/\n\nSitemap: ' + BASE + '/sitemap.xml\n')
+        self.shell_templates()
+        self.write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /_names/\nDisallow: /_shell/\n\nSitemap: ' + BASE + '/sitemap.xml\n')
         self.write('.nojekyll', '')
         self.write('favicon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M27 12h10l2 7H25l2-7Z" fill="#9CC9F5"/><path d="M25 18h14l2 5H23l2-5Z" fill="#F7C7D8"/><path d="M24 23h16v28H24z" rx="7" fill="#FFDDE7" stroke="#E7A9C0" stroke-width="2"/><path d="M28 29h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M28 38h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M30 12c0-3 4-3 4 0" fill="none" stroke="#F4B85E" stroke-width="2" stroke-linecap="round"/></svg>')
         favicon = ROOT / 'favicon.ico'

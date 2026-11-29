@@ -104,9 +104,12 @@ CREATE TABLE IF NOT EXISTS articles (
   author_email TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  published_at TEXT
+  published_at TEXT,
+  lang TEXT NOT NULL DEFAULT 'uz',             -- uz | ru | en: the site language the article is shown in
+  translation_group TEXT NOT NULL DEFAULT ''   -- same value for the uz/ru/en versions of one article
 );
 CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status);
+CREATE INDEX IF NOT EXISTS idx_articles_lang_status ON articles(lang, status);
 CREATE TABLE IF NOT EXISTS article_revisions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   article_id TEXT NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
@@ -125,6 +128,8 @@ CREATE TABLE IF NOT EXISTS videos (
   sort_order INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  published_at TEXT
+  published_at TEXT,
+  lang TEXT NOT NULL DEFAULT 'uz'              -- uz | ru | en
 );
+CREATE INDEX IF NOT EXISTS idx_videos_lang_status ON videos(lang, status, sort_order);
 CREATE INDEX IF NOT EXISTS idx_videos_status_order ON videos(status, sort_order, published_at);

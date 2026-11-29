@@ -43,10 +43,13 @@ class Page(HTMLParser):
             self.title += data
 
 
+WORKER_PAGES = ('/video/', '/ru/stati/', '/ru/video/', '/en/articles/', '/en/videos/', '/ismlar-toplamlari/')
+
+
 class BuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.pages = {p: Page(p.read_text(encoding='utf-8')) for p in OUT.rglob('*.html') if not p.name.startswith('yandex_')}
+        cls.pages = {p: Page(p.read_text(encoding='utf-8')) for p in OUT.rglob('*.html') if not p.name.startswith('yandex_') and '_shell' not in p.parts}
         # Russian/English name pages are bundled into shards (see build_site.name_shard).
         for shard in OUT.glob('_names/*/*.txt'):
             for record in shard.read_text(encoding='utf-8').split('\x1e')[1:]:
@@ -65,8 +68,10 @@ class BuildTests(unittest.TestCase):
                 titles.add(page.title)
                 for href in page.links:
                     url = urlparse(href)
-                    if url.scheme or href.startswith('#'):
+                    if url.scheme or href.startswith('#') or href.startswith('__SW_'):
                         continue
+                    if href.startswith(WORKER_PAGES):
+                        continue  # rendered by the worker from the admin database (admin/media.js)
                     local = unquote(url.path)
                     path = OUT / local.lstrip('/') if local.startswith('/') else file.parent / local
                     if not local:
@@ -172,6 +177,15 @@ class BuildTests(unittest.TestCase):
         self.assertFalse([d for d in bad_desc if d[0] > 160], bad_desc[:5])
         llms = (OUT / 'llms.txt').read_text(encoding='utf-8')
         self.assertTrue(llms.startswith('# Bolagaism.uz'))
+
+    def test_media_shells(self):
+        for lang in ('uz', 'ru', 'en'):
+            shell = (OUT / '_shell' / lang / 'index.html').read_text(encoding='utf-8')
+            for marker in ('__TTL__', '__DSC__', '__MAIN__', '__SW_uz__', '__SW_ru__', '__SW_en__'):
+                self.assertIn(marker, shell)
+            self.assertIn(f'<html lang="{lang}">', shell)
+            self.assertIn('noindex', shell)
+        self.assertIn('Disallow: /_shell/', (OUT / 'robots.txt').read_text())
 
     def test_keys_and_special_letters(self):
         self.assertEqual(key({'g': 'm', 'l': ' O‘tkir '}), "m:o'tkir")

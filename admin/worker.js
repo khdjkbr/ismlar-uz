@@ -1,3 +1,4 @@
+import { MEDIA, ensureMedia, mediaCarousels, mediaPage, mediaSitemapUrls, mediaSlug } from './media.js';
 const ADMIN_EMAIL = 'khdjkbr@yandex.com';
 const SESSION_DAYS = 7;
 const INDEXNOW_KEY = '2c155b3f192c4d3e9e3a0ceb8733f171';
@@ -165,10 +166,12 @@ async function api(request, env) {
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_articles_status ON articles(status)`).run();
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS article_revisions (id INTEGER PRIMARY KEY AUTOINCREMENT, article_id TEXT NOT NULL, snapshot_json TEXT NOT NULL, action TEXT NOT NULL, editor_email TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
     await seedBuiltInArticles(env);
+    await ensureMedia(env);
   }
   if (videosApi) {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS videos (id TEXT PRIMARY KEY, video_id TEXT NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','archived')), sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, published_at TEXT)`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_videos_status_order ON videos(status, sort_order, published_at)`).run();
+    await ensureMedia(env);
   }
   if (collectionsApi) {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS name_collections (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', origin TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft','published','archived')), sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
@@ -213,14 +216,14 @@ async function api(request, env) {
   }
   if (request.method === 'GET' && url.pathname === '/api/oshxona/articles') {
     const q = (url.searchParams.get('q') || '').trim(); const status = url.searchParams.get('status') || ''; const where = []; const args = [];
-    if (q) { where.push('(title LIKE ? OR slug LIKE ?)'); args.push(`%${q}%`, `%${q}%`); } if (status) { where.push('status = ?'); args.push(status); }
-    const clause = where.length ? `WHERE ${where.join(' AND ')}` : ''; const rows = await env.DB.prepare(`SELECT id, slug, title, excerpt, category, cover_image, status, seo_title, seo_description, updated_at, published_at FROM articles ${clause} ORDER BY updated_at DESC LIMIT 100`).bind(...args).all();
+    if (q) { where.push('(title LIKE ? OR slug LIKE ?)'); args.push(`%${q}%`, `%${q}%`); } if (status) { where.push('status = ?'); args.push(status); } const lang = url.searchParams.get('lang') || ''; if (lang) { where.push('lang = ?'); args.push(lang); }
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : ''; const rows = await env.DB.prepare(`SELECT id, slug, title, excerpt, content, category, cover_image, status, seo_title, seo_description, updated_at, published_at, lang, translation_group FROM articles ${clause} ORDER BY updated_at DESC LIMIT 100`).bind(...args).all();
     const counts = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(status = 'published') AS published, SUM(status = 'review') AS review, SUM(status = 'draft') AS draft FROM articles").first(); return json({ user: email, rows: rows.results || [], counts });
   }
   if (request.method === 'GET' && url.pathname === '/api/oshxona/videos') {
     const q = (url.searchParams.get('q') || '').trim(); const status = url.searchParams.get('status') || ''; const where = []; const args = [];
-    if (q) { where.push('(title LIKE ? OR description LIKE ? OR video_id LIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); } if (status) { where.push('status = ?'); args.push(status); }
-    const clause = where.length ? `WHERE ${where.join(' AND ')}` : ''; const rows = await env.DB.prepare(`SELECT id, video_id, title, description, status, sort_order, updated_at, published_at FROM videos ${clause} ORDER BY sort_order ASC, updated_at DESC LIMIT 100`).bind(...args).all();
+    if (q) { where.push('(title LIKE ? OR description LIKE ? OR video_id LIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); } if (status) { where.push('status = ?'); args.push(status); } const lang = url.searchParams.get('lang') || ''; if (lang) { where.push('lang = ?'); args.push(lang); }
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : ''; const rows = await env.DB.prepare(`SELECT id, video_id, title, description, status, sort_order, updated_at, published_at, lang FROM videos ${clause} ORDER BY sort_order ASC, updated_at DESC LIMIT 100`).bind(...args).all();
     const counts = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(status = 'published') AS published, SUM(status = 'draft') AS draft FROM videos").first(); return json({ user: email, rows: rows.results || [], counts });
   }
   if (request.method === 'GET' && url.pathname === '/api/oshxona/collections') {
@@ -242,15 +245,15 @@ async function api(request, env) {
     const body = await request.json(); const title = String(body.title || '').trim(); const rawVideo = String(body.video_id || '').trim(); const videoId = (rawVideo.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,20})/) || [null, rawVideo])[1];
     if (!title || !/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return json({ error: 'Укажите название и корректный YouTube ID' }, 400);
     const id = url.pathname.split('/').pop(); const now = new Date().toISOString(); const status = body.status || 'draft'; const order = Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 0;
-    if (!['draft', 'published', 'archived'].includes(status)) return json({ error: 'Некорректный статус' }, 400);
-    if (request.method === 'POST') { const newId = crypto.randomUUID(); await env.DB.prepare('INSERT INTO videos (id, video_id, title, description, status, sort_order, updated_at, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(newId, videoId, title, String(body.description || '').trim(), status, order, now, status === 'published' ? now : null).run(); if (status === 'published') await submitIndexNow(['/video/' + videoSlug(title) + '/']); return json({ id: newId }, 201); }
+    if (!['draft', 'published', 'archived'].includes(status)) return json({ error: 'Некорректный статус' }, 400); const vlang = ['uz', 'ru', 'en'].includes(body.lang) ? body.lang : 'uz'; const vpath = MEDIA[vlang].videos + mediaSlug(title) + '/';
+    if (request.method === 'POST') { const newId = crypto.randomUUID(); await env.DB.prepare('INSERT INTO videos (id, video_id, title, description, status, sort_order, updated_at, published_at, lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(newId, videoId, title, String(body.description || '').trim(), status, order, now, status === 'published' ? now : null, vlang).run(); if (status === 'published') await submitIndexNow([vpath]); return json({ id: newId }, 201); }
     const previous = await env.DB.prepare('SELECT id FROM videos WHERE id = ?').bind(id).first(); if (!previous) return json({ error: 'Video not found' }, 404);
-    await env.DB.prepare('UPDATE videos SET video_id=?, title=?, description=?, status=?, sort_order=?, updated_at=?, published_at=CASE WHEN ? = \'published\' THEN COALESCE(published_at, ?) ELSE published_at END WHERE id=?').bind(videoId, title, String(body.description || '').trim(), status, order, now, status, now, id).run(); if (status === 'published') await submitIndexNow(['/video/' + videoSlug(title) + '/']); return json({ id });
+    await env.DB.prepare('UPDATE videos SET video_id=?, title=?, description=?, status=?, sort_order=?, updated_at=?, published_at=CASE WHEN ? = \'published\' THEN COALESCE(published_at, ?) ELSE published_at END, lang=? WHERE id=?').bind(videoId, title, String(body.description || '').trim(), status, order, now, status, now, vlang, id).run(); if (status === 'published') await submitIndexNow([vpath]); return json({ id });
   }
   if ((request.method === 'POST' || request.method === 'PATCH') && url.pathname.startsWith('/api/oshxona/articles')) {
-    const body = await request.json(); if (!body.title) return json({ error: 'Title is required' }, 400); const id = url.pathname.split('/').pop(); const now = new Date().toISOString();
-    if (request.method === 'POST') { const newId = crypto.randomUUID(); const slug = body.slug || body.title.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-|-$/g, ''); const payload = { id:newId, slug, ...body }; await env.DB.prepare('INSERT INTO articles (id, slug, title, excerpt, content, category, cover_image, status, seo_title, seo_description, author_email, updated_at, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(newId, slug, body.title, body.excerpt || '', body.content || '', body.category || '', body.cover_image || '', body.status || 'draft', body.seo_title || body.title, body.seo_description || body.excerpt || '', email, now, body.status === 'published' ? now : null).run(); await env.DB.prepare('INSERT INTO article_revisions (article_id, snapshot_json, action, editor_email) VALUES (?, ?, ?, ?)').bind(newId, JSON.stringify(payload), 'created', email).run(); if (body.status === 'published') await submitIndexNow(['/maqolalar/' + slug + '/', '/maqolalar/']); return json({ id:newId }, 201); }
-    const previous = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(id).first(); if (!previous) return json({ error: 'Article not found' }, 404); await env.DB.prepare('INSERT INTO article_revisions (article_id, snapshot_json, action, editor_email) VALUES (?, ?, ?, ?)').bind(id, JSON.stringify(previous), body.status === 'published' && previous.status !== 'published' ? 'published' : 'updated', email).run(); await env.DB.prepare('UPDATE articles SET slug=?, title=?, excerpt=?, content=?, category=?, cover_image=?, status=?, seo_title=?, seo_description=?, updated_at=?, published_at=CASE WHEN ? = \'published\' THEN COALESCE(published_at, ?) ELSE published_at END WHERE id=?').bind(body.slug || previous.slug, body.title, body.excerpt || '', body.content || '', body.category || '', body.cover_image || '', body.status || 'draft', body.seo_title || body.title, body.seo_description || body.excerpt || '', now, body.status || 'draft', now, id).run(); if (body.status === 'published' || previous.status === 'published') await submitIndexNow(['/maqolalar/' + (body.slug || previous.slug) + '/', '/maqolalar/']); return json({ id });
+    const body = await request.json(); if (!body.title) return json({ error: 'Title is required' }, 400); const id = url.pathname.split('/').pop(); const now = new Date().toISOString(); const alang = ['uz', 'ru', 'en'].includes(body.lang) ? body.lang : 'uz'; const agroup = String(body.translation_group || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 60); const aroot = MEDIA[alang].articles;
+    if (request.method === 'POST') { const newId = crypto.randomUUID(); const slug = body.slug || body.title.toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-|-$/g, ''); const payload = { id:newId, slug, ...body }; await env.DB.prepare('INSERT INTO articles (id, slug, title, excerpt, content, category, cover_image, status, seo_title, seo_description, author_email, updated_at, published_at, lang, translation_group) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(newId, slug, body.title, body.excerpt || '', body.content || '', body.category || '', body.cover_image || '', body.status || 'draft', body.seo_title || body.title, body.seo_description || body.excerpt || '', email, now, body.status === 'published' ? now : null, alang, agroup).run(); await env.DB.prepare('INSERT INTO article_revisions (article_id, snapshot_json, action, editor_email) VALUES (?, ?, ?, ?)').bind(newId, JSON.stringify(payload), 'created', email).run(); if (body.status === 'published') await submitIndexNow([aroot + slug + '/', aroot]); return json({ id:newId }, 201); }
+    const previous = await env.DB.prepare('SELECT * FROM articles WHERE id = ?').bind(id).first(); if (!previous) return json({ error: 'Article not found' }, 404); await env.DB.prepare('INSERT INTO article_revisions (article_id, snapshot_json, action, editor_email) VALUES (?, ?, ?, ?)').bind(id, JSON.stringify(previous), body.status === 'published' && previous.status !== 'published' ? 'published' : 'updated', email).run(); await env.DB.prepare('UPDATE articles SET slug=?, title=?, excerpt=?, content=?, category=?, cover_image=?, status=?, seo_title=?, seo_description=?, updated_at=?, published_at=CASE WHEN ? = \'published\' THEN COALESCE(published_at, ?) ELSE published_at END, lang=?, translation_group=? WHERE id=?').bind(body.slug || previous.slug, body.title, body.excerpt || '', body.content || previous.content || '', body.category || '', body.cover_image || '', body.status || 'draft', body.seo_title || body.title, body.seo_description || body.excerpt || '', now, body.status || 'draft', now, alang, agroup || previous.translation_group || '', id).run(); if (body.status === 'published' || previous.status === 'published') await submitIndexNow([aroot + (body.slug || previous.slug) + '/', aroot]); return json({ id });
   }
   if (request.method === 'POST' || request.method === 'PATCH') {
     const body = await request.json(); if (!body.name || !['m', 'f'].includes(body.gender)) return json({ error: 'Name and gender are required' }, 400); const id = url.pathname.split('/').pop(); const now = new Date().toISOString();
@@ -334,59 +337,21 @@ async function nameCollectionsMarkup(env, request) {
     return render(DEFAULT_COLLECTIONS.map(([slug, title, description, origin]) => ({ slug, title, description, origin })), rowsBySlug);
   } catch (_) { return ''; }
 }
-async function videoMarkup(env) {
-  if (!env.DB) return '';
-  try {
-    const rows = (await env.DB.prepare("SELECT video_id, title, description FROM videos WHERE status='published' ORDER BY sort_order ASC, published_at DESC LIMIT 12").all()).results || [];
-    if (!rows.length) return '';
-    return `<section class="video-carousel" aria-label="Foydali videolar"><div class="video-carousel-head"><div><span class="eyebrow">Video tavsiyalar</span></div><div class="video-carousel-controls"><a class="carousel-index-link" href="/video/">Barcha videolar</a><button type="button" class="video-scroll" data-video-scroll="prev" aria-label="Oldingi videolar">←</button><button type="button" class="video-scroll" data-video-scroll="next" aria-label="Keyingi videolar">→</button></div></div><div class="video-track" data-video-track>${rows.map((row) => { const slug = videoSlug(row.title); return `<article class="video-card"><a class="video-thumb" href="/video/${encodeURIComponent(slug)}/" data-video-id="${escapeHtml(row.video_id)}" aria-label="${escapeHtml(row.title)}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(row.video_id)}/hqdefault.jpg" alt="${escapeHtml(row.title)}" loading="lazy"><span class="video-play" aria-hidden="true">▶</span></a><h3><a href="/video/${encodeURIComponent(slug)}/">${escapeHtml(row.title)}</a></h3>${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}</article>`; }).join('')}</div></section>`;
-  } catch (error) { return ''; }
-}
-async function articleMarkup(env) {
-  if (!env.DB) return '';
-  try {
-    const rows = (await env.DB.prepare("SELECT slug, title, excerpt, cover_image FROM articles WHERE status='published' ORDER BY published_at DESC, updated_at DESC LIMIT 12").all()).results || [];
-    if (!rows.length) return '';
-    return `<section class="video-carousel article-carousel" aria-label="Foydali maqolalar"><div class="video-carousel-head"><div><span class="eyebrow">Foydali maqolalar</span></div><div class="video-carousel-controls"><a class="carousel-index-link" href="/maqolalar/">Barcha maqolalar</a><button type="button" class="video-scroll" data-article-scroll="prev" aria-label="Oldingi maqolalar">←</button><button type="button" class="video-scroll" data-article-scroll="next" aria-label="Keyingi maqolalar">→</button></div></div><div class="video-track article-track" data-article-track>${rows.map((row) => { const image = row.cover_image ? `<img src="${escapeHtml(row.cover_image)}" alt="${escapeHtml(row.title)}" loading="lazy">` : `<span class="article-placeholder" aria-hidden="true">📖</span>`; return `<article class="video-card article-card"><a class="video-thumb article-thumb" href="/maqolalar/${encodeURIComponent(row.slug)}/" aria-label="${escapeHtml(row.title)}">${image}</a><h3><a href="/maqolalar/${encodeURIComponent(row.slug)}/">${escapeHtml(row.title)}</a></h3>${row.excerpt ? `<p>${escapeHtml(row.excerpt)}</p>` : ''}</article>`; }).join('')}</div></section>`;
-  } catch (error) { return ''; }
-}
 async function withVideos(response, env, request) {
   const type = response.headers.get('content-type') || '';
   if (!type.includes('text/html')) return response;
-  const [markup, articles, collections] = await Promise.all([videoMarkup(env), articleMarkup(env), nameCollectionsMarkup(env, request)]);
   const html = await response.text();
+  // Only material in the page's own language is shown (uz / ru / en).
+  const lang = ((html.match(/<html lang="([a-z]{2})"/) || [])[1] || 'uz');
+  const [media, collections] = await Promise.all([mediaCarousels(env, MEDIA[lang] ? lang : 'uz'), lang === 'uz' ? nameCollectionsMarkup(env, request) : '']);
   let updated = html;
-  if (articles && updated.includes('article-teasers')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*">[\s\S]*?<\/section>/, articles);
-  if (markup && !updated.includes('data-video-track')) updated = updated.replace('</main>', `${markup}</main>`);
+  if (updated.includes('data-article-list')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, '');
+  else if (updated.includes('article-teasers')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, media.articles || (lang === 'uz' ? '$&' : ''));
+  if (media.videos && !updated.includes('data-video-track') && !updated.includes('data-video-list')) updated = updated.replace('</main>', `${media.videos}</main>`);
   if (collections && (updated.includes('class="concept-hero"') || updated.includes('id="stepWelcome"')) && !updated.includes('name-collections')) updated = updated.replace('</main>', `${collections}</main>`);
   // The body was already read above, so always build a new Response (returning `response` here
   // throws "Body has already been used" and Cloudflare answers 500 / error 1101).
   return new Response(updated, response);
-}
-async function publicVideoIndex(env) {
-  let rows = [];
-  try { rows = (await env.DB.prepare("SELECT video_id,title,description,published_at FROM videos WHERE status='published' ORDER BY sort_order ASC,published_at DESC").all()).results || []; } catch (_) {}
-  const cards = rows.map((row) => { const slug = videoSlug(row.title); return `<article class="video-card"><a class="video-thumb" href="/video/${encodeURIComponent(slug)}/"><img src="https://i.ytimg.com/vi/${encodeURIComponent(row.video_id)}/hqdefault.jpg" alt="${escapeHtml(row.title)}" loading="lazy"><span class="video-play" aria-hidden="true">▶</span></a><h2><a href="/video/${encodeURIComponent(slug)}/">${escapeHtml(row.title)}</a></h2>${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}</article>`; }).join('');
-  const title = 'Video tavsiyalar | Bolagaism.uz'; const description = 'Farzandga ism tanlash va o‘zbek ismlari haqida foydali videolar.'; const canonical = 'https://bolagaism.uz/video/';
-  const schema = { '@context':'https://schema.org', '@type':'CollectionPage', name:title, description, url:canonical, inLanguage:'uz', mainEntity:{ '@type':'ItemList', itemListElement:rows.map((row,index)=>({ '@type':'ListItem', position:index+1, name:row.title, url:`https://bolagaism.uz/video/${encodeURIComponent(videoSlug(row.title))}/` })) } };
-  return new Response(`<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><link rel="canonical" href="${canonical}"><meta name="robots" content="index,follow"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/seo.css"><link rel="stylesheet" href="/design.css"><script type="application/ld+json">${JSON.stringify(schema).replace(/<\/script/gi,'<\\/script>')}</script></head><body><header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="/"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a></div></div></header><main id="main" class="page-shell"><section class="paper collection-index"><nav class="breadcrumbs"><a href="/">Bosh sahifa</a><span>›</span><span>Video tavsiyalar</span></nav><span class="eyebrow">Video tavsiyalar</span><h1>Foydali videolar</h1><p class="meaning-lead">Ism tanlash va farzand tarbiyasi bo‘yicha tanlangan videolar.</p><div class="media-card-grid">${cards || '<p>Hozircha videolar yo‘q.</p>'}</div></section></main><footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/maqolalar/">Maqolalar</a><a href="/ismlar-toplamlari/">Ismlar to‘plamlari</a></nav></div></footer></body></html>`, { status:200, headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'} });
-}
-async function publicVideoPage(request, env, url) {
-  if (!env.DB) return null;
-  const match = url.pathname.match(/^\/video\/([^/]+)\/?$/); if (!match) return null;
-  const requestedSlug = decodeURIComponent(match[1]);
-  let rows = []; try { rows = (await env.DB.prepare("SELECT video_id, title, description, published_at FROM videos WHERE status='published' ORDER BY published_at DESC").all()).results || []; } catch (_) { return null; }
-  const row = rows.find((item) => videoSlug(item.title) === requestedSlug || item.video_id === requestedSlug);
-  if (!row) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  const canonicalPath = `/video/${encodeURIComponent(videoSlug(row.title))}/`;
-  if (requestedSlug === row.video_id && requestedSlug !== videoSlug(row.title)) return Response.redirect(`${url.origin}${canonicalPath}`, 301);
-  const title = `${row.title} | Bolagaism.uz`;
-  const description = row.description || `Видео о выборе имени для ребёнка — ${row.title}.`;
-  const canonical = `https://bolagaism.uz${canonicalPath}`;
-  const videoSchema = { '@context': 'https://schema.org', '@type': 'VideoObject', name: row.title, description, thumbnailUrl: [`https://i.ytimg.com/vi/${encodeURIComponent(row.video_id)}/hqdefault.jpg`], embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(row.video_id)}`, contentUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(row.video_id)}`, uploadDate: row.published_at || undefined, inLanguage: 'uz', publisher: { '@type': 'Organization', name: 'Bolagaism.uz', url: 'https://bolagaism.uz/' } };
-  const content = `<article class="paper readable video-page"><nav class="breadcrumbs"><a href="/">Bosh sahifa</a> <span>›</span> <a href="/">Video tavsiyalar</a> <span>›</span> <span>${escapeHtml(row.title)}</span></nav><span class="eyebrow">Video tavsiyalar</span><div class="video-embed"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(row.video_id)}?rel=0" title="${escapeHtml(row.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><h1>${escapeHtml(row.title)}</h1><p class="meaning-lead">${escapeHtml(description)}</p></article>`;
-  const html = `<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="index, follow"><link rel="canonical" href="${canonical}"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:type" content="video.other"><meta property="og:url" content="${canonical}"><meta property="og:image" content="https://i.ytimg.com/vi/${encodeURIComponent(row.video_id)}/hqdefault.jpg"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/seo.css"><link rel="stylesheet" href="/design.css"><script type="application/ld+json">${JSON.stringify(videoSchema).replace(/<\/script/gi, '<\\/script>')}</script></head><body><header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="/"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a></div></div></header><main id="main" class="page-shell">${content}</main><footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/maqolalar/">Maqolalar</a></nav></div></footer></body></html>`;
-  return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 // Russian/English name pages are bundled into /_names/<lang>/<shard>.txt by build_site.py
 // (Cloudflare free plan: 20,000 files per deploy). Record format: \x1e<path>\x1f<html>.
@@ -431,19 +396,6 @@ async function publicNamePage(request, env, url) {
   html = html.replace(/(<div class="detail-fact fact-origin">[\s\S]*?<dd>)[\s\S]*?(<\/dd>)/i, `$1${escapeHtml(row.origin)}$2`);
   return new Response(html, { status: asset.status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
-async function publicArticlePage(request, env, url) {
-  if (!env.DB) return null;
-  const match = url.pathname.match(/^\/maqolalar(?:\/([^/]+))?\/?$/); if (!match) return null;
-  const slug = match[1]; let rows = []; let body = null; try { rows = slug ? [] : ((await env.DB.prepare("SELECT slug,title,excerpt,category,cover_image,published_at FROM articles WHERE status='published' ORDER BY published_at DESC").all()).results || []); body = slug ? await env.DB.prepare("SELECT * FROM articles WHERE slug=? AND status='published'").bind(decodeURIComponent(slug)).first() : null; } catch (_) { return env.ASSETS.fetch(request); }
-  const escText = (v) => escapeHtml(v).replace(/\n/g, '<br>');
-  if (slug && !body) return new Response('Not found', { status: 404, headers: { 'content-type':'text/plain; charset=utf-8' } });
-  const title = body ? (body.seo_title || body.title) : 'Foydali maqolalar | Bolagaism.uz'; const description = body ? (body.seo_description || body.excerpt) : 'Ism tanlash va o‘zbek ismlari haqida foydali maqolalar.';
-  const content = body ? `<article class="paper readable"><nav class="breadcrumbs"><a href="/">Bosh sahifa</a> <span>›</span> <a href="/maqolalar/">Maqolalar</a> <span>›</span> <span>${escapeHtml(body.title)}</span></nav><span class="eyebrow">${escapeHtml(body.category || 'Maqola')}</span><h1>${escapeHtml(body.title)}</h1><p class="meaning-lead">${escapeHtml(body.excerpt)}</p><div class="article-content">${escText(body.content)}</div><small>Yangilangan: ${escapeHtml(body.updated_at || '')}</small></article>` : `<section class="paper readable collection-index"><nav class="breadcrumbs"><a href="/">Bosh sahifa</a> <span>›</span> <span>Maqolalar</span></nav><span class="eyebrow">Foydali maqolalar</span><h1>Ism tanlash bo‘yicha maqolalar</h1><p class="meaning-lead">Farzandingiz uchun ism tanlashda yordam beradigan foydali tavsiyalar.</p><div class="media-card-grid">${rows.map((r) => { const image = r.cover_image ? `<img src="${escapeHtml(r.cover_image)}" alt="${escapeHtml(r.title)}" loading="lazy">` : '<span class="article-placeholder" aria-hidden="true">📖</span>'; return `<article class="video-card article-card"><a class="video-thumb article-thumb" href="/maqolalar/${encodeURIComponent(r.slug)}/" aria-label="${escapeHtml(r.title)}">${image}</a><h2><a href="/maqolalar/${encodeURIComponent(r.slug)}/">${escapeHtml(r.title)}</a></h2>${r.excerpt ? `<p>${escapeHtml(r.excerpt)}</p>` : ''}</article>`; }).join('')}</div></section>`;
-  const canonical = `https://bolagaism.uz${url.pathname}`;
-  const articleSchema = body ? { '@context': 'https://schema.org', '@type': 'Article', headline: body.title, description, datePublished: body.published_at || body.updated_at || undefined, dateModified: body.updated_at || undefined, inLanguage: 'uz', mainEntityOfPage: { '@type': 'WebPage', '@id': canonical }, author: { '@type': 'Organization', name: 'Bolagaism.uz', url: 'https://bolagaism.uz/' }, publisher: { '@type': 'Organization', name: 'Bolagaism.uz', url: 'https://bolagaism.uz/' } } : { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: canonical, inLanguage: 'uz', mainEntity: { '@type': 'ItemList', itemListElement: rows.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.title, url: `https://bolagaism.uz/maqolalar/${encodeURIComponent(item.slug)}/` })) } };
-  const html = `<!doctype html><html lang="uz"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="index, follow"><link rel="canonical" href="${canonical}"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/seo.css"><link rel="stylesheet" href="/design.css"><script type="application/ld+json">${JSON.stringify(articleSchema).replace(/<\/script/gi, '<\\/script>')}</script></head><body><header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="/"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a></div></div></header><main id="main" class="page-shell">${content}</main><footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/maqolalar/">Maqolalar</a></nav></div></footer></body></html>`;
-  return new Response(html, { status: 200, headers: { 'content-type':'text/html; charset=utf-8', 'cache-control':'no-store' } });
-}
 async function publicCollectionPage(env, url) {
   const match = url.pathname.match(/^\/ismlar-toplamlari(?:\/([^/]+))?\/?$/); if (!match) return null;
   const slug = match[1];
@@ -487,17 +439,15 @@ async function publicSitemap(request, env) {
   try {
     let xml = await asset.text();
     await ensureDefaultCollections(env);
-    const [videos, articles, collections] = await Promise.all([
-      env.DB.prepare("SELECT video_id, title, updated_at, published_at FROM videos WHERE status='published'").all(),
-      env.DB.prepare("SELECT slug, updated_at, published_at FROM articles WHERE status='published'").all(),
+    const [mediaUrls, collections] = await Promise.all([
+      mediaSitemapUrls(env),
       env.DB.prepare("SELECT slug, updated_at FROM name_collections WHERE status='published'").all()
     ]);
     const existing = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]));
     const entries = [];
     const add = (path, updated) => { const loc = `https://bolagaism.uz${path}`; if (existing.has(loc)) return; existing.add(loc); const date = (updated || '').slice(0, 10); entries.push(`<url><loc>${loc}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`); };
-    for (const row of (articles.results || [])) add(`/maqolalar/${encodeURIComponent(row.slug)}/`, row.updated_at || row.published_at);
-    for (const row of (videos.results || [])) add(`/video/${encodeURIComponent(videoSlug(row.title))}/`, row.updated_at || row.published_at);
-    add('/video/'); add('/maqolalar/'); add('/ismlar-toplamlari/');
+    for (const path of mediaUrls) add(path);
+    add('/ismlar-toplamlari/');
     for (const row of (collections.results || [])) add(`/ismlar-toplamlari/${encodeURIComponent(row.slug)}/`, row.updated_at);
     for (const [slug] of DEFAULT_COLLECTIONS) add(`/ismlar-toplamlari/${slug}/`);
     if (entries.length) xml = xml.replace('</urlset>', `${entries.join('')}</urlset>`);
@@ -517,9 +467,11 @@ export default { async fetch(request, env) {
     return env.ASSETS.fetch(request);
   }
   if (url.pathname.startsWith('/_names/')) return new Response('Not found', { status: 404 });
-  { const page = await packedNamePage(request, env, url); if (page) return page; }
-  // Russian and English pages are fully static; the Uzbek video/article blocks are not injected there.
-  if (url.pathname.startsWith('/ru/') || url.pathname.startsWith('/en/') || url.pathname === '/ru' || url.pathname === '/en') return env.ASSETS.fetch(request);
+  { const page = await packedNamePage(request, env, url); if (page) return page.status === 200 ? withVideos(page, env, request) : page; }
+  if (url.pathname.startsWith('/_shell/')) return new Response('Not found', { status: 404 });
+  // Articles and videos in uz / ru / en (see media.js).
+  { const media = await mediaPage(request, env, url); if (media) return media.status === 200 ? withVideos(media, env, request) : media; }
+  if (url.pathname.startsWith('/ru/') || url.pathname.startsWith('/en/') || url.pathname === '/ru' || url.pathname === '/en') return withVideos(await env.ASSETS.fetch(request), env, request);
   if (url.pathname === '/sitemap-content.xml') { const dynamic = await publicSitemap(request, env); if (dynamic) return dynamic; }
   if (url.pathname.startsWith('/ism/')) {
     const asset = await env.ASSETS.fetch(request);
@@ -527,10 +479,7 @@ export default { async fetch(request, env) {
     const target = await legacyNameRedirect(request, env, url);
     return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : asset;
   }
-  if (url.pathname === '/video/' || url.pathname === '/video') { if (env.DB) return publicVideoIndex(env); }
-  if (url.pathname.startsWith('/video/')) { const dynamic = await publicVideoPage(request, env, url); if (dynamic) return withVideos(dynamic, env, request); }
   if (url.pathname.startsWith('/ism/')) { const dynamic = await publicNamePage(request, env, url); if (dynamic) return withVideos(dynamic, env, request); }
-  if (url.pathname.startsWith('/maqolalar')) { const dynamic = await publicArticlePage(request, env, url); if (dynamic) return withVideos(dynamic, env, request); }
   if (url.pathname.startsWith('/ismlar-toplamlari')) { const dynamic = await publicCollectionPage(env, url); if (dynamic) return dynamic; }
   return withVideos(await env.ASSETS.fetch(request), env, request);
  } catch (_) {
