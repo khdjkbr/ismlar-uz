@@ -208,5 +208,18 @@ class BuildTests(unittest.TestCase):
             Builder(production=True, ads='live')
 
 
+
+class HiddenNamesTest(unittest.TestCase):
+    def test_hidden_names_noindex_and_out_of_lists(self):
+        hidden = json.loads((ROOT / 'seo/hidden_names.json').read_text(encoding='utf-8'))['keys']
+        self.assertGreater(len(hidden), 1000)
+        page = (OUT / 'ism/adolatbibi/index.html').read_text(encoding='utf-8')
+        self.assertIn('noindex', page)
+        self.assertNotIn('/ism/adolatbibi/', (OUT / 'sitemap-uz.xml').read_text(encoding='utf-8'))
+        self.assertIn('index, follow', (OUT / 'ism/bekzod/index.html').read_text(encoding='utf-8'))
+        redirects = json.loads((OUT / 'redirects.json').read_text(encoding='utf-8'))
+        self.assertEqual(redirects.get('/ism/lutfullah/'), '/ism/lutfulloh/')
+        self.assertFalse((OUT / 'ism/elbekbek').exists())
+
 if __name__ == '__main__':
     unittest.main()

@@ -66,9 +66,10 @@ def to_cyrillic(spelling: str) -> str:
 
 # ------------------------------------------------------- composition/derived ---
 class NameIndex:
-    def __init__(self, items, key_fn):
+    def __init__(self, items, key_fn, hidden=()):
         self.items = items
         self.key = key_fn
+        self.hidden = set(hidden)  # names kept out of search engines are not suggested either
         self.by_spelling = defaultdict(list)
         for item in items:
             self.by_spelling[norm(item['l'])].append(item)
@@ -108,7 +109,7 @@ class NameIndex:
             if not other.startswith(spelling):
                 break
             pick = self.pick(other, item['g'])
-            if pick and pick['g'] == item['g']:
+            if pick and pick['g'] == item['g'] and self.key(pick) not in self.hidden:
                 found.append(pick)
             if len(found) >= limit:
                 break
@@ -150,7 +151,7 @@ class NameIndex:
                 lookup[self.key(other)] = other
         ranked = []
         for ok, score in scores.items():
-            if ok in skip:
+            if ok in skip or ok in self.hidden:
                 continue
             other = lookup[ok]
             spelling = norm(other['l'])

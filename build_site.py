@@ -137,13 +137,33 @@ class Builder(LocalizedPages):
         if missing or self.audit['invalid_records']:
             raise ValueError(f'Data validation failed: missing editorial keys={missing}, invalid={self.audit["invalid_records"]}')
         # Spelling variants of one name (Hadicha/Xadicha) are merged into one page; see seo/merges.json.
+        # «renames» fix a spelling (Lutfullah → Lutfulloh), «removed» drops generator mistakes
+        # (Elbekbek → Elbek). Old addresses of all three answer 301 (see the routes below).
+        fixes = json.loads((ROOT / 'seo/merges.json').read_text(encoding='utf-8'))
         self.merges = {}
         self.variants = defaultdict(list)
-        for loser, winner in json.loads((ROOT / 'seo/merges.json').read_text(encoding='utf-8'))['merges'].items():
+        pairs = []
+        for old_key, spelling in fixes.get('renames', {}).items():
+            if old_key in by_key and old_key not in self.editorial:
+                new_key = old_key[0] + ':' + norm(spelling)
+                if new_key not in by_key:
+                    by_key[new_key] = {**by_key[old_key], 'l': spelling, 'id': next_id}
+                    next_id += 1
+                pairs.append((old_key, new_key, True))
+        pairs += [(l, w, True) for l, w in fixes['merges'].items()] + [(l, w, False) for l, w in fixes.get('removed', {}).items()]
+        for loser, winner, is_variant in pairs:
             if loser in by_key and winner in by_key and loser not in self.editorial:
                 self.merges[loser] = (winner, by_key.pop(loser))
-                self.variants[winner].append(self.merges[loser][1]['l'])
+                if is_variant:
+                    self.variants[winner].append(self.merges[loser][1]['l'])
+        for loser, (winner, item) in list(self.merges.items()):  # Begzodbek → Bekzodbek → Bekzod
+            while winner in self.merges:
+                winner = self.merges[winner][0]
+            self.merges[loser] = (winner, item)
         self.audit['merged_variants'] = {l: w for l, (w, _) in self.merges.items()}
+        # Template combinations never seen in Uzbek texts stay on the site but out of search
+        # engines and catalogue lists; see seo/hidden_names.json.
+        self.hidden = set(json.loads((ROOT / 'seo/hidden_names.json').read_text(encoding='utf-8'))['keys']) - set(self.editorial)
         self.unique = sorted(by_key.values(), key=lambda n: norm(n['l']))
         self.by_key = by_key
         # Clean permanent URLs: /ism/abbos/. Earlier builds used /ism/abbos-<hash>/;
@@ -183,7 +203,7 @@ class Builder(LocalizedPages):
             clean = '/ism/' + clean_slug(item['l']) + '/'
             if clean not in set(self.routes.values()):
                 self.redirects[clean] = target
-        self.index = NameIndex(self.unique, key)
+        self.index = NameIndex(self.unique, key, hidden=self.hidden)
         self.lang_routes = {'uz': self.routes}
         for lang in ('ru', 'en'):
             base = i18n.ROUTES[lang]['name']
@@ -290,7 +310,7 @@ class Builder(LocalizedPages):
 
     def catalogs(self):
         for gender, (slug, label) in GROUPS.items():
-            group = [n for n in self.unique if n['g'] == gender]
+            group = [n for n in self.unique if n['g'] == gender and key(n) not in self.hidden]
             body = f'<section class="catalog-top"><span class="eyebrow">Ismlar katalogi</span><h1>{esc(label)}</h1><p>{len(group):,} ta ism: ma’nosi va kelib chiqishini solishtiring. Harfni tanlang yoki qidiruvdan foydalaning.</p>{self.alphabet(gender)}</section>' + self.search_form()
             featured = [n for n in group if key(n) in self.editorial]
             body += '<section><h2>Ko‘nglingizga yaqin ismni toping</h2><div class="concept-names">' + ''.join(self.tile(n) for n in featured) + '</div></section>' + (ROOT / 'seo/guide.html').read_text(encoding='utf-8')
@@ -373,7 +393,7 @@ class Builder(LocalizedPages):
             body += f'<p><a href="/{slug}/{letter_slug(first_letter(name))}/">{esc(first_letter(name))} harfi bilan boshlanuvchi boshqa ismlar →</a></p>'
             entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': cyrillic, 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
             faq_schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
-            indexed = k in self.editorial or self.source_policy.get('global_source_applies', False)
+            indexed = k in self.editorial or (self.source_policy.get('global_source_applies', False) and k not in self.hidden)
             description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}'] + ([f'Eski yozuvda: {keep(name)}.'] if changed else []) + [f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
                                    ['Bolagaism.uz — o‘zbek ismlari katalogi.', 'Farzandingizga ma’noli ism tanlang.'])
             title = fit_title(*([f'{name} ({keep(name)}) ismining ma’nosi | Bolagaism.uz', f'{name} ({keep(name)}) ismi ma’nosi | Bolagaism.uz'] if changed else []), f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
@@ -553,7 +573,7 @@ class Builder(LocalizedPages):
         report_dir = ROOT / 'artifacts'
         report_dir.mkdir(exist_ok=True)
         (report_dir / 'data-audit.json').write_text(json.dumps(self.audit, ensure_ascii=False, indent=2), encoding='utf-8')
-        summary = {'html_pages': len([f for f in self.files if f.endswith('.html')]), 'name_pages': len(self.routes), 'reviewed_name_pages': len(self.editorial), 'source_covered_name_pages': len(self.routes) if self.source_policy.get('global_source_applies') else len(self.editorial), 'indexed_name_pages': len(self.routes) if self.production and self.source_policy.get('global_source_applies') else len(self.editorial), 'sitemap_urls': len(urls), 'ad_mode': self.ads_mode, 'production': self.production}
+        summary = {'html_pages': len([f for f in self.files if f.endswith('.html')]), 'name_pages': len(self.routes), 'reviewed_name_pages': len(self.editorial), 'source_covered_name_pages': len(self.routes) if self.source_policy.get('global_source_applies') else len(self.editorial), 'indexed_name_pages': len(set(self.routes) - self.hidden) if self.production and self.source_policy.get('global_source_applies') else len(self.editorial), 'hidden_name_pages': len(set(self.routes) & self.hidden), 'sitemap_urls': len(urls), 'ad_mode': self.ads_mode, 'production': self.production}
         (report_dir / 'build-summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
         suffixes = ('ali', 'bek', 'jon', 'berdi', 'botir', 'boy', 'murod', 'nazar', 'polvon', 'qul', 'toy', 'to‘ra', "to'ra", 'vali', 'xon', 'xo‘ja', "xo'ja", 'shoh', 'mirzo')
         candidates = []
