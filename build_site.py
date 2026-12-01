@@ -464,6 +464,19 @@ class Builder(LocalizedPages):
             self.page(f'/_shell/{lang}/', '__TTL__', '__DSC__', '__MAIN__', noindex=True, lang=lang,
                       switch={l: f'__SW_{l}__' for l in i18n.LANGS})
 
+    def collections_data(self):
+        """Names for the worker's origin collections (/ismlar-toplamlari/ and the home page):
+        only indexed names, in the 2027 alphabet, most common first (seo/name_usage.json)."""
+        counts = json.loads((ROOT / 'seo/name_usage.json').read_text(encoding='utf-8'))['counts']
+        rows = []
+        for item in self.unique:
+            k = key(item)
+            if k in self.hidden or k not in self.routes:
+                continue
+            rows.append([self.routes[k], to_new(item['l']), item['g'], to_new(item.get('m', '')), item.get('lang', ''), counts.get(k, 0)])
+        rows.sort(key=lambda r: (-r[5], r[1]))
+        return json.dumps({'fields': ['path', 'name', 'gender', 'meaning', 'origin', 'count'], 'names': rows}, ensure_ascii=False, separators=(',', ':'))
+
     def llms_txt(self):
         """Guide for AI assistants and answer engines (https://llmstxt.org)."""
         boys = sum(n['g'] == 'm' for n in self.unique)
@@ -535,6 +548,7 @@ class Builder(LocalizedPages):
         if self.ads_mode == 'live' and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
         self.write('llms.txt', self.llms_txt())
+        self.write('collections.json', self.collections_data())
         self.shell_templates()
         self.write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /_names/\nDisallow: /_shell/\n\nSitemap: ' + BASE + '/sitemap.xml\n')
         self.write('.nojekyll', '')

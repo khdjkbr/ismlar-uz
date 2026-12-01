@@ -94,7 +94,7 @@ const articleUrl = (lang, slug) => `${MEDIA[lang].articles}${encodeURIComponent(
 const videoUrl = (lang, title) => `${MEDIA[lang].videos}${encodeURIComponent(mediaSlug(title))}/`;
 
 // ---------------------------------------------------------------------- page shell
-async function render(request, env, lang, { path, title, description, main, schema, alternates, switchTo }) {
+export async function renderShell(request, env, lang, { path, title, description, main, schema, alternates, switchTo }) {
   const res = await env.ASSETS.fetch(new Request(new URL(`/_shell/${lang}/`, request.url)));
   if (!res.ok) return null;
   let html = await res.text();
@@ -169,7 +169,7 @@ async function articleIndex(request, env, lang) {
   const main = `<section class="paper readable collection-index">${crumbs([[T.homeLabel, T.home], [T.articlesLabel, T.articles]])}<span class="eyebrow">${esc(T.usefulArticles)}</span><h1>${esc(T.articlesTitle)}</h1><p class="meaning-lead">${esc(T.articlesLead)}</p><div class="media-card-grid" data-article-list>${rows.map((r) => articleCard(lang, r)).join('') || `<p>${esc(T.noArticles)}</p>`}</div></section>`;
   const alternates = Object.fromEntries(MEDIA_LANGS.map((l) => [l, MEDIA[l].articles]));
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: T.articlesSeo, description: T.articlesDesc, url: BASE + T.articles, inLanguage: lang, mainEntity: { '@type': 'ItemList', itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: shown(lang, r.title), url: BASE + articleUrl(lang, r.slug) })) } };
-  return render(request, env, lang, { path: T.articles, title: T.articlesSeo, description: T.articlesDesc, main, schema, alternates, switchTo: alternates });
+  return renderShell(request, env, lang, { path: T.articles, title: T.articlesSeo, description: T.articlesDesc, main, schema, alternates, switchTo: alternates });
 }
 
 async function articlePage(request, env, url, lang, slug, expected) {
@@ -188,7 +188,7 @@ async function articlePage(request, env, url, lang, slug, expected) {
   const title = shown(lang, row.title); const description = shown(lang, row.seo_description || row.excerpt);
   const main = `<article class="paper readable">${crumbs([[T.homeLabel, T.home], [T.articlesLabel, T.articles], [title, expected]])}<span class="eyebrow">${esc(shown(lang, row.category || T.articleEyebrow))}</span><h1>${esc(title)}</h1><p class="meaning-lead">${esc(shown(lang, row.excerpt))}</p><div class="article-content">${formatContent(lang, row.content)}</div><small>${esc(T.updated)}: ${esc(String(row.updated_at || '').slice(0, 10))}</small></article>`;
   const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: row.published_at || row.updated_at || undefined, dateModified: row.updated_at || undefined, inLanguage: lang, mainEntityOfPage: { '@type': 'WebPage', '@id': BASE + expected }, author: pub, publisher: pub };
-  return render(request, env, lang, { path: expected, title: shown(lang, row.seo_title || `${row.title} | Bolagaism.uz`), description, main, schema, alternates, switchTo });
+  return renderShell(request, env, lang, { path: expected, title: shown(lang, row.seo_title || `${row.title} | Bolagaism.uz`), description, main, schema, alternates, switchTo });
 }
 
 async function videoIndex(request, env, lang) {
@@ -196,7 +196,7 @@ async function videoIndex(request, env, lang) {
   const main = `<section class="paper collection-index">${crumbs([[T.homeLabel, T.home], [T.videosLabel, T.videos]])}<span class="eyebrow">${esc(T.videoEyebrow)}</span><h1>${esc(T.videosTitle)}</h1><p class="meaning-lead">${esc(T.videosLead)}</p><div class="media-card-grid" data-video-list>${rows.map((r) => videoCard(lang, r)).join('') || `<p>${esc(T.noVideos)}</p>`}</div></section>`;
   const alternates = Object.fromEntries(MEDIA_LANGS.map((l) => [l, MEDIA[l].videos]));
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: T.videosSeo, description: T.videosDesc, url: BASE + T.videos, inLanguage: lang, mainEntity: { '@type': 'ItemList', itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: shown(lang, r.title), url: BASE + videoUrl(lang, r.title) })) } };
-  return render(request, env, lang, { path: T.videos, title: T.videosSeo, description: T.videosDesc, main, schema, alternates, switchTo: alternates });
+  return renderShell(request, env, lang, { path: T.videos, title: T.videosSeo, description: T.videosDesc, main, schema, alternates, switchTo: alternates });
 }
 
 async function videoPage(request, env, url, lang, slug) {
@@ -212,7 +212,7 @@ async function videoPage(request, env, url, lang, slug) {
   const main = `<article class="paper readable video-page">${crumbs([[T.homeLabel, T.home], [T.videosLabel, T.videos], [title, path]])}<span class="eyebrow">${esc(T.videoEyebrow)}</span><div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(row.video_id)}?rel=0" title="${esc(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><h1>${esc(title)}</h1><p class="meaning-lead">${esc(description)}</p><p><a href="https://www.youtube.com/watch?v=${encodeURIComponent(row.video_id)}" target="_blank" rel="noopener">${esc(T.watchOn)} ↗</a></p></article>${more.length ? `<section class="paper"><h2>${esc(T.allVideos)}</h2><div class="media-card-grid" data-video-list>${more.map((v) => videoCard(lang, v, 'h3')).join('')}</div></section>` : ''}`;
   const schema = { '@context': 'https://schema.org', '@type': 'VideoObject', name: title, description, thumbnailUrl: [thumb], embedUrl: `https://www.youtube.com/embed/${encodeURIComponent(row.video_id)}`, contentUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(row.video_id)}`, uploadDate: row.published_at || undefined, inLanguage: lang, publisher: pub };
   const switchTo = Object.fromEntries(MEDIA_LANGS.map((l) => [l, MEDIA[l].videos]));
-  return render(request, env, lang, { path, title: `${title} | Bolagaism.uz`, description, main, schema, alternates: null, switchTo });
+  return renderShell(request, env, lang, { path, title: `${title} | Bolagaism.uz`, description, main, schema, alternates: null, switchTo });
 }
 
 // -------------------------------------------------- carousels injected into pages
