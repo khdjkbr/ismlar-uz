@@ -1,4 +1,4 @@
-import { MEDIA, ensureMedia, mediaCarousels, mediaPage, mediaSitemapUrls, mediaSlug, renderShell, toNew } from './media.js';
+import { MEDIA, ensureMedia, mediaCarousels, mediaPage, mediaSitemapUrls, mediaSlug, renderShell, runOnce, toNew } from './media.js';
 const ADMIN_EMAIL = 'khdjkbr@yandex.com';
 const SESSION_DAYS = 7;
 const INDEXNOW_KEY = '2c155b3f192c4d3e9e3a0ceb8733f171';
@@ -271,15 +271,15 @@ let collectionsReady = null;
 function ensureDefaultCollections(env) {
   if (!env.DB) return Promise.resolve();
   // Once per worker instance, in one round trip: this used to run 7 queries on every page view.
-  if (!collectionsReady) collectionsReady = env.DB.batch([
+  if (!collectionsReady) collectionsReady = runOnce(env, 'collections_schema', '2026-12-03', () => env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS name_collections (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', origin TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published', sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`),
     ...DEFAULT_COLLECTIONS.map(([slug, title, description, origin, order]) => env.DB.prepare('INSERT OR IGNORE INTO name_collections (id, slug, title, description, origin, status, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(`builtin-${slug}`, slug, title, description, origin, 'published', order)),
-  ]).catch((error) => { collectionsReady = null; throw error; });
+  ])).catch((error) => { collectionsReady = null; throw error; });
   return collectionsReady;
 }
-// Database answers used on every page (carousels, collection list) are kept for five minutes in
+// Database answers used on every page (carousels, collection list) are kept for 15 minutes in
 // the Cloudflare edge cache, so a page view normally needs no database query at all.
-const EDGE_TTL = 300;
+const EDGE_TTL = 900;  // 15 minutes: a new article shows up in the carousels within that time
 const memo = new Map();
 async function edgeCached(name, compute) {
   const hit = memo.get(name);

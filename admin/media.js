@@ -52,10 +52,24 @@ export function mediaSlug(value) {
 }
 
 // ------------------------------------------------------------------ schema & seed
+// Schema changes and built-in seed content run once per database, not once per worker instance:
+// a marker row in site_meta records what is done, so a cold instance needs a single SELECT.
+// (Re-running the migration with all the seed articles on every cold start took up to 20 s.)
+// Change MEDIA_SCHEMA when migrate() or the seed content in content-seed.js changes.
+const MEDIA_SCHEMA = '2026-12-03';
+export async function runOnce(env, key, version, fn) {
+  try {
+    const row = await env.DB.prepare('SELECT value FROM site_meta WHERE key=?').bind(key).first();
+    if (row && row.value === version) return;
+  } catch (_) { /* site_meta does not exist yet */ }
+  await fn();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS site_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)').run();
+  await env.DB.prepare('INSERT INTO site_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(key, version).run();
+}
 let ready = null;
 export function ensureMedia(env) {
   if (!env.DB) return Promise.resolve();
-  if (!ready) ready = migrate(env).catch((error) => { ready = null; throw error; });
+  if (!ready) ready = runOnce(env, 'media_schema', MEDIA_SCHEMA, () => migrate(env)).catch((error) => { ready = null; throw error; });
   return ready;
 }
 async function tryRun(env, sql) { try { await env.DB.prepare(sql).run(); } catch (_) { /* column already exists */ } }
