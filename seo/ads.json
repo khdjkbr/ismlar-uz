@@ -1,13 +1,39 @@
 {
   "network": "yandex",
-  "ads_txt": "",
-  "autoplacement": {"enabled": true, "page_id": "20079271"},
+  "ads_txt": "google.com, pub-9145965401414117, DIRECT, f08c47fec0942fa0",
+  "autoplacement": {
+    "enabled": true,
+    "page_id": "20079271"
+  },
   "consent_setup_verified": false,
   "placements": {
-    "home_after_guide": {"block_id": null, "size": "banner"},
-    "catalog_after_12": {"block_id": null, "size": "banner"},
-    "catalog_after_36": {"block_id": null, "size": "banner"},
-    "name_after_sources": {"block_id": null, "size": "rectangle"},
-    "article_after_section": {"block_id": null, "size": "banner"}
+    "home_after_guide": {
+      "block_id": null,
+      "size": "banner"
+    },
+    "catalog_after_12": {
+      "block_id": null,
+      "size": "banner"
+    },
+    "catalog_after_36": {
+      "block_id": null,
+      "size": "banner"
+    },
+    "name_after_sources": {
+      "block_id": null,
+      "size": "rectangle"
+    },
+    "article_after_section": {
+      "block_id": null,
+      "size": "banner"
+    }
+  },
+  "adsense": {
+    "client": "ca-pub-9145965401414117",
+    "languages": [
+      "ru",
+      "en"
+    ],
+    "_about": "Uzbek is not an AdSense-supported language: Google ad code goes only on Russian and English pages (Google Publisher Policies, unsupported languages). Uzbek pages keep Yandex RSYA."
   }
 }

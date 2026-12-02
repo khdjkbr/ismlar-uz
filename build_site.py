@@ -244,6 +244,19 @@ class Builder(LocalizedPages, ThemePages):
         block_id = f' data-block-id="{esc(config["block_id"])}"' if self.ads_mode == 'live' else ''
         return f'<aside class="ad-placement" aria-label="Reklama" data-placement="{placement}"{block_id}><span class="ad-label">Reklama</span><div class="ad-space {config["size"]}">{placeholder}</div></aside>'
 
+    def adsense_head(self, lang):
+        """AdSense: the account tag on every page (site verification), the ad code only on pages in a
+        supported language. Uzbek is not supported, so Uzbek Latin and Cyrillic pages carry no Google
+        ad code (Google Publisher Policies: unsupported languages); they keep Yandex RSYA."""
+        config = self.ads.get('adsense') or {}
+        client = config.get('client')
+        if not (client and self.production):
+            return ''
+        tag = f'<meta name="google-adsense-account" content="{esc(client)}">'
+        if lang in config.get('languages', []):
+            tag += f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={esc(client)}" crossorigin="anonymous"></script>'
+        return tag
+
     def head(self, title, description, path, noindex=False, crumbs=None, main_entity=None, modified=None, extra_schema=None, lang='uz', alternates=None):
         noindex = noindex or not self.production
         schema = [{'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'description': description, 'url': BASE + path, 'inLanguage': lang, 'isPartOf': {'@type': 'WebSite', 'name': 'Bolagaism.uz', 'url': BASE + '/'}}]
@@ -271,7 +284,7 @@ class Builder(LocalizedPages, ThemePages):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
 <script type="application/ld+json">{js_json(schema)}</script>
 {('<script src="https://yandex.ru/ads/system/context.js" async></script><script data-page-id="' + esc(self.ads['autoplacement']['page_id']) + '" src="https://yandex.ru/ads/system/ap-loader.js" async></script>' if self.production and self.ads.get('autoplacement', {}).get('enabled') else '')}
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-WMMETC5LY8"></script>
+{self.adsense_head(lang)}<script async src="https://www.googletagmanager.com/gtag/js?id=G-WMMETC5LY8"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','G-WMMETC5LY8');</script>
 <script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();k=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(112365590,'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true}});</script>'''
 
@@ -582,7 +595,7 @@ class Builder(LocalizedPages, ThemePages):
         self.write('names.json', js_json(self.names))
         self.write('names_data.js', 'window.ALL_NAMES = ' + js_json(self.names) + ';')
         self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': ' '.join([n.get('k', ''), n['l']] + self.variants.get(key(n), [])), 'alias': [l for l, (w, _) in self.merges.items() if w == key(n)], 'g': n['g'], 'origin': to_new(n.get('lang', '')), 'm': to_new(self.editorial.get(key(n), {}).get('meaning') or n.get('m', '')), 'url': self.href(n)} for n in self.unique]))
-        if self.ads_mode == 'live' and self.ads.get('ads_txt'):
+        if self.production and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
         self.write('llms.txt', self.llms_txt())
         self.write('collections.json', self.collections_data())
