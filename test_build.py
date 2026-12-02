@@ -250,5 +250,19 @@ class ThemeTest(unittest.TestCase):
                 self.assertIn('https://bolagaism.uz' + path, sitemaps)
         self.assertEqual(len([1 for _ in (OUT / 'ism').glob('sitora/index.html')]), 1)
 
+
+class CyrillicTest(unittest.TestCase):
+    def test_uzbek_cyrillic_copies(self):
+        page = (OUT / 'uz-kirill/qiz-bola-ismlari/index.html').read_text(encoding='utf-8')
+        self.assertIn('<html lang="uz-Cyrl">', page)
+        self.assertIn('<title>Қиз болалар исмлари', page)
+        self.assertIn('href="https://bolagaism.uz/uz-kirill/qiz-bola-ismlari/"', page)
+        latin = (OUT / 'qiz-bola-ismlari/index.html').read_text(encoding='utf-8')
+        self.assertIn('hreflang="uz-Cyrl" href="https://bolagaism.uz/uz-kirill/qiz-bola-ismlari/"', latin)
+        sitemap = (OUT / 'sitemap-uz-kirill.xml').read_text(encoding='utf-8')
+        self.assertIn('/uz-kirill/ism/shahnoza/', sitemap)
+        self.assertNotIn('/uz-kirill/ism/adolatbibi/', sitemap)  # hidden names get no Cyrillic copy
+        self.assertIn('/sitemap-uz-kirill.xml', (OUT / 'sitemap.xml').read_text(encoding='utf-8'))
+
 if __name__ == '__main__':
     unittest.main()

@@ -10,6 +10,17 @@
     ru: {loadErr: 'Поиск не загрузился. Попробуйте ещё раз.', remove: '♥ Убрать из избранного', add: '♡ В избранное', boy: 'Мальчик', girl: 'Девочка', noMeaning: 'Значение пока не добавлено.', favEmpty: 'В избранном пока нет имён.', removeBtn: 'Убрать', removeAria: n => 'Убрать имя ' + n, savedHere: 'Сохранено в этом браузере', favMissing: 'Некоторые сохранённые имена не найдены в каталоге.', removed: 'Убрано из списка.', saved: 'Сохранено в этом браузере.', noStorage: 'Браузер не разрешил сохранение. Выбор сохранится, только пока страница открыта.', favLoadErr: 'Не удалось загрузить избранное. Попробуйте ещё раз.', favReload: 'Не удалось загрузить избранное. Обновите страницу.', prompt: 'Введите имя или выберите пол.', searching: 'Ищем…', found: n => 'Найдено имён: ' + n, none: 'Имя не найдено. Попробуйте другое написание.'},
     en: {loadErr: 'Search failed to load. Please try again.', remove: '♥ Remove from saved', add: '♡ Save', boy: 'Boy', girl: 'Girl', noMeaning: 'Meaning not added yet.', favEmpty: 'No saved names yet.', removeBtn: 'Remove', removeAria: n => 'Remove ' + n, savedHere: 'Saved in this browser', favMissing: 'Some saved names were not found in the catalogue.', removed: 'Removed from the list.', saved: 'Saved in this browser.', noStorage: 'Your browser blocked saving. The choice is kept only while this page is open.', favLoadErr: 'Saved names failed to load. Please try again.', favReload: 'Saved names failed to load. Please refresh the page.', prompt: 'Type a name or choose a gender.', searching: 'Searching…', found: n => n + ' names found', none: 'No names found. Try another spelling.'},
   }[LANG];
+  // Uzbek Cyrillic pages (/uz-kirill/) reuse the Uzbek messages, transliterated.
+  const CYR = document.documentElement.lang === 'uz-Cyrl';
+  if (CYR) {
+    const P = [["yo'", 'йў'], ["s'h", 'сҳ'], ["o'", 'ў'], ["g'", 'ғ'], ['sh', 'ш'], ['ch', 'ч'], ['yo', 'ё'], ['yu', 'ю'], ['ya', 'я'], ['ye', 'е']];
+    const S = {a: 'а', b: 'б', d: 'д', e: 'е', f: 'ф', g: 'г', h: 'ҳ', i: 'и', j: 'ж', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', q: 'қ', r: 'р', s: 'с', t: 'т', u: 'у', v: 'в', x: 'х', y: 'й', z: 'з', "'": 'ъ'};
+    const word = w => { const low = w.replace(/[‘’ʻʼ`]/g, "'").toLowerCase(); let out = '', i = 0;
+      while (i < low.length) { const p = P.find(([l]) => low.startsWith(l, i)); if (p) { out += p[1]; i += p[0].length; } else { out += (low[i] === 'e' && i === 0) ? 'э' : (S[low[i]] || low[i]); i++; } }
+      return w[0] === w[0].toUpperCase() && /[A-Za-z]/.test(w[0]) ? out[0].toUpperCase() + out.slice(1) : out; };
+    const cyr = t => t.replace(/[A-Za-z]+(?:['‘’ʻʼ`][A-Za-z]+)*/g, word);
+    for (const k of Object.keys(T)) { const v = T[k]; T[k] = typeof v === 'function' ? (...a) => cyr(v(...a)) : cyr(v); }
+  }
   const STORE = 'ismlar_favorites_v3';
   const WEEK = 7 * 86400000;
   const normalize = s => (s || '').replace(/[‘ʻ`’ʼ]/g, "'").trim().toLowerCase().replace(/ё/g, 'е').replace(/ö/g, "o'").replace(/ğ/g, "g'").replace(/ş/g, 'sh').replace(/ç/g, 'ch');
