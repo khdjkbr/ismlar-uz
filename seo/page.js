@@ -6,7 +6,7 @@
   };
   const LANG = ['ru', 'en'].includes(document.documentElement.lang) ? document.documentElement.lang : 'uz';
   const T = {
-    uz: {loadErr: 'Qidiruv yuklanmadi. Qayta urinib köring.', remove: '♥ Tanlanganlardan olib taşlaş', add: "♡ Tanlanganlarga qöşiş", boy: "Öğil bola", girl: 'Qiz bola', noMeaning: 'Ma’no hali kiritilmagan.', favEmpty: 'Hozirça tanlangan ismlar yöq.', removeBtn: 'Olib taşlaş', removeAria: n => n + ' ismini olib taşlaş', savedHere: 'Şu brauzerda saqlangan', favMissing: 'Ayrim saqlangan ismlar katalogda topilmadi.', removed: 'Röyxatdan olib taşlandi.', saved: 'Şu brauzerda saqlandi.', noStorage: 'Brauzer saqlaşga ruxsat bermadi. Tanlov faqat şu sahifa oçiq paytda saqlanadi.', favLoadErr: 'Saqlangan ismlar yuklanmadi. Qayta urinib köring.', favReload: 'Saqlangan ismlar yuklanmadi. Sahifani yangilang.', prompt: 'Ism yozing yoki jinsni tanlang.', searching: 'Qidirilmoqda…', found: n => n + ' ta ism topildi', none: 'Ism topilmadi. Boşqa yoziliş variantini sinab köring.'},
+    uz: {loadErr: 'Qidiruv yuklanmadi. Qayta urinib ko‘ring.', remove: '♥ Tanlanganlardan olib tashlash', add: "♡ Tanlanganlarga qo‘shish", boy: "O‘g‘il bola", girl: 'Qiz bola', noMeaning: 'Ma’no hali kiritilmagan.', favEmpty: 'Hozircha tanlangan ismlar yo‘q.', removeBtn: 'Olib tashlash', removeAria: n => n + ' ismini olib tashlash', savedHere: 'Shu brauzerda saqlangan', favMissing: 'Ayrim saqlangan ismlar katalogda topilmadi.', removed: 'Ro‘yxatdan olib tashlandi.', saved: 'Shu brauzerda saqlandi.', noStorage: 'Brauzer saqlashga ruxsat bermadi. Tanlov faqat shu sahifa ochiq paytda saqlanadi.', favLoadErr: 'Saqlangan ismlar yuklanmadi. Qayta urinib ko‘ring.', favReload: 'Saqlangan ismlar yuklanmadi. Sahifani yangilang.', prompt: 'Ism yozing yoki jinsni tanlang.', searching: 'Qidirilmoqda…', found: n => n + ' ta ism topildi', none: 'Ism topilmadi. Boshqa yozilish variantini sinab ko‘ring.'},
     ru: {loadErr: 'Поиск не загрузился. Попробуйте ещё раз.', remove: '♥ Убрать из избранного', add: '♡ В избранное', boy: 'Мальчик', girl: 'Девочка', noMeaning: 'Значение пока не добавлено.', favEmpty: 'В избранном пока нет имён.', removeBtn: 'Убрать', removeAria: n => 'Убрать имя ' + n, savedHere: 'Сохранено в этом браузере', favMissing: 'Некоторые сохранённые имена не найдены в каталоге.', removed: 'Убрано из списка.', saved: 'Сохранено в этом браузере.', noStorage: 'Браузер не разрешил сохранение. Выбор сохранится, только пока страница открыта.', favLoadErr: 'Не удалось загрузить избранное. Попробуйте ещё раз.', favReload: 'Не удалось загрузить избранное. Обновите страницу.', prompt: 'Введите имя или выберите пол.', searching: 'Ищем…', found: n => 'Найдено имён: ' + n, none: 'Имя не найдено. Попробуйте другое написание.'},
     en: {loadErr: 'Search failed to load. Please try again.', remove: '♥ Remove from saved', add: '♡ Save', boy: 'Boy', girl: 'Girl', noMeaning: 'Meaning not added yet.', favEmpty: 'No saved names yet.', removeBtn: 'Remove', removeAria: n => 'Remove ' + n, savedHere: 'Saved in this browser', favMissing: 'Some saved names were not found in the catalogue.', removed: 'Removed from the list.', saved: 'Saved in this browser.', noStorage: 'Your browser blocked saving. The choice is kept only while this page is open.', favLoadErr: 'Saved names failed to load. Please try again.', favReload: 'Saved names failed to load. Please refresh the page.', prompt: 'Type a name or choose a gender.', searching: 'Searching…', found: n => n + ' names found', none: 'No names found. Try another spelling.'},
   }[LANG];
@@ -190,8 +190,36 @@
     more.addEventListener('click', () => { limit += 50; render(); });
     search();
   }
+  // ------------------------------------------------ new Uzbek alphabet (2027) -----------------
+  // Pages are served in the current Latin alphabet; a reader can switch to the new one in the
+  // language menu. The choice is stored in this browser and applied to the text as it appears.
+  const toNew = s => s.replace(/O['‘ʻ’`ʼ]/g, 'Ö').replace(/o['‘ʻ’`ʼ]/g, 'ö').replace(/G['‘ʻ’`ʼ]/g, 'Ğ').replace(/g['‘ʻ’`ʼ]/g, 'ğ')
+    .replace(/S[hH]/g, 'Ş').replace(/sh/g, 'ş').replace(/C[hH]/g, 'Ç').replace(/ch/g, 'ç');
+  const SKIP = 'script,style,textarea,input,[data-keep],code';
+  function convert(root) {
+    if (root.nodeType === 3) { if (!root.parentElement || !root.parentElement.closest(SKIP)) { const v = toNew(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; } return; }
+    if (root.nodeType !== 1 || root.closest(SKIP)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) { const v = toNew(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => { if (el.closest(SKIP)) return; ['placeholder', 'aria-label', 'title'].forEach(a => { if (el.hasAttribute(a)) el.setAttribute(a, toNew(el.getAttribute(a))); }); });
+  }
+  if (LANG === 'uz' && document.documentElement.classList.contains('script-new')) {
+    convert(document.body);
+    new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(convert))).observe(document.body, { childList: true, subtree: true });
+    document.querySelectorAll('.lang-menu a[data-script="new"]').forEach(a => a.setAttribute('aria-current', 'true'));
+    document.querySelectorAll('.lang-menu a[data-script="old"]').forEach(a => a.removeAttribute('aria-current'));
+  }
+  document.documentElement.classList.remove('script-pending');
   document.addEventListener('click', e => {
-    const langLink = e.target.closest('.lang-switch a[data-lang]');
+    const menuLink = e.target.closest('.lang-menu a[data-lang]');
+    if (menuLink) {
+      try { if (menuLink.dataset.script) localStorage.setItem('bolaga_script', menuLink.dataset.script); } catch (err) {}
+      if (menuLink.dataset.script) track('script_switch', {script: menuLink.dataset.script});
+      // Same page, other script: reload so the choice applies at once.
+      if (menuLink.dataset.lang === LANG && menuLink.getAttribute('href') === location.pathname) { e.preventDefault(); location.reload(); return; }
+    }
+    if (!e.target.closest('.lang-menu')) document.querySelectorAll('.lang-menu[open]').forEach(d => d.removeAttribute('open'));
+    const langLink = e.target.closest('.lang-menu a[data-lang]');
     if (langLink) { try { localStorage.setItem('bolaga_lang', langLink.dataset.lang); } catch (err) {} track('language_switch', {lang: langLink.dataset.lang}); }
     const save = e.target.closest('[data-save-name]');
     if (save) track('favorite_toggle', {name: save.getAttribute('data-name-label') || ''});

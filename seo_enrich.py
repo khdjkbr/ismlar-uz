@@ -319,5 +319,18 @@ def _jsonld_alternates(chunk: str) -> str:
     return chunk[:start] + body + chunk[end:]
 
 
+def mark_keep(doc: str) -> str:
+    """Pages are served in the current alphabet; page.js converts them to the new one when a reader
+    chooses it. Text wrapped in keep() (an old spelling shown on purpose) becomes <span data-keep>,
+    which page.js leaves alone; inside tags and scripts the markers are simply removed."""
+    out = []
+    for i, chunk in enumerate(_TAG.split(doc)):
+        if i % 2 == 0:
+            out.append(chunk.replace(KEEP_START, '<span data-keep>').replace(KEEP_END, '</span>'))
+        else:
+            out.append(strip_keep(chunk))
+    return ''.join(out)
+
+
 def strip_keep(text: str) -> str:
     return text.replace(KEEP_START, '').replace(KEEP_END, '')

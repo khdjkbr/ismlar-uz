@@ -227,7 +227,9 @@ class SearchSpellingTest(unittest.TestCase):
         page = (OUT / 'ism/shahnoza/index.html').read_text(encoding='utf-8')
         self.assertIn('<title>Shahnoza (Şahnoza)', page)
         self.assertIn('"name": "Shahnoza"', page)
-        self.assertIn('(Shahnoza)</span>', page)
+        self.assertIn('<h1><strong>Shahnoza</strong>', page)  # served in the current alphabet
+        self.assertIn('<span data-keep>Şahnoza</span>', page)  # the new spelling, left alone by page.js
+        self.assertIn('"alternateName": ["Şahnoza", "Шаҳноза"]', page)
         catalog = (OUT / 'ogil-bola-ismlari/index.html').read_text(encoding='utf-8')
         self.assertRegex(catalog, r'<title>O(&#x27;|\')g(&#x27;|\')il bolalar')
 
