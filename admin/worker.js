@@ -267,10 +267,35 @@ const DEFAULT_COLLECTIONS = [
   ['hindcha-ismlar', 'Hindcha ismlar', 'Hindcha kelib chiqishidagi ismlar.', 'Hindcha', 6]
 ];
 function collectionOriginSql(origin) { return origin === "O'zbekcha" ? "origin LIKE '%O''zbekcha%'" : `origin LIKE '%${String(origin).replace(/'/g, "''")}%'`; }
-async function ensureDefaultCollections(env) {
-  if (!env.DB) return;
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS name_collections (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', origin TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published', sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`).run();
-  for (const [slug, title, description, origin, order] of DEFAULT_COLLECTIONS) await env.DB.prepare('INSERT OR IGNORE INTO name_collections (id, slug, title, description, origin, status, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(`builtin-${slug}`, slug, title, description, origin, 'published', order).run();
+let collectionsReady = null;
+function ensureDefaultCollections(env) {
+  if (!env.DB) return Promise.resolve();
+  // Once per worker instance, in one round trip: this used to run 7 queries on every page view.
+  if (!collectionsReady) collectionsReady = env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS name_collections (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', origin TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'published', sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`),
+    ...DEFAULT_COLLECTIONS.map(([slug, title, description, origin, order]) => env.DB.prepare('INSERT OR IGNORE INTO name_collections (id, slug, title, description, origin, status, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(`builtin-${slug}`, slug, title, description, origin, 'published', order)),
+  ]).catch((error) => { collectionsReady = null; throw error; });
+  return collectionsReady;
+}
+// Database answers used on every page (carousels, collection list) are kept for five minutes in
+// the Cloudflare edge cache, so a page view normally needs no database query at all.
+const EDGE_TTL = 300;
+const memo = new Map();
+async function edgeCached(name, compute) {
+  const hit = memo.get(name);
+  if (hit && hit.until > Date.now()) return hit.value;
+  const cacheKey = new Request(`https://edge-cache.bolagaism.uz/${name}`);
+  let value;
+  try {
+    const cached = await caches.default.match(cacheKey);
+    if (cached) value = await cached.json();
+  } catch (_) {}
+  if (value === undefined) {
+    value = await compute();
+    try { await caches.default.put(cacheKey, new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${EDGE_TTL}` } })); } catch (_) {}
+  }
+  memo.set(name, { value, until: Date.now() + EDGE_TTL * 1000 });
+  return value;
 }
 // Names come from /collections.json, written by build_site.py: only names that search engines
 // index (no template combinations), in the 2027 alphabet, most common in Uzbek texts first.
@@ -284,12 +309,15 @@ async function loadCollectionNames(env, request) {
   return collectionNames;
 }
 const originKey = (value) => String(value || '').toLocaleLowerCase().replace(/[‘’ʻ`]/g, "'");
-async function collectionCandidates(env, request, collection, limit) {
+// primaryOnly: match only the first origin listed («Ibroniycha / Arabcha» → Ibroniycha), so on the
+// home page Yusuf appears once; full collection pages also take names that came through this language.
+const primaryOrigin = (origin) => originKey(String(origin || '').split('/')[0]);
+async function collectionCandidates(env, request, collection, limit, primaryOnly = false) {
   const wanted = originKey(collection.origin);
   const used = new Set();
   const rows = [];
   for (const row of await loadCollectionNames(env, request)) {
-    if (!originKey(row.origin).includes(wanted)) continue;
+    if (!(primaryOnly ? primaryOrigin(row.origin) : originKey(row.origin)).includes(wanted)) continue;
     // One entry per family: Iskandar, Iskandarbek and Iskandarxöja → Iskandar (the most common comes first).
     const plain = originKey(row.name);
     if ([...used].some((base) => plain.startsWith(base))) continue;
@@ -300,11 +328,18 @@ async function collectionCandidates(env, request, collection, limit) {
   return rows;
 }
 const MIN_COLLECTION = 8;  // smaller collections (Hindcha: only Nilufar) stay off the home page and out of the index
-function nameCollectionCard(row) { const genderClass = row.gender === 'f' ? 'gender-f' : 'gender-m'; return `<a class="collection-name-card ${genderClass}" href="${escapeHtml(row.path)}"><strong>${escapeHtml(row.name)}</strong><span>${escapeHtml(row.meaning || row.origin || '')}</span></a>`; }
+function nameCollectionCard(row, collection) {
+  const genderClass = row.gender === 'f' ? 'gender-f' : 'gender-m';
+  // A name whose first origin is another language gets its full origin noted («Ibroniyça / Arabça»).
+  const note = collection && !primaryOrigin(row.origin).includes(originKey(collection.origin)) ? ` · ${toNew(row.origin)}` : '';
+  return `<a class="collection-name-card ${genderClass}" href="${escapeHtml(row.path)}"><strong>${escapeHtml(row.name)}</strong><span>${escapeHtml(row.meaning || row.origin || '')}${escapeHtml(note)}</span></a>`;
+}
 async function publishedCollections(env) {
   try {
-    await ensureDefaultCollections(env);
-    const rows = (await env.DB.prepare("SELECT slug,title,description,origin FROM name_collections WHERE status='published' ORDER BY sort_order ASC, title ASC").all()).results || [];
+    const rows = await edgeCached('collections-v1', async () => {
+      await ensureDefaultCollections(env);
+      return (await env.DB.prepare("SELECT slug,title,description,origin,updated_at FROM name_collections WHERE status='published' ORDER BY sort_order ASC, title ASC").all()).results || [];
+    });
     if (rows.length) return rows;
   } catch (_) {}
   return DEFAULT_COLLECTIONS.map(([slug, title, description, origin]) => ({ slug, title, description, origin }));
@@ -314,10 +349,10 @@ async function nameCollectionsMarkup(env, request) {
     const panels = [];
     for (const collection of await publishedCollections(env)) {
       // Ten names picked at random from the 40 most common, so the home page varies but stays sensible.
-      const pool = await collectionCandidates(env, request, collection, 40);
+      const pool = await collectionCandidates(env, request, collection, 40, true);
       if (pool.length < MIN_COLLECTION) continue;
       const rows = [...pool].sort(() => Math.random() - 0.5).slice(0, 10).sort((x, y) => y.count - x.count);
-      panels.push(`<article class="collection-panel"><div class="collection-panel-head"><span class="eyebrow">${escapeHtml(toNew(collection.origin))}</span><a href="/ismlar-toplamlari/${encodeURIComponent(collection.slug)}/">Barçasi</a></div><div class="collection-name-list">${rows.map(nameCollectionCard).join('')}</div></article>`);
+      panels.push(`<article class="collection-panel"><div class="collection-panel-head"><span class="eyebrow">${escapeHtml(toNew(collection.origin))}</span><a href="/ismlar-toplamlari/${encodeURIComponent(collection.slug)}/">Barçasi</a></div><div class="collection-name-list">${rows.map((row) => nameCollectionCard(row)).join('')}</div></article>`);
       if (panels.length >= 6) break;
     }
     if (!panels.length) return '';
@@ -330,7 +365,7 @@ async function withVideos(response, env, request) {
   const html = await response.text();
   // Only material in the page's own language is shown (uz / ru / en).
   const lang = ((html.match(/<html lang="([a-z]{2})"/) || [])[1] || 'uz');
-  const [media, collections] = await Promise.all([mediaCarousels(env, MEDIA[lang] ? lang : 'uz'), lang === 'uz' ? nameCollectionsMarkup(env, request) : '']);
+  const [media, collections] = await Promise.all([edgeCached(`carousels-v1-${MEDIA[lang] ? lang : 'uz'}`, () => mediaCarousels(env, MEDIA[lang] ? lang : 'uz')), lang === 'uz' ? nameCollectionsMarkup(env, request) : '']);
   let updated = html;
   if (updated.includes('data-article-list')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, '');
   else if (updated.includes('article-teasers')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, media.articles || (lang === 'uz' ? '$&' : ''));
@@ -402,7 +437,7 @@ async function publicCollectionPage(env, url, request) {
   const name = toNew(collection.title);
   const title = `${name}: ma’nosi va kelib çiqişi | Bolagaism.uz`;
   const description = toNew(collection.description || `${collection.title} ma’nosi va kelib chiqishi.`);
-  const cards = rows.map(nameCollectionCard).join('');
+  const cards = rows.map((row) => nameCollectionCard(row, collection)).join('');
   const main = `<section class="paper collection-index">${crumbsHtml([home, ['Ismlar töplamlari', '/ismlar-toplamlari/'], [name, url.pathname]])}<span class="eyebrow">${escapeHtml(toNew(collection.origin))}</span><h1>${escapeHtml(name)}</h1><p class="meaning-lead">${escapeHtml(description)}</p><p>${rows.length} ta eng köp qöllanadigan ism, alifbo böyiça.</p><div class="collection-name-grid">${cards || '<p>Bu kelib çiqiş böyiça hozirça ism topilmadi.</p>'}</div></section>`;
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `https://bolagaism.uz${url.pathname}`, inLanguage: 'uz', mainEntity: { '@type': 'ItemList', itemListElement: rows.map((row, index) => ({ '@type': 'ListItem', position: index + 1, name: row.name, url: `https://bolagaism.uz${row.path}` })) } };
   return collectionResponse(request, env, { path: url.pathname, title, description, main, schema, noindex: rows.length < MIN_COLLECTION });
