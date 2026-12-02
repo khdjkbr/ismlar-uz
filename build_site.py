@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-from seo_enrich import NameIndex, changes_in_new, clean_slug, fit_desc, fit_title, keep, modernize_html, strip_keep, to_cyrillic, to_new
+from seo_enrich import NameIndex, changes_in_new, clean_slug, fit_desc, fit_title, keep, mark_keep, strip_keep, to_cyrillic, to_new
 import site_i18n as i18n
 from i18n_pages import LocalizedPages
 from theme_pages import ThemePages
@@ -251,7 +251,10 @@ class Builder(LocalizedPages, ThemePages):
         hreflang = ''
         if alternates and not noindex:
             hreflang = ''.join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{esc(u)}">' for l, u in alternates.items()) + (f'<link rel="alternate" hreflang="x-default" href="{BASE}{esc(alternates["uz"])}">' if 'uz' in alternates else '')
-        return f'''<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        # A reader who chose the new alphabet: hide the page for a moment until page.js has converted it.
+        script_pref = ('<script>try{if(localStorage.getItem("bolaga_script")==="new"){document.documentElement.classList.add("script-new","script-pending");setTimeout(function(){document.documentElement.classList.remove("script-pending")},1500)}}catch(e){}</script>'
+                       '<style>html.script-pending body{visibility:hidden}</style>') if lang == 'uz' else ''
+        return f'''<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">{script_pref}
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <meta name="robots" content="{'noindex, follow' if noindex else 'index, follow'}">
 <link rel="canonical" href="{BASE}{esc(path)}">{hreflang}<meta property="og:locale" content="{i18n.LOCALE[lang]}"><link rel="icon" href="/favicon.ico" type="image/x-icon"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -275,8 +278,16 @@ class Builder(LocalizedPages, ThemePages):
         R = i18n.ROUTES[lang]
         switch = switch or alternates or {}
         search_nav, fav_nav = ('Qidiruv', 'Tanlangan ismlar') if lang == 'uz' else (i18n.UI[lang]['search_nav'], i18n.UI[lang]['fav_nav'])
-        switcher = '<span class="lang-switch" role="group" aria-label="' + ('Sayt tili' if lang == 'uz' else i18n.UI[lang]['lang_nav']) + '">' + ''.join(
-            f'<a href="{esc(switch.get(l) or i18n.ROUTES[l]["home"])}" hreflang="{l}" lang="{l}" data-lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{i18n.LABEL[l]}</a>' for l in i18n.LANGS) + '</span>'
+        # One compact menu for language and script. Pages are served in the current Latin
+        # alphabet (what people type in search); «yangi alifbo» is a reading preference that
+        # page.js applies in the browser and remembers.
+        menu_label = {'uz': 'Til va yozuv', 'ru': 'Язык', 'en': 'Language'}[lang]
+        options = [('uz', 'old', 'O‘zbekcha (lotin)'), ('uz', 'new', 'O‘zbekcha (yangi alifbo)'), ('ru', '', 'Русский'), ('en', '', 'English')]
+        items = ''.join(
+            f'<a href="{esc(switch.get(l) or i18n.ROUTES[l]["home"])}" hreflang="{l}" lang="{l}" data-lang="{l}"' + (f' data-script="{sc}"' if sc else '')
+            + (' aria-current="true"' if l == lang and sc != 'new' else '') + f'><span data-keep>{esc(text)}</span></a>' for l, sc, text in options)
+        switcher = (f'<details class="lang-menu"><summary aria-label="{menu_label}"><span aria-hidden="true">🌐</span> <span class="lang-current">{i18n.LABEL[lang]}</span></summary>'
+                    f'<div class="lang-menu-list" role="menu">{items}</div></details>')
         if lang == 'uz':
             footer = '''<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/mavzuli-ismlar/">Mavzuli ismlar</a><a href="/maqolalar/">Maqolalar</a><a href="/video/">Video</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>'''
         else:
@@ -288,7 +299,7 @@ class Builder(LocalizedPages, ThemePages):
 <main id="main" class="page-shell">{breadcrumb}{body}</main>
 {footer}
 <script src="/page.js" defer></script><script src="/ads-config.js"></script><script src="/ads.js" defer></script></body></html>'''
-        doc = modernize_html(doc) if lang == 'uz' else strip_keep(doc)
+        doc = mark_keep(doc) if lang == 'uz' else strip_keep(doc)
         packed = re.fullmatch(r'/(ru|en)/(?:imya|name)/([a-z0-9-]+)/', path)
         if packed and self.production:
             # Cloudflare's free plan allows 20,000 static files per deploy, so Russian/English
@@ -390,10 +401,10 @@ class Builder(LocalizedPages, ThemePages):
                 (f'{name} ismi qaysi tildan kelib chiqqan?', f'{name} ismining kelib chiqishi: {entry["origin"]}.'),
                 (f'{name} ismi kirillchada qanday yoziladi?', f'Kirill yozuvida: {cyrillic}.'),
                 (f'{name} ismi kimga qo‘yiladi?', f'{name} — {gender_label.lower()}larga qo‘yiladigan ism.'),
-            ] + ([(f'{name} ismi yangi alifboda qanday yoziladi?', f'2027-yil 22-apreldan kuchga kiradigan yangi lotin alifbosida {name} deb yoziladi. Eski yozuvda: {keep(name)}.')] if changed else [])
+            ] + ([(f'{name} ismi yangi alifboda qanday yoziladi?', f'2027-yil 22-apreldan kuchga kiradigan yangi lotin alifbosida {keep(to_new(name))} deb yoziladi. Hozirgi yozuvda: {keep(name)}.')] if changed else [])
             body += '<section class="name-faq"><h2>Ko‘p so‘raladigan savollar</h2>' + ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq) + '</section>'
             body += f'<p><a href="/{slug}/{letter_slug(first_letter(name))}/">{esc(first_letter(name))} harfi bilan boshlanuvchi boshqa ismlar →</a></p>'
-            entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': cyrillic, 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
+            entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': [to_new(name), cyrillic] if changed else cyrillic, 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
             faq_schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
             indexed = k in self.editorial or (self.source_policy.get('global_source_applies', False) and k not in self.hidden)
             description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}'] + ([f'Yangi alifboda: {to_new(name)}.'] if changed else []) + [f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
@@ -473,7 +484,7 @@ class Builder(LocalizedPages, ThemePages):
             k = key(item)
             if k in self.hidden or k not in self.routes:
                 continue
-            rows.append([self.routes[k], to_new(item['l']), item['g'], to_new(item.get('m', '')), item.get('lang', ''), counts.get(k, 0)])
+            rows.append([self.routes[k], item['l'], item['g'], item.get('m', ''), item.get('lang', ''), counts.get(k, 0)])
         rows.sort(key=lambda r: (-r[5], r[1]))
         return json.dumps({'fields': ['path', 'name', 'gender', 'meaning', 'origin', 'count'], 'names': rows}, ensure_ascii=False, separators=(',', ':'))
 
@@ -515,7 +526,7 @@ class Builder(LocalizedPages, ThemePages):
             f'- [Sitemap]({BASE}/sitemap.xml)',
             '',
             '## Example name pages',
-        ] + [f'- [{to_new(n["l"])}]({BASE}{self.routes[key(n)]}): {to_new(n.get("m", ""))}' for n in examples] + ['']
+        ] + [f'- [{n["l"]}]({BASE}{self.routes[key(n)]}): {n.get("m", "")}' for n in examples] + ['']
         return '\n'.join(lines)
 
     def build(self):
@@ -545,7 +556,7 @@ class Builder(LocalizedPages, ThemePages):
         self.write('redirects.json', js_json(self.redirects))
         self.write('names.json', js_json(self.names))
         self.write('names_data.js', 'window.ALL_NAMES = ' + js_json(self.names) + ';')
-        self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': to_new(n['l']), 'k': ' '.join([n.get('k', ''), n['l']] + self.variants.get(key(n), [])), 'alias': [l for l, (w, _) in self.merges.items() if w == key(n)], 'g': n['g'], 'origin': to_new(n.get('lang', '')), 'm': to_new(self.editorial.get(key(n), {}).get('meaning') or n.get('m', '')), 'url': self.href(n)} for n in self.unique]))
+        self.write('search-index.json', js_json([{'id': n['id'], 'key': key(n), 'l': n['l'], 'k': ' '.join([n.get('k', ''), n['l']] + self.variants.get(key(n), [])), 'alias': [l for l, (w, _) in self.merges.items() if w == key(n)], 'g': n['g'], 'origin': to_new(n.get('lang', '')), 'm': to_new(self.editorial.get(key(n), {}).get('meaning') or n.get('m', '')), 'url': self.href(n)} for n in self.unique]))
         if self.ads_mode == 'live' and self.ads.get('ads_txt'):
             self.write('ads.txt', self.ads['ads_txt'] + '\n')
         self.write('llms.txt', self.llms_txt())

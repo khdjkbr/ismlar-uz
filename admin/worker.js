@@ -1,4 +1,4 @@
-import { MEDIA, ensureMedia, mediaCarousels, mediaPage, mediaSitemapUrls, mediaSlug, renderShell, runOnce, toNew } from './media.js';
+import { MEDIA, ensureMedia, mediaCarousels, mediaPage, mediaSitemapUrls, mediaSlug, renderShell, runOnce } from './media.js';
 const ADMIN_EMAIL = 'khdjkbr@yandex.com';
 const SESSION_DAYS = 7;
 const INDEXNOW_KEY = '2c155b3f192c4d3e9e3a0ceb8733f171';
@@ -331,7 +331,7 @@ const MIN_COLLECTION = 8;  // smaller collections (Hindcha: only Nilufar) stay o
 function nameCollectionCard(row, collection) {
   const genderClass = row.gender === 'f' ? 'gender-f' : 'gender-m';
   // A name whose first origin is another language gets its full origin noted («Ibroniyça / Arabça»).
-  const note = collection && !primaryOrigin(row.origin).includes(originKey(collection.origin)) ? ` · ${toNew(row.origin)}` : '';
+  const note = collection && !primaryOrigin(row.origin).includes(originKey(collection.origin)) ? ` · ${row.origin}` : '';
   return `<a class="collection-name-card ${genderClass}" href="${escapeHtml(row.path)}"><strong>${escapeHtml(row.name)}</strong><span>${escapeHtml(row.meaning || row.origin || '')}${escapeHtml(note)}</span></a>`;
 }
 async function publishedCollections(env) {
@@ -352,11 +352,11 @@ async function nameCollectionsMarkup(env, request) {
       const pool = await collectionCandidates(env, request, collection, 40, true);
       if (pool.length < MIN_COLLECTION) continue;
       const rows = [...pool].sort(() => Math.random() - 0.5).slice(0, 10).sort((x, y) => y.count - x.count);
-      panels.push(`<article class="collection-panel"><div class="collection-panel-head"><span class="eyebrow">${escapeHtml(toNew(collection.origin))}</span><a href="/ismlar-toplamlari/${encodeURIComponent(collection.slug)}/">Barçasi</a></div><div class="collection-name-list">${rows.map((row) => nameCollectionCard(row)).join('')}</div></article>`);
+      panels.push(`<article class="collection-panel"><div class="collection-panel-head"><span class="eyebrow">${escapeHtml(collection.origin)}</span><a href="/ismlar-toplamlari/${encodeURIComponent(collection.slug)}/">Barchasi</a></div><div class="collection-name-list">${rows.map((row) => nameCollectionCard(row)).join('')}</div></article>`);
       if (panels.length >= 6) break;
     }
     if (!panels.length) return '';
-    return `<section class="name-collections" aria-label="Ismlar töplamlari"><div class="section-heading-concept"><span class="eyebrow">Ismlar töplamlari</span><a href="/ismlar-toplamlari/">Barça töplamlar</a></div><div class="collections-grid">${panels.join('')}</div></section>`;
+    return `<section class="name-collections" aria-label="Ismlar to‘plamlari"><div class="section-heading-concept"><span class="eyebrow">Ismlar to‘plamlari</span><a href="/ismlar-toplamlari/">Barcha to‘plamlar</a></div><div class="collections-grid">${panels.join('')}</div></section>`;
   } catch (_) { return ''; }
 }
 async function withVideos(response, env, request) {
@@ -365,7 +365,7 @@ async function withVideos(response, env, request) {
   const html = await response.text();
   // Only material in the page's own language is shown (uz / ru / en).
   const lang = ((html.match(/<html lang="([a-z]{2})"/) || [])[1] || 'uz');
-  const [media, collections] = await Promise.all([edgeCached(`carousels-v1-${MEDIA[lang] ? lang : 'uz'}`, () => mediaCarousels(env, MEDIA[lang] ? lang : 'uz')), lang === 'uz' ? nameCollectionsMarkup(env, request) : '']);
+  const [media, collections] = await Promise.all([edgeCached(`carousels-v2-${MEDIA[lang] ? lang : 'uz'}`, () => mediaCarousels(env, MEDIA[lang] ? lang : 'uz')), lang === 'uz' ? nameCollectionsMarkup(env, request) : '']);
   let updated = html;
   if (updated.includes('data-article-list')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, '');
   else if (updated.includes('article-teasers')) updated = updated.replace(/<section class="[^"]*article-teasers[^"]*"[^>]*>[\s\S]*?<\/section>/, media.articles || (lang === 'uz' ? '$&' : ''));
@@ -425,20 +425,20 @@ async function publicCollectionPage(env, url, request) {
   const home = ['Bosh sahifa', '/'];
   if (!slug) {
     const sizes = await Promise.all(collections.map((item) => collectionCandidates(env, request, item, MIN_COLLECTION)));
-    const cards = collections.filter((_, i) => sizes[i].length >= MIN_COLLECTION).map((item) => `<a class="collection-index-card" href="/ismlar-toplamlari/${encodeURIComponent(item.slug)}/"><span class="eyebrow">${escapeHtml(toNew(item.origin))}</span><h2>${escapeHtml(toNew(item.title))}</h2><p>${escapeHtml(toNew(item.description))}</p><strong>Ismlarni köriş →</strong></a>`).join('');
+    const cards = collections.filter((_, i) => sizes[i].length >= MIN_COLLECTION).map((item) => `<a class="collection-index-card" href="/ismlar-toplamlari/${encodeURIComponent(item.slug)}/"><span class="eyebrow">${escapeHtml(item.origin)}</span><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.description)}</p><strong>Ismlarni ko‘rish →</strong></a>`).join('');
     const title = 'Ismlar to‘plamlari: kelib chiqishi bo‘yicha | Bolagaism.uz';  // titles keep the current alphabet people search in
     const description = 'Arabcha, fors-tojikcha, o‘zbekcha va ibroniycha ismlar to‘plamlari: eng ko‘p qo‘llanadigan ismlar, ma’nosi bilan.';
-    const main = `<section class="paper collection-index">${crumbsHtml([home, ['Ismlar töplamlari', url.pathname]])}<span class="eyebrow">Ismlar töplamlari</span><h1>Kelib çiqişi böyiça ismlar<span class="h1-old" lang="uz">Kelib chiqishi bo‘yicha ismlar</span></h1><p class="meaning-lead">Turli kelib çiqişdagi ismlarni soliştiring va farzandingizga mos ismni toping.</p><div class="collection-directory">${cards}</div></section>`;
+    const main = `<section class="paper collection-index">${crumbsHtml([home, ['Ismlar to‘plamlari', url.pathname]])}<span class="eyebrow">Ismlar to‘plamlari</span><h1>Kelib chiqishi bo‘yicha ismlar</h1><p class="meaning-lead">Turli kelib chiqishdagi ismlarni solishtiring va farzandingizga mos ismni toping.</p><div class="collection-directory">${cards}</div></section>`;
     return collectionResponse(request, env, { path: url.pathname, title, description, main, schema: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `https://bolagaism.uz${url.pathname}`, inLanguage: 'uz' } });
   }
   const collection = collections.find((item) => item.slug === decodeURIComponent(slug)); if (!collection) return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   // The 50 most common names of this origin, shown in alphabetical order.
   const rows = (await collectionCandidates(env, request, collection, 50)).sort((x, y) => x.name.localeCompare(y.name, 'uz'));
-  const name = toNew(collection.title);
+  const name = collection.title;
   const title = `${collection.title}: ma’nosi va kelib chiqishi | Bolagaism.uz`;
   const description = collection.description || `${collection.title} ma’nosi va kelib chiqishi.`;
   const cards = rows.map((row) => nameCollectionCard(row, collection)).join('');
-  const main = `<section class="paper collection-index">${crumbsHtml([home, ['Ismlar töplamlari', '/ismlar-toplamlari/'], [name, url.pathname]])}<span class="eyebrow">${escapeHtml(toNew(collection.origin))}</span><h1>${escapeHtml(name)}${name !== collection.title ? `<span class="h1-old" lang="uz">${escapeHtml(collection.title)}</span>` : ''}</h1><p class="meaning-lead">${escapeHtml(toNew(description))}</p><p>${rows.length} ta eng köp qöllanadigan ism, alifbo böyiça.</p><div class="collection-name-grid">${cards || '<p>Bu kelib çiqiş böyiça hozirça ism topilmadi.</p>'}</div></section>`;
+  const main = `<section class="paper collection-index">${crumbsHtml([home, ['Ismlar to‘plamlari', '/ismlar-toplamlari/'], [name, url.pathname]])}<span class="eyebrow">${escapeHtml(collection.origin)}</span><h1>${escapeHtml(name)}</h1><p class="meaning-lead">${escapeHtml(description)}</p><p>${rows.length} ta eng ko‘p qo‘llanadigan ism, alifbo bo‘yicha.</p><div class="collection-name-grid">${cards || '<p>Bu kelib chiqish bo‘yicha hozircha ism topilmadi.</p>'}</div></section>`;
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: `https://bolagaism.uz${url.pathname}`, inLanguage: 'uz', mainEntity: { '@type': 'ItemList', itemListElement: rows.map((row, index) => ({ '@type': 'ListItem', position: index + 1, name: row.name, url: `https://bolagaism.uz${row.path}` })) } };
   return collectionResponse(request, env, { path: url.pathname, title, description, main, schema, noindex: rows.length < MIN_COLLECTION });
 }

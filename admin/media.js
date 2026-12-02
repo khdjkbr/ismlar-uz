@@ -43,7 +43,9 @@ export function toNew(text) {
     .replace(/S[hH]/g, 'Ş').replace(/sh/g, 'ş')
     .replace(/C[hH]/g, 'Ç').replace(/ch/g, 'ç');
 }
-const shown = (lang, text) => (lang === 'uz' ? toNew(text) : String(text ?? ''));
+// Pages are served in the current Latin alphabet (what people search for); page.js converts them
+// in the browser for readers who chose the new alphabet in the language menu.
+const shown = (lang, text) => String(text ?? '');
 
 const CYR = { а:'a', б:'b', в:'v', г:'g', ғ:'g', д:'d', е:'e', ё:'yo', ж:'zh', з:'z', и:'i', й:'y', к:'k', қ:'q', л:'l', м:'m', н:'n', о:'o', ў:'o', п:'p', р:'r', с:'s', т:'t', у:'u', ф:'f', х:'kh', ҳ:'h', ц:'ts', ч:'ch', ш:'sh', щ:'shch', ъ:'', ы:'y', ь:'', э:'e', ю:'yu', я:'ya' };
 export function mediaSlug(value) {
