@@ -106,6 +106,11 @@ class Builder(LocalizedPages, ThemePages):
                 self.names.append({'id': next_id, 'g': gender, 'l': spelling.capitalize(), 'lang': entry['origin'], 'm': entry['meaning']})
                 self.audit['editorial_additions'].append(k)
                 next_id += 1
+        # Checked corrections to meanings and origins; see seo/name_fixes.json.
+        fixes = json.loads((ROOT / 'seo/name_fixes.json').read_text(encoding='utf-8'))['fixes']
+        for item in self.names:
+            if isinstance(item.get('l'), str) and key(item) in fixes:
+                item.update({f: v for f, v in fixes[key(item)].items() if f != 'source'})
         # Names added by the editors (prophets, companions, common Muslim names); see seo/added_names.json.
         existing_keys = {key(n) for n in self.names if isinstance(n.get('l'), str) and n.get('g') in GROUPS}
         self.audit['added_names'] = []
