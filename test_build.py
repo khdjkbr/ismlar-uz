@@ -43,7 +43,7 @@ class Page(HTMLParser):
             self.title += data
 
 
-WORKER_PAGES = ('/video/', '/ru/stati/', '/ru/video/', '/en/articles/', '/en/videos/', '/ismlar-toplamlari/')
+WORKER_PAGES = ('/maqolalar/', '/video/', '/ru/stati/', '/ru/video/', '/en/articles/', '/en/videos/', '/ismlar-toplamlari/')
 
 
 class BuildTests(unittest.TestCase):
@@ -230,6 +230,23 @@ class SearchSpellingTest(unittest.TestCase):
         self.assertIn('(Shahnoza)</span>', page)
         catalog = (OUT / 'ogil-bola-ismlari/index.html').read_text(encoding='utf-8')
         self.assertRegex(catalog, r'<title>O(&#x27;|\')g(&#x27;|\')il bolalar')
+
+
+class ThemeTest(unittest.TestCase):
+    def test_theme_lists(self):
+        audit = json.loads((ROOT / 'artifacts/data-audit.json').read_text(encoding='utf-8'))
+        self.assertFalse(audit.get('theme_missing'), 'names in seo/themes.json that are not in the catalogue')
+        themes = json.loads((ROOT / 'seo/themes.json').read_text(encoding='utf-8'))
+        sitemaps = ''.join((OUT / f'sitemap-{l}.xml').read_text(encoding='utf-8') for l in ('uz', 'ru', 'en'))
+        hubs = {l: themes['hub'][l]['path'] for l in ('uz', 'ru', 'en')}
+        for theme in themes['themes']:
+            for lang, hub in hubs.items():
+                path = hub + theme['slug'][lang] + '/'
+                page = (OUT / path.strip('/') / 'index.html').read_text(encoding='utf-8')
+                self.assertGreaterEqual(page.count('class="catalog-name'), 10, path)
+                self.assertIn('hreflang="ru"', page)
+                self.assertIn('https://bolagaism.uz' + path, sitemaps)
+        self.assertEqual(len([1 for _ in (OUT / 'ism').glob('sitora/index.html')]), 1)
 
 if __name__ == '__main__':
     unittest.main()
