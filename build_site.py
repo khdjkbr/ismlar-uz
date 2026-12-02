@@ -293,7 +293,7 @@ class Builder(LocalizedPages, ThemePages):
         # alphabet (what people type in search); «yangi alifbo» is a reading preference that
         # page.js applies in the browser and remembers.
         menu_label = {'uz': 'Til va yozuv', 'ru': 'Язык', 'en': 'Language'}[lang]
-        options = [('uz', 'old', 'O‘zbekcha (lotin)'), ('uz', 'new', 'O‘zbekcha (yangi alifbo)'), (cyrillic.HREFLANG, '', 'Ўзбекча (кирилл)'), ('ru', '', 'Русский'), ('en', '', 'English')]
+        options = [('uz', 'old', 'O‘zbekcha (lotin)'), ('uz', 'new', 'Özbekça (yangi alifbo)'), (cyrillic.HREFLANG, '', 'Ўзбекча (кирилл)'), ('ru', '', 'Русский'), ('en', '', 'English')]
         uz_target = switch.get('uz') or '/'
         targets = {**{l: switch.get(l) or i18n.ROUTES[l]['home'] for l in i18n.LANGS}, cyrillic.HREFLANG: cyrillic.cyr_path(uz_target) or cyrillic.cyr_path('/') or '/'}
         items = ''.join(
