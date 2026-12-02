@@ -15,6 +15,7 @@ from seo_enrich import NameIndex, changes_in_new, clean_slug, fit_desc, fit_titl
 import site_i18n as i18n
 from i18n_pages import LocalizedPages
 from theme_pages import ThemePages
+import cyrillic
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://bolagaism.uz'
@@ -249,10 +250,12 @@ class Builder(LocalizedPages, ThemePages):
             schema.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': label, 'item': BASE + url} for i, (label, url) in enumerate(crumbs)]})
         schema += extra_schema or []
         hreflang = ''
+        if alternates and 'uz' in alternates and cyrillic.cyr_path(alternates['uz']):
+            alternates = {**alternates, cyrillic.HREFLANG: cyrillic.cyr_path(alternates['uz'])}
         if alternates and not noindex:
             hreflang = ''.join(f'<link rel="alternate" hreflang="{l}" href="{BASE}{esc(u)}">' for l, u in alternates.items()) + (f'<link rel="alternate" hreflang="x-default" href="{BASE}{esc(alternates["uz"])}">' if 'uz' in alternates else '')
         # A reader who chose the new alphabet: hide the page for a moment until page.js has converted it.
-        script_pref = ('<script>try{if(localStorage.getItem("bolaga_script")==="new"){document.documentElement.classList.add("script-new","script-pending");setTimeout(function(){document.documentElement.classList.remove("script-pending")},1500)}}catch(e){}</script>'
+        script_pref = ('<script>try{if(document.documentElement.lang==="uz"&&localStorage.getItem("bolaga_script")==="new"){document.documentElement.classList.add("script-new","script-pending");setTimeout(function(){document.documentElement.classList.remove("script-pending")},1500)}}catch(e){}</script>'
                        '<style>html.script-pending body{visibility:hidden}</style>') if lang == 'uz' else ''
         return f'''<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">{script_pref}
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
@@ -268,6 +271,9 @@ class Builder(LocalizedPages, ThemePages):
 <script>(function(m,e,t,r,i,k,a){{m[i]=m[i]||function(){{(m[i].a=m[i].a||[]).push(arguments)}};m[i].l=1*new Date();k=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a)}})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(112365590,'init',{{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true}});</script>'''
 
     def page(self, path, title, description, body, crumbs=None, gender='', noindex=False, modified=None, main_entity=None, extra_schema=None, lang='uz', alternates=None, switch=None):
+        cyr = cyrillic.cyr_path(path) if lang == 'uz' and not noindex else None
+        if cyr:
+            alternates = dict(alternates or {'uz': path})
         head = self.head(title, description, path, noindex, crumbs, main_entity, modified, extra_schema, lang, alternates)
         if lang != 'uz' and not path.startswith(('/ru/stati/', '/en/articles/')):
             body += '<section class="article-teasers" hidden></section>'  # filled by the worker with articles in this language
@@ -282,9 +288,11 @@ class Builder(LocalizedPages, ThemePages):
         # alphabet (what people type in search); «yangi alifbo» is a reading preference that
         # page.js applies in the browser and remembers.
         menu_label = {'uz': 'Til va yozuv', 'ru': 'Язык', 'en': 'Language'}[lang]
-        options = [('uz', 'old', 'O‘zbekcha (lotin)'), ('uz', 'new', 'O‘zbekcha (yangi alifbo)'), ('ru', '', 'Русский'), ('en', '', 'English')]
+        options = [('uz', 'old', 'O‘zbekcha (lotin)'), ('uz', 'new', 'O‘zbekcha (yangi alifbo)'), (cyrillic.HREFLANG, '', 'Ўзбекча (кирилл)'), ('ru', '', 'Русский'), ('en', '', 'English')]
+        uz_target = switch.get('uz') or '/'
+        targets = {**{l: switch.get(l) or i18n.ROUTES[l]['home'] for l in i18n.LANGS}, cyrillic.HREFLANG: cyrillic.cyr_path(uz_target) or cyrillic.cyr_path('/') or '/'}
         items = ''.join(
-            f'<a href="{esc(switch.get(l) or i18n.ROUTES[l]["home"])}" hreflang="{l}" lang="{l}" data-lang="{l}"' + (f' data-script="{sc}"' if sc else '')
+            f'<a href="{esc(targets[l])}" hreflang="{l}" lang="{l}" data-lang="{l}" data-norewrite' + (f' data-script="{sc}"' if sc else '')
             + (' aria-current="true"' if l == lang and sc != 'new' else '') + f'><span data-keep>{esc(text)}</span></a>' for l, sc, text in options)
         switcher = (f'<details class="lang-menu"><summary aria-label="{menu_label}"><span aria-hidden="true">🌐</span> <span class="lang-current">{i18n.LABEL[lang]}</span></summary>'
                     f'<div class="lang-menu-list" role="menu">{items}</div></details>')
@@ -309,6 +317,14 @@ class Builder(LocalizedPages, ThemePages):
             filename = path.lstrip('/') + 'index.html' if path.endswith('/') else path.lstrip('/')
             self.write(filename, doc)
         self.page_hashes[path] = [hashlib.sha1(doc.encode('utf-8')).hexdigest()[:16], not noindex]
+        if cyr:
+            cdoc = cyrillic.cyrillic_page(doc)
+            if path.startswith('/ism/'):
+                self.packed.setdefault(('kr', name_shard(path.split('/')[2])), []).append((cyr, cdoc))  # served by the worker
+            else:
+                self.write(cyr.lstrip('/') + 'index.html', cdoc)
+            self.urls.append((cyr, modified, cyrillic.HREFLANG))
+            self.page_hashes[cyr] = [hashlib.sha1(cdoc.encode('utf-8')).hexdigest()[:16], True]
         if not noindex:
             self.urls.append((path, modified, lang))
 
@@ -530,6 +546,10 @@ class Builder(LocalizedPages, ThemePages):
         return '\n'.join(lines)
 
     def build(self):
+        # Uzbek Cyrillic copies (/uz-kirill/…): home, catalogues, thematic lists and indexed names.
+        indexed_paths = {p for k, p in self.routes.items() if k not in self.hidden}
+        cyrillic.set_mirrored(lambda path: self.production and (
+            path == '/' or path.startswith(('/ogil-bola-ismlari/', '/qiz-bola-ismlari/', '/mavzuli-ismlar/')) or path in indexed_paths))
         self.catalogs()
         self.name_pages()
         self.build_languages()
@@ -594,6 +614,10 @@ class Builder(LocalizedPages, ThemePages):
                 continue
             self.write(f'sitemap-{lang}.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(BASE + path)}</loc><lastmod>{date}</lastmod></url>' for path, date in rows) + '</urlset>')
             parts.append((f'/sitemap-{lang}.xml', max([d for _, d in rows], default=lastmod[lang])))
+        rows = [(path, max(filter(None, [modified, lastmod['uz']]))) for path, modified, l in urls if l == cyrillic.HREFLANG]
+        if rows:
+            self.write('sitemap-uz-kirill.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(BASE + path)}</loc><lastmod>{date}</lastmod></url>' for path, date in rows) + '</urlset>')
+            parts.append(('/sitemap-uz-kirill.xml', max(d for _, d in rows)))
         if self.production:
             parts.append(('/sitemap-content.xml', None))
         self.write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<sitemap><loc>{BASE}{p}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</sitemap>' for p, d in parts) + '</sitemapindex>')

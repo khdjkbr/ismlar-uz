@@ -379,13 +379,18 @@ async function withVideos(response, env, request) {
 // (Cloudflare free plan: 20,000 files per deploy). Record format: \x1e<path>\x1f<html>.
 function nameShard(slug) { let h = 5381; for (let i = 0; i < slug.length; i++) h = (Math.imul(h, 33) + slug.charCodeAt(i)) >>> 0; return h % 1024; }
 async function packedNamePage(request, env, url) {
-  const match = url.pathname.match(/^\/(ru|en)\/(imya|name)\/([a-z0-9-]+)\/?$/); if (!match) return null;
-  if ((match[1] === 'ru') !== (match[2] === 'imya')) return null;
+  // /ru/imya/<slug>/, /en/name/<slug>/ and the Uzbek Cyrillic /uz-kirill/ism/<slug>/ (shard folder «kr»).
+  const match = url.pathname.match(/^\/(ru|en|uz-kirill)\/(imya|name|ism)\/([a-z0-9-]+)\/?$/); if (!match) return null;
+  const folder = { ru: 'imya', en: 'name', 'uz-kirill': 'ism' }[match[1]];
+  if (match[2] !== folder) return null;
   const path = `/${match[1]}/${match[2]}/${match[3]}/`;
   if (url.pathname !== path) return Response.redirect(`${url.origin}${path}${url.search}`, 301);
-  const res = await env.ASSETS.fetch(new Request(new URL(`/_names/${match[1]}/${String(nameShard(match[3])).padStart(4, '0')}.txt`, request.url)));
+  const shardDir = match[1] === 'uz-kirill' ? 'kr' : match[1];
+  const res = await env.ASSETS.fetch(new Request(new URL(`/_names/${shardDir}/${String(nameShard(match[3])).padStart(4, '0')}.txt`, request.url)));
   if (!res.ok) { const target = await legacyNameRedirect(request, env, url); return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : null; }
   const text = await res.text(); const start = text.indexOf('\x1e' + path + '\x1f');
+  // A name without a Cyrillic copy (not indexed, merged or renamed): send the reader to the Latin page.
+  if (start < 0 && match[1] === 'uz-kirill') return Response.redirect(`${url.origin}/ism/${match[3]}/`, 302);
   if (start < 0) { const target = await legacyNameRedirect(request, env, url); return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : null; }
   const from = start + path.length + 2; const end = text.indexOf('\x1e', from);
   return new Response(end < 0 ? text.slice(from) : text.slice(from, end), { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
