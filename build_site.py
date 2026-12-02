@@ -299,7 +299,7 @@ class Builder(LocalizedPages, ThemePages):
         items = ''.join(
             f'<a href="{esc(targets[l])}" hreflang="{l}" lang="{l}" data-lang="{l}" data-norewrite' + (f' data-script="{sc}"' if sc else '')
             + (' aria-current="true"' if l == lang and sc != 'new' else '') + f'><span data-keep>{esc(text)}</span></a>' for l, sc, text in options)
-        switcher = (f'<details class="lang-menu"><summary aria-label="{menu_label}"><span aria-hidden="true">🌐</span> <span class="lang-current">{i18n.LABEL[lang]}</span></summary>'
+        switcher = (f'<details class="lang-menu"><summary class="nav-pill" aria-label="{menu_label}"><span aria-hidden="true">🌐</span> <span class="lang-current">{i18n.LABEL[lang]}</span></summary>'
                     f'<div class="lang-menu-list" role="menu">{items}</div></details>')
         if lang == 'uz':
             footer = '''<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/mavzuli-ismlar/">Mavzuli ismlar</a><a href="/maqolalar/">Maqolalar</a><a href="/video/">Video</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>'''
