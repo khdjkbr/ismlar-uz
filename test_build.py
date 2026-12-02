@@ -221,5 +221,15 @@ class HiddenNamesTest(unittest.TestCase):
         self.assertEqual(redirects.get('/ism/lutfullah/'), '/ism/lutfulloh/')
         self.assertFalse((OUT / 'ism/elbekbek').exists())
 
+
+class SearchSpellingTest(unittest.TestCase):
+    def test_metadata_keeps_current_alphabet(self):
+        page = (OUT / 'ism/shahnoza/index.html').read_text(encoding='utf-8')
+        self.assertIn('<title>Shahnoza (Şahnoza)', page)
+        self.assertIn('"name": "Shahnoza"', page)
+        self.assertIn('(Shahnoza)</span>', page)
+        catalog = (OUT / 'ogil-bola-ismlari/index.html').read_text(encoding='utf-8')
+        self.assertRegex(catalog, r'<title>O(&#x27;|\')g(&#x27;|\')il bolalar')
+
 if __name__ == '__main__':
     unittest.main()
