@@ -245,39 +245,75 @@ _TAG = re.compile(r'(<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>|<[^>]
 _ATTR = re.compile(r'(\s(?:title|alt|aria-label|placeholder|data-name-label|content)=")([^"]*)(")')
 
 
-def modernize_html(doc: str) -> str:
-    """Apply to_new() to the visible Uzbek text of a page: text nodes, readable attributes and JSON-LD.
+# Search queries are typed in the current alphabet (o‘g‘il, Shahnoza): the new letters only become
+# official on 22 April 2027 and most people will keep typing the old ones for years. So what search
+# engines match on keeps the current spelling: <title>, meta descriptions, og/twitter text and
+# JSON-LD. The visible page uses the new alphabet, and each <h1> that changes gets the current
+# spelling under it.
+_SEARCH_META = re.compile(r'(name|property)="(description|og:title|og:description|twitter:title|twitter:description)"')
+_H1 = re.compile(r'(<h1\b[^>]*>)(.*?)(</h1>)', re.S)
 
-    URLs (href, src, canonical), CSS, ordinary scripts and machine values are left untouched.
+
+def _h1_with_old(match) -> str:
+    inner = match[2]
+    if 'h1-old' in inner:
+        return match[0]
+    strong = re.search(r'<strong>(.*?)</strong>', inner, re.S)
+    old = re.sub(r'<[^>]+>', '', strong[1] if strong else inner)
+    old = strip_keep(old).strip()
+    # Short headings only (names, catalogues, letters); a long slogan like the home page hero stays as it is.
+    if not old or to_new(old) == old or len(old) > 50 or 'welcome-title' in match[1]:
+        return match[0]
+    note = f'<span class="h1-old" lang="uz">({keep(old)})</span>' if strong else f'<span class="h1-old" lang="uz">{keep(old)}</span>'
+    if strong:
+        inner = inner.replace(strong[0], strong[0] + ' ' + note, 1)
+    else:
+        inner = inner + note
+    return match[1] + inner + match[3]
+
+
+def modernize_html(doc: str) -> str:
+    """Apply to_new() to the visible Uzbek text of a page: text nodes and readable attributes.
+
+    URLs, CSS, scripts, JSON-LD, <title> and search-snippet meta tags keep the current alphabet.
     """
+    doc = _H1.sub(_h1_with_old, doc)
     out = []
+    in_title = False
     for i, chunk in enumerate(_TAG.split(doc)):
         if i % 2 == 0:
-            out.append(to_new(chunk))
+            out.append(chunk if in_title else to_new(chunk))
         elif chunk[:7].lower() == '<script':
-            out.append(_modernize_jsonld(chunk) if 'application/ld+json' in chunk[:60] else chunk)
+            out.append(_jsonld_alternates(chunk) if 'application/ld+json' in chunk[:60] else chunk)
         elif chunk[:6].lower() == '<style':
             out.append(chunk)
-        elif chunk.startswith('<meta') and not re.search(r'(name|property)="(description|og:title|og:description|twitter:title|twitter:description)"', chunk):
+        elif chunk.startswith('<meta'):
             out.append(chunk)
         else:
+            in_title = chunk.lower().startswith('<title')
             out.append(_ATTR.sub(lambda m: m[1] + to_new(m[2]) + m[3], chunk))
     return ''.join(out).replace(KEEP_START, '').replace(KEEP_END, '')
 
 
-def _modernize_jsonld(chunk: str) -> str:
+def _jsonld_alternates(chunk: str) -> str:
+    """JSON-LD keeps the current spelling; a name that changes gets the new one as alternateName."""
     import json
     start = chunk.index('>') + 1
     end = chunk.rindex('</script>')
-    data = json.loads(chunk[start:end])
+    data = json.loads(strip_keep(chunk[start:end]))
 
-    def walk(value, field=''):
-        if isinstance(value, dict):
-            return {k: walk(v, k) for k, v in value.items()}
+    def walk(value):
         if isinstance(value, list):
-            return [walk(v, field) for v in value]
-        if isinstance(value, str) and field not in ('url', '@id', 'item', 'image', 'logo', 'sameAs', '@type', '@context', 'inLanguage', 'dateModified', 'datePublished', 'target', 'query-input'):
-            return to_new(value)
+            return [walk(v) for v in value]
+        if not isinstance(value, dict):
+            return value
+        value = {k: walk(v) for k, v in value.items()}
+        if value.get('@type') == 'DefinedTerm' and isinstance(value.get('name'), str):
+            new = to_new(value['name'])
+            if new != value['name']:
+                alt = value.get('alternateName') or []
+                alt = [alt] if isinstance(alt, str) else alt
+                value['alternateName'] = [new] + [a for a in alt if a != new]
         return value
     body = json.dumps(walk(data), ensure_ascii=False).replace('<', '\\u003c')
     return chunk[:start] + body + chunk[end:]

@@ -361,8 +361,6 @@ class Builder(LocalizedPages):
             metadata = f'<dl class="detail-facts"><div class="detail-fact fact-gender"><dt>Jinsi</dt><dd>{gender_label}</dd></div><div class="detail-fact fact-origin"><dt>Kelib chiqishi</dt><dd>{esc(entry["origin"])}</dd></div></dl>'
             metadata += f'<span class="name-kirilcha">Kirillcha: {esc(cyrillic)}</span>'
             changed = changes_in_new(name)
-            if changed:
-                metadata += f'<span class="name-kirilcha name-old">Eski yozuvda: {esc(keep(name))}</span>'
             sections = []
             if entry['note']:
                 sections.append(f'<section><h2>Kelib chiqishi</h2><p>{esc(entry["note"])}</p></section>')
@@ -396,9 +394,9 @@ class Builder(LocalizedPages):
             entity = {'@type': 'DefinedTerm', 'name': name, 'alternateName': cyrillic, 'description': entry['meaning'], 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Bolagaism.uz ismlar katalogi', 'url': BASE + '/' + slug + '/'}}
             faq_schema = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}
             indexed = k in self.editorial or (self.source_policy.get('global_source_applies', False) and k not in self.hidden)
-            description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}'] + ([f'Eski yozuvda: {keep(name)}.'] if changed else []) + [f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
+            description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}'] + ([f'Yangi alifboda: {to_new(name)}.'] if changed else []) + [f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
                                    ['Bolagaism.uz — o‘zbek ismlari katalogi.', 'Farzandingizga ma’noli ism tanlang.'])
-            title = fit_title(*([f'{name} ({keep(name)}) ismining ma’nosi | Bolagaism.uz', f'{name} ({keep(name)}) ismi ma’nosi | Bolagaism.uz'] if changed else []), f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
+            title = fit_title(*([f'{name} ({to_new(name)}) ismining ma’nosi | Bolagaism.uz', f'{name} ({to_new(name)}) ismi ma’nosi | Bolagaism.uz'] if changed else []), f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
             self.page(path, title, description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema], alternates=self.name_alternates(k))
 
     def support_pages(self):
