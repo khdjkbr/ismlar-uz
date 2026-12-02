@@ -50,16 +50,15 @@ jobs:
         with:
           path: '_site-production'
 
+  # Deploying in a separate job (GitHub's recommended layout): from the build job the
+  # just-uploaded artifact was often not visible yet ("No artifacts named github-pages").
+  deploy:
+    needs: build-and-deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
-
-      # GitHub sometimes cannot find the just-uploaded artifact on the first try
-      # ("No artifacts named github-pages were found"); one retry after a pause fixes it.
-      - name: Wait before retrying the deploy
-        if: failure() && steps.deployment.outcome == 'failure'
-        run: sleep 60
-
-      - name: Deploy to GitHub Pages (retry)
-        if: failure() && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
