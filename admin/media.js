@@ -172,6 +172,20 @@ async function articleIndex(request, env, lang) {
   return renderShell(request, env, lang, { path: T.articles, title: T.articlesSeo, description: T.articlesDesc, main, schema, alternates, switchTo: alternates });
 }
 
+// Thematic name lists built by build_site.py (seo/themes.json), linked under the matching articles.
+const THEME_LINKS = {
+  'prophet-names': {
+    uz: [['Payg‘ambarlar ismlari', '/mavzuli-ismlar/paygambarlar-ismlari/'], ['Sahobalar va ahli bayt ismlari', '/mavzuli-ismlar/sahobalar-ismlari/'], ['Abdu bilan boshlanadigan ismlar', '/mavzuli-ismlar/abdu-bilan-boshlanadigan-ismlar/']],
+    ru: [['Имена пророков', '/ru/podborki-imen/imena-prorokov/'], ['Имена сподвижников и семьи Пророка', '/ru/podborki-imen/imena-spodvizhnikov/'], ['Имена на Абд-', '/ru/podborki-imen/imena-s-abd/']],
+    en: [['Names of the prophets', '/en/name-lists/names-of-prophets/'], ['Names of the Companions', '/en/name-lists/names-of-companions/'], ['Abd- names', '/en/name-lists/abd-names/']],
+  },
+};
+const LIST_HEADING = { uz: 'Ismlar ro‘yxatlari', ru: 'Подборки имён', en: 'Name lists' };
+function relatedLists(lang, group) {
+  const links = (THEME_LINKS[group] || {})[lang];
+  if (!links) return '';
+  return `<section class="theme-links"><h2>${esc(shown(lang, LIST_HEADING[lang]))}</h2><nav class="concept-nav">${links.map(([label, href]) => `<a href="${href}">${esc(shown(lang, label))}</a>`).join('')}</nav></section>`;
+}
 async function articlePage(request, env, url, lang, slug, expected) {
   const T = MEDIA[lang];
   const row = await env.DB.prepare(`SELECT * FROM articles WHERE slug=? AND status='published'`).bind(slug).first();
@@ -186,7 +200,7 @@ async function articlePage(request, env, url, lang, slug, expected) {
     if (Object.keys(alternates).length < 2) alternates = null;
   }
   const title = shown(lang, row.title); const description = shown(lang, row.seo_description || row.excerpt);
-  const main = `<article class="paper readable">${crumbs([[T.homeLabel, T.home], [T.articlesLabel, T.articles], [title, expected]])}<span class="eyebrow">${esc(shown(lang, row.category || T.articleEyebrow))}</span><h1>${esc(title)}</h1><p class="meaning-lead">${esc(shown(lang, row.excerpt))}</p><div class="article-content">${formatContent(lang, row.content)}</div><small>${esc(T.updated)}: ${esc(String(row.updated_at || '').slice(0, 10))}</small></article>`;
+  const main = `<article class="paper readable">${crumbs([[T.homeLabel, T.home], [T.articlesLabel, T.articles], [title, expected]])}<span class="eyebrow">${esc(shown(lang, row.category || T.articleEyebrow))}</span><h1>${esc(title)}</h1><p class="meaning-lead">${esc(shown(lang, row.excerpt))}</p><div class="article-content">${formatContent(lang, row.content)}</div>${relatedLists(lang, row.translation_group)}<small>${esc(T.updated)}: ${esc(String(row.updated_at || '').slice(0, 10))}</small></article>`;
   const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: row.published_at || row.updated_at || undefined, dateModified: row.updated_at || undefined, inLanguage: lang, mainEntityOfPage: { '@type': 'WebPage', '@id': BASE + expected }, author: pub, publisher: pub };
   return renderShell(request, env, lang, { path: expected, title: shown(lang, row.seo_title || `${row.title} | Bolagaism.uz`), description, main, schema, alternates, switchTo });
 }

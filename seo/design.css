@@ -33,3 +33,4 @@
 .lang-switch a { padding: 4px 9px; border-radius: 999px; font-size: 13px; font-weight: 800; text-decoration: none; color: inherit; opacity: .65; line-height: 1.2; }
 .lang-switch a[aria-current="true"] { background: #1f6fb2; color: #fff; opacity: 1; }
 .lang-switch a:hover { opacity: 1; }
+.theme-nav{gap:8px}.theme-nav a{display:inline-block;padding:8px 14px;border:1px solid #bcd9f8;border-radius:999px;background:#fff;text-decoration:none;font-size:14px}.theme-nav a:hover{background:#ebf4fc}.theme-links{margin-top:28px}.theme-grid .catalog-tile small{display:block;margin-top:8px;color:#2869a5}

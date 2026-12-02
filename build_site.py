@@ -14,6 +14,7 @@ from urllib.parse import quote, urlencode
 from seo_enrich import NameIndex, changes_in_new, clean_slug, fit_desc, fit_title, keep, modernize_html, strip_keep, to_cyrillic, to_new
 import site_i18n as i18n
 from i18n_pages import LocalizedPages
+from theme_pages import ThemePages
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://bolagaism.uz'
@@ -60,7 +61,8 @@ def js_json(value):
     return json.dumps(value, ensure_ascii=False).replace('<', '\\u003c')
 
 
-class Builder(LocalizedPages):
+class Builder(LocalizedPages, ThemePages):
+    key_of = staticmethod(lambda item: key(item))
     def __init__(self, production=False, ads='preview', data=None):
         self.production = production
         self.out = ROOT / ('_site-production' if production else '_site')
@@ -276,10 +278,10 @@ class Builder(LocalizedPages):
         switcher = '<span class="lang-switch" role="group" aria-label="' + ('Sayt tili' if lang == 'uz' else i18n.UI[lang]['lang_nav']) + '">' + ''.join(
             f'<a href="{esc(switch.get(l) or i18n.ROUTES[l]["home"])}" hreflang="{l}" lang="{l}" data-lang="{l}"' + (' aria-current="true"' if l == lang else '') + f'>{i18n.LABEL[l]}</a>' for l in i18n.LANGS) + '</span>'
         if lang == 'uz':
-            footer = '''<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/maqolalar/">Maqolalar</a><a href="/video/">Video</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>'''
+            footer = '''<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>Farzandingiz uchun ma'noli ism tanlang.</p><nav class="footer-links"><a href="/ogil-bola-ismlari/">O'g'il bolalar</a><a href="/qiz-bola-ismlari/">Qiz bolalar</a><a href="/mavzuli-ismlar/">Mavzuli ismlar</a><a href="/maqolalar/">Maqolalar</a><a href="/video/">Video</a><a href="/manbalar/">Manbalar</a><a href="/about.html">Biz haqimizda</a><a href="/contact.html">Bog'lanish</a><a href="/privacy.html">Maxfiylik siyosati</a><a href="/terms.html">Foydalanish shartlari</a></nav><p class="footer-source">«O'zbek ismlari ma'nosi» — Begmatov E.A. O'zbekiston Milliy Ensiklopediyasi. Davlat ilmiy nashriyoti, 2007. Formulirovkalar Bolagaism.uz tahririyati tomonidan qayta bayon qilingan.</p><p>© 2026 Bolagaism.uz</p></div></footer>'''
         else:
             U = i18n.UI[lang]
-            footer = f'<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>{esc(U["footer_tag"])}</p><nav class="footer-links"><a href="{R["m"]}">{esc(U["group_m"])}</a><a href="{R["f"]}">{esc(U["group_f"])}</a><a href="{R["search"]}">{esc(U["search_nav"])}</a><a href="{R["fav"]}">{esc(U["fav_nav"])}</a><a href="{"/ru/stati/" if lang == "ru" else "/en/articles/"}">{"Статьи" if lang == "ru" else "Articles"}</a><a href="{"/ru/video/" if lang == "ru" else "/en/videos/"}">{"Видео" if lang == "ru" else "Videos"}</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Contact</a></nav><p class="footer-source">{esc(U["footer_source"])}</p><p>© 2026 Bolagaism.uz</p></div></footer>'
+            footer = f'<footer class="site-footer"><div class="container"><strong>Bolagaism.uz</strong><p>{esc(U["footer_tag"])}</p><nav class="footer-links"><a href="{R["m"]}">{esc(U["group_m"])}</a><a href="{R["f"]}">{esc(U["group_f"])}</a><a href="{R["search"]}">{esc(U["search_nav"])}</a><a href="{R["fav"]}">{esc(U["fav_nav"])}</a><a href="{"/ru/podborki-imen/" if lang == "ru" else "/en/name-lists/"}">{"Подборки имён" if lang == "ru" else "Name lists"}</a><a href="{"/ru/stati/" if lang == "ru" else "/en/articles/"}">{"Статьи" if lang == "ru" else "Articles"}</a><a href="{"/ru/video/" if lang == "ru" else "/en/videos/"}">{"Видео" if lang == "ru" else "Videos"}</a><a href="/privacy.html">Privacy</a><a href="/contact.html">Contact</a></nav><p class="footer-source">{esc(U["footer_source"])}</p><p>© 2026 Bolagaism.uz</p></div></footer>'
         doc = f'''<!doctype html><html lang="{lang}"><head>{head}</head><body class="gender-{gender}">
 <a class="skip-link" href="#main">{ {'uz': "Asosiy matnga o'tish", 'ru': 'Перейти к содержанию', 'en': 'Skip to content'}[lang] }</a>{banner}
 <header class="sticky-header"><div class="header-container"><div class="brand-row"><a class="brand-logo" href="{R["home"]}"><span class="logo-icon">🍼</span><span class="logo-text">BolagaIsm<span class="logo-tld">.uz</span></span></a><nav class="nav-actions" aria-label="Asosiy"><a class="nav-pill icon-nav" href="{R["search"]}" aria-label="{search_nav}" title="{search_nav}">🔍</a><a class="nav-pill favorite-nav" href="{R["fav"]}" aria-label="{fav_nav}"><span aria-hidden="true">❤️</span> <span data-fav-count>0</span></a>{switcher}</nav></div></div></header>
@@ -415,7 +417,7 @@ class Builder(LocalizedPages):
         self.legacy_home()
         featured = ''.join(self.tile(self.by_key[k]) for k in self.editorial)
         body = (ROOT / 'seo/home-intro.html').read_text(encoding='utf-8') + self.search_form()
-        body += '<section><div class="section-heading-concept"><div><h2>Ko‘nglingizga yaqin ismni toping</h2><p>Har bir ism ortida o‘ziga xos ma’no bor.</p></div><a href="/tanlangan/">♡ Tanlanganlar</a></div><div class="concept-names">' + featured + '</div></section>'
+        body += '<section><div class="section-heading-concept"><div><h2>Ko‘nglingizga yaqin ismni toping</h2><p>Har bir ism ortida o‘ziga xos ma’no bor.</p></div><a href="/tanlangan/">♡ Tanlanganlar</a></div><div class="concept-names">' + featured + '</div></section>' + self.theme_nav('uz')
         body += self.ad('home_after_guide') + (ROOT / 'seo/guide.html').read_text(encoding='utf-8')
         body += '<script>if(location.search){const p=new URLSearchParams(location.search);if(p.has("ism")||p.has("jins")){location.replace("/legacy/"+location.search)}else if(p.has("q")){location.replace("/qidiruv/"+location.search)}}</script>'
         self.page('/', "O'zbek ismlari ma’nosi va kelib chiqishi | Bolagaism.uz", '11 700 dan ortiq o‘zbek ismlarining ma’nosi va kelib chiqishi: o‘g‘il va qiz bolalar ismlari, alifbo katalogi, qidiruv va tanlanganlar. Ma’noli ism tanlang.', body, alternates={l: i18n.ROUTES[l]['home'] for l in i18n.LANGS})
@@ -520,6 +522,7 @@ class Builder(LocalizedPages):
         self.catalogs()
         self.name_pages()
         self.build_languages()
+        self.thematic_pages()
         for (lang, shard), docs in sorted(self.packed.items()):
             self.write(f'_names/{lang}/{shard:04d}.txt', ''.join('\x1e' + path + '\x1f' + doc for path, doc in docs))
         self.support_pages()

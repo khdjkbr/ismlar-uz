@@ -236,7 +236,7 @@ class LocalizedPages:
                 f'<a class="gender-option girl" href="{R["f"]}"><span class="avatar" aria-hidden="true">👧</span><span><strong>{U["group_f"]}</strong><small>{U["girl_tag"]}</small></span><span class="arrow">→</span></a></div></section>')
         body += self.l_search_form(lang)
         featured = ''.join(self.l_tile(self.by_key[k], lang) for k in self.editorial)
-        body += f'<section><div class="section-heading-concept"><div><h2>{U["featured_h"]}</h2></div><a href="{R["fav"]}">♡ {U["fav_nav"]}</a></div><div class="concept-names">{featured}</div></section>'
+        body += f'<section><div class="section-heading-concept"><div><h2>{U["featured_h"]}</h2></div><a href="{R["fav"]}">♡ {U["fav_nav"]}</a></div><div class="concept-names">{featured}</div></section>' + self.theme_nav(lang)
         body += self.ad('home_after_guide')
         body += f'<section class="guide-strip"><span class="guide-icon" aria-hidden="true">📖</span><div><h2>{U["guide_h"]}</h2><p>{U["guide_p"]}</p></div></section>'
         self.page(R['home'], U['home_title'], U['home_desc'], body, lang=lang, alternates={l: i18n.ROUTES[l]['home'] for l in i18n.LANGS})

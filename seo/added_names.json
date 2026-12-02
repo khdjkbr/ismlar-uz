@@ -1,54 +1,941 @@
 {
  "_about": "Names added by the Bolagaism.uz editors: prophets named in the Quran, companions and other widely used Muslim names that were missing from the catalogue. The build adds each one unless the same name (gender + spelling) already exists. m = Uzbek meaning (current Latin alphabet), m_ru / m_en = translations.",
  "names": [
-  {"l": "Odam", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Tuproqdan yaratilgan inson; birinchi inson va payg'ambar Odam (a.s.) ismi.", "m_ru": "Человек, сотворённый из земли; имя первого человека и пророка Адама (мир ему).", "m_en": "A human created from the earth; the name of the first man and prophet Adam (peace be upon him)."},
-  {"l": "Idris", "g": "m", "lang": "Arabcha", "m": "An'anaviy talqinga ko'ra «ko'p dars oluvchi, ilmli»; Qur'onda zikr qilingan payg'ambar Idris (a.s.) ismi.", "m_ru": "По традиционному толкованию — «много изучающий, знающий»; имя пророка Идриса (мир ему), упомянутого в Коране.", "m_en": "Traditionally explained as “one who studies much, learned”; the name of the Prophet Idris (peace be upon him), mentioned in the Quran."},
-  {"l": "Nuh", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Tinchlik, orom; payg'ambar Nuh (a.s.) ismi.", "m_ru": "Покой, отдохновение; имя пророка Нуха (мир ему).", "m_en": "Rest, comfort; the name of the Prophet Nuh (Noah, peace be upon him)."},
-  {"l": "Hud", "g": "m", "lang": "Arabcha", "m": "To'g'ri yo'lga qaytuvchi, tavba qiluvchi; Od qavmiga yuborilgan payg'ambar Hud (a.s.) ismi.", "m_ru": "Возвращающийся на прямой путь, кающийся; имя пророка Худа (мир ему), посланного к народу ад.", "m_en": "One who returns to the right path, repentant; the name of the Prophet Hud (peace be upon him), sent to the people of ʿAd."},
-  {"l": "Solih", "g": "m", "lang": "Arabcha", "m": "Solih, yaxshi, ezgu ishli; Samud qavmiga yuborilgan payg'ambar Solih (a.s.) ismi.", "m_ru": "Праведный, добрый, творящий добро; имя пророка Салиха (мир ему), посланного к народу самуд.", "m_en": "Righteous, good, doer of good deeds; the name of the Prophet Salih (peace be upon him), sent to the people of Thamud."},
-  {"l": "Lut", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Qur'onda zikr qilingan payg'ambar Lut (a.s.) ismi; Ibrohim (a.s.)ning jiyani.", "m_ru": "Имя пророка Лута (мир ему), упомянутого в Коране; племянник пророка Ибрахима.", "m_en": "The name of the Prophet Lut (Lot, peace be upon him), mentioned in the Quran; the nephew of the Prophet Ibrahim."},
-  {"l": "Is'hoq", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Quvonch, kulgu keltiruvchi; payg'ambar Is'hoq (a.s.) ismi, Ibrohim (a.s.)ning o'g'li.", "m_ru": "Приносящий радость и смех; имя пророка Исхака (мир ему), сына пророка Ибрахима.", "m_en": "One who brings joy and laughter; the name of the Prophet Ishaq (Isaac, peace be upon him), son of the Prophet Ibrahim."},
-  {"l": "Shuayb", "g": "m", "lang": "Arabcha", "m": "Kichik shox, tarmoq; Madyan ahliga yuborilgan payg'ambar Shuayb (a.s.) ismi.", "m_ru": "Маленькая ветвь, ответвление; имя пророка Шуайба (мир ему), посланного к жителям Мадьяна.", "m_en": "A small branch; the name of the Prophet Shuʿayb (peace be upon him), sent to the people of Madyan."},
-  {"l": "Horun", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Payg'ambar Horun (a.s.) ismi, Muso (a.s.)ning akasi va yordamchisi; asl ma'nosi aniq emas.", "m_ru": "Имя пророка Харуна (мир ему), брата и помощника пророка Мусы; исходное значение точно не известно.", "m_en": "The name of the Prophet Harun (Aaron, peace be upon him), brother and helper of the Prophet Musa; the original meaning is uncertain."},
-  {"l": "Zulkifl", "g": "m", "lang": "Arabcha", "m": "Kafolat egasi, ulush egasi; Qur'onda zikr qilingan payg'ambar Zulkifl (a.s.) ismi.", "m_ru": "Обладатель поручительства, обладатель доли; имя пророка Зуль-Кифля (мир ему), упомянутого в Коране.", "m_en": "Possessor of a pledge or portion; the name of the Prophet Dhul-Kifl (peace be upon him), mentioned in the Quran."},
-  {"l": "Sulaymon", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Tinchlik, osoyishtalik egasi; payg'ambar va podshoh Sulaymon (a.s.) ismi.", "m_ru": "Мирный, обладатель покоя; имя пророка и царя Сулеймана (мир ему).", "m_en": "Peaceful, one who has peace; the name of the prophet and king Sulayman (Solomon, peace be upon him)."},
-  {"l": "Alyasa'", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Xudo najot beradi; Qur'onda zikr qilingan payg'ambar Alyasa' (a.s.) ismi.", "m_ru": "Бог спасает; имя пророка аль-Ясаа (мир ему), упомянутого в Коране.", "m_en": "God saves; the name of the Prophet al-Yasaʿ (Elisha, peace be upon him), mentioned in the Quran."},
-  {"l": "Zakariyo", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Xudo yodga oldi; payg'ambar Zakariyo (a.s.) ismi, Yahyo (a.s.)ning otasi.", "m_ru": "Бог вспомнил; имя пророка Закарии (мир ему), отца пророка Яхьи.", "m_en": "God remembered; the name of the Prophet Zakariya (peace be upon him), father of the Prophet Yahya."},
-  {"l": "Iso", "g": "m", "lang": "Ibroniycha / Arabcha", "m": "Xudo najot beradi; payg'ambar Iso (a.s.) ismi, Maryam (r.a.)ning o'g'li.", "m_ru": "Бог спасает; имя пророка Исы (мир ему), сына Марьям.", "m_en": "God saves; the name of the Prophet Isa (Jesus, peace be upon him), son of Maryam."},
-  {"l": "Abdulloh", "g": "m", "lang": "Arabcha", "m": "Allohning bandasi; Payg'ambarimiz (s.a.v.) Allohga eng sevimli ismlardan deb aytgan ism.", "m_ru": "Раб Аллаха; одно из имён, которые Пророк ﷺ назвал самыми любимыми Аллаху.", "m_en": "Servant of Allah; one of the names the Prophet ﷺ called most beloved to Allah."},
-  {"l": "Abdulaziz", "g": "m", "lang": "Arabcha", "m": "Qudratli va aziz Allohning bandasi.", "m_ru": "Раб Всемогущего и Великого (Аллаха).", "m_en": "Servant of the Almighty, the Mighty (Allah)."},
-  {"l": "Abdulkarim", "g": "m", "lang": "Arabcha", "m": "Saxovatli, karamli Allohning bandasi.", "m_ru": "Раб Щедрого (Аллаха).", "m_en": "Servant of the Generous (Allah)."},
-  {"l": "Abubakr", "g": "m", "lang": "Arabcha", "m": "Bakrning otasi; birinchi xalifa Abu Bakr Siddiq (r.a.) ismi.", "m_ru": "Отец Бакра; имя первого праведного халифа Абу Бакра ас-Сиддика (да будет доволен им Аллах).", "m_en": "Father of Bakr; the name of the first rightly guided caliph, Abu Bakr as-Siddiq (may Allah be pleased with him)."},
-  {"l": "Anas", "g": "m", "lang": "Arabcha", "m": "Do'stlik, yaqinlik, ko'ngil xushligi; Payg'ambarimiz (s.a.v.)ga xizmat qilgan sahoba Anas ibn Molik (r.a.) ismi.", "m_ru": "Дружба, близость, радость сердца; имя сподвижника Анаса ибн Малика (да будет доволен им Аллах), служившего Пророку ﷺ.", "m_en": "Friendship, closeness, joy of heart; the name of the companion Anas ibn Malik (may Allah be pleased with him), who served the Prophet ﷺ."},
-  {"l": "Salmon", "g": "m", "lang": "Arabcha", "m": "Sog'-salomat, omon; sahoba Salmon Forsiy (r.a.) ismi.", "m_ru": "Здоровый, невредимый; имя сподвижника Салмана аль-Фариси (да будет доволен им Аллах).", "m_en": "Safe and sound; the name of the companion Salman al-Farisi (may Allah be pleased with him)."},
-  {"l": "Muoz", "g": "m", "lang": "Arabcha", "m": "Panohga olingan, himoyalangan; sahoba Muoz ibn Jabal (r.a.) ismi.", "m_ru": "Взятый под защиту, оберегаемый; имя сподвижника Муаза ибн Джабаля (да будет доволен им Аллах).", "m_en": "Sheltered, protected; the name of the companion Muʿadh ibn Jabal (may Allah be pleased with him)."},
-  {"l": "Xolid", "g": "m", "lang": "Arabcha", "m": "Abadiy, mangu; sahoba va sarkarda Xolid ibn Valid (r.a.) ismi.", "m_ru": "Вечный, бессмертный; имя сподвижника и полководца Халида ибн аль-Валида (да будет доволен им Аллах).", "m_en": "Eternal, everlasting; the name of the companion and commander Khalid ibn al-Walid (may Allah be pleased with him)."},
-  {"l": "Husayn", "g": "m", "lang": "Arabcha", "m": "Go'zalcha, chiroyli (Hasan ismining kichraytma shakli); Payg'ambarimiz (s.a.v.)ning nabiralari Husayn (r.a.) ismi.", "m_ru": "Красивый, прекрасный (уменьшительная форма имени Хасан); имя внука Пророка ﷺ Хусейна (да будет доволен им Аллах).", "m_en": "Handsome, beautiful (diminutive of Hasan); the name of the Prophet’s ﷺ grandson Husayn (may Allah be pleased with him)."},
-  {"l": "Talha", "g": "m", "lang": "Arabcha", "m": "Talh daraxti (akatsiya turi); jannat bilan xushxabar berilgan sahoba Talha ibn Ubaydulloh (r.a.) ismi.", "m_ru": "Дерево тальх (вид акации); имя сподвижника Тальхи ибн Убайдуллаха (да будет доволен им Аллах), которому был обещан рай.", "m_en": "The talh tree (a kind of acacia); the name of the companion Talha ibn ʿUbaydullah (may Allah be pleased with him), promised Paradise."},
-  {"l": "Zayd", "g": "m", "lang": "Arabcha", "m": "O'sish, ziyoda bo'lish; Qur'onda nomi zikr qilingan yagona sahoba Zayd ibn Horisa (r.a.) ismi.", "m_ru": "Рост, приумножение; имя Зейда ибн Харисы (да будет доволен им Аллах) — единственного сподвижника, названного в Коране по имени.", "m_en": "Growth, increase; the name of Zayd ibn Haritha (may Allah be pleased with him), the only companion named in the Quran."},
-  {"l": "Imron", "g": "m", "lang": "Arabcha", "m": "Obodlik, farovonlik, uzoq umr; Qur'onda zikr qilingan ism, «Oli Imron» surasi shu nom bilan atalgan.", "m_ru": "Процветание, благоустройство, долгая жизнь; имя из Корана, в честь семьи Имрана названа сура «Али Имран».", "m_en": "Prosperity, flourishing, long life; a name from the Quran, the surah Al ʿImran is named after the family of Imran."},
-  {"l": "Sa'd", "g": "m", "lang": "Arabcha", "m": "Baxt, saodat; sahoba Sa'd ibn Abu Vaqqos (r.a.) ismi.", "m_ru": "Счастье, благополучие; имя сподвижника Саада ибн Абу Ваккаса (да будет доволен им Аллах).", "m_en": "Happiness, good fortune; the name of the companion Saʿd ibn Abi Waqqas (may Allah be pleased with him)."},
-  {"l": "Ammor", "g": "m", "lang": "Arabcha", "m": "Obod qiluvchi, iymoni mustahkam; sahoba Ammor ibn Yosir (r.a.) ismi.", "m_ru": "Созидающий, крепкий верой; имя сподвижника Аммара ибн Ясира (да будет доволен им Аллах).", "m_en": "Builder, strong in faith; the name of the companion ʿAmmar ibn Yasir (may Allah be pleased with him)."},
-  {"l": "Luqmon", "g": "m", "lang": "Arabcha", "m": "Hikmatli Luqmon ismi; Qur'onning bir surasi uning nomi bilan atalgan.", "m_ru": "Имя мудреца Лукмана; его именем названа одна из сур Корана.", "m_en": "The name of the wise Luqman; a surah of the Quran is named after him."},
-  {"l": "Mus'ab", "g": "m", "lang": "Arabcha", "m": "Bo'ysunmas, matonatli; sahoba Mus'ab ibn Umayr (r.a.) ismi.", "m_ru": "Непокорный, стойкий; имя сподвижника Мусаба ибн Умайра (да будет доволен им Аллах).", "m_en": "Unyielding, steadfast; the name of the companion Musʿab ibn ʿUmayr (may Allah be pleased with him)."},
-  {"l": "Ja'far", "g": "m", "lang": "Arabcha", "m": "Soy, irmoq; sahoba Ja'far ibn Abu Tolib (r.a.) ismi.", "m_ru": "Ручей, речка; имя сподвижника Джафара ибн Абу Талиба (да будет доволен им Аллах).", "m_en": "Stream, brook; the name of the companion Jaʿfar ibn Abi Talib (may Allah be pleased with him)."},
-  {"l": "Usoma", "g": "m", "lang": "Arabcha", "m": "Sher, arslon; sahoba Usoma ibn Zayd (r.a.) ismi.", "m_ru": "Лев; имя сподвижника Усамы ибн Зейда (да будет доволен им Аллах).", "m_en": "Lion; the name of the companion Usama ibn Zayd (may Allah be pleased with him)."},
-
-  {"l": "Zaynab", "g": "f", "lang": "Arabcha", "m": "Xushbo'y daraxt; to'liq, go'zal; Payg'ambarimiz (s.a.v.)ning qizlari va mo'minlar onasining ismi.", "m_ru": "Благоухающее дерево; полная, красивая; имя дочери Пророка ﷺ и одной из матерей правоверных.", "m_en": "A fragrant tree; full, beautiful; the name of a daughter of the Prophet ﷺ and of a mother of the believers."},
-  {"l": "Hafsa", "g": "f", "lang": "Arabcha", "m": "Arslon bolasi; mo'minlar onasi Hafsa binti Umar (r.a.) ismi.", "m_ru": "Львёнок; имя матери правоверных Хафсы бинт Умар (да будет доволен ею Аллах).", "m_en": "Lion cub; the name of the mother of the believers Hafsa bint ʿUmar (may Allah be pleased with her)."},
-  {"l": "Ruqayya", "g": "f", "lang": "Arabcha", "m": "Yuksalgan, kamol topgan; Payg'ambarimiz (s.a.v.)ning qizlari Ruqayya (r.a.) ismi.", "m_ru": "Возвысившаяся, достигшая совершенства; имя дочери Пророка ﷺ Рукайи (да будет доволен ею Аллах).", "m_en": "Risen, elevated; the name of the Prophet’s ﷺ daughter Ruqayya (may Allah be pleased with her)."},
-  {"l": "Sumayya", "g": "f", "lang": "Arabcha", "m": "Yuksak, oliy; islomdagi birinchi shahid ayol Sumayya (r.a.) ismi.", "m_ru": "Высокая, возвышенная; имя Сумайи (да будет доволен ею Аллах) — первой мученицы ислама.", "m_en": "High, exalted; the name of Sumayya (may Allah be pleased with her), the first martyr of Islam."},
-  {"l": "Osiyo", "g": "f", "lang": "Arabcha", "m": "Taskin beruvchi, davolovchi; Qur'onda iymonli ayollarga namuna qilib keltirilgan Fir'avnning ayoli Osiyo ismi. Payg'ambarimiz (s.a.v.) o'zgartirgan «Osiya» («itoatsiz») ismidan boshqa ism.", "m_ru": "Утешающая, исцеляющая; имя Асии, жены Фараона, которую Коран приводит в пример верующим. Это другое имя, не «Асия» («непокорная»), которое изменил Пророк ﷺ.", "m_en": "Consoling, healing; the name of Asiya, the wife of Pharaoh, held up in the Quran as an example for believers. It is a different name from “ʿAsiya” (“disobedient”), which the Prophet ﷺ changed."},
-  {"l": "Hojar", "g": "f", "lang": "Arabcha", "m": "Ibrohim (a.s.)ning ayoli, Ismoil (a.s.)ning onasi Hojar ismi; Safo va Marva o'rtasidagi sa'y uning xotirasiga bog'liq.", "m_ru": "Имя Хаджар, жены пророка Ибрахима и матери пророка Исмаила; ритуальный бег между Сафой и Марвой связан с памятью о ней.", "m_en": "The name of Hajar, wife of the Prophet Ibrahim and mother of the Prophet Ismail; the walk between Safa and Marwa honours her memory."},
-  {"l": "Kulsum", "g": "f", "lang": "Arabcha", "m": "Yuzi to'lin, go'zal yuzli; Payg'ambarimiz (s.a.v.)ning qizlari Ummu Kulsum (r.a.) ismi bilan bog'liq.", "m_ru": "Полнолицая, с красивым лицом; связано с именем дочери Пророка ﷺ Умм Кульсум (да будет доволен ею Аллах).", "m_en": "Full-faced, with a beautiful face; linked to the name of the Prophet’s ﷺ daughter Umm Kulthum (may Allah be pleased with her)."},
-  {"l": "Sakina", "g": "f", "lang": "Arabcha", "m": "Xotirjamlik, sokinlik; Alloh tomonidan beriladigan qalb osoyishtaligi.", "m_ru": "Спокойствие, умиротворение; душевный покой, ниспосланный Аллахом.", "m_en": "Tranquillity, calm; peace of heart sent down by Allah."},
-  {"l": "Asmo", "g": "f", "lang": "Arabcha", "m": "Yuksak, oliy; sahoba ayol Asmo binti Abu Bakr (r.a.) ismi.", "m_ru": "Высокая, возвышенная; имя сподвижницы Асмы бинт Абу Бакр (да будет доволен ею Аллах).", "m_en": "High, exalted; the name of the companion Asmaʾ bint Abi Bakr (may Allah be pleased with her)."},
-  {"l": "Nusayba", "g": "f", "lang": "Arabcha", "m": "Asl nasabli, oliynasab; jasoratli sahoba ayol Nusayba binti Ka'b (r.a.) ismi.", "m_ru": "Благородного происхождения; имя отважной сподвижницы Нусайбы бинт Каъб (да будет доволен ею Аллах).", "m_en": "Of noble lineage; the name of the brave companion Nusayba bint Kaʿb (may Allah be pleased with her)."},
-  {"l": "Juvayriya", "g": "f", "lang": "Arabcha", "m": "Yosh qizcha; mo'minlar onasi Juvayriya (r.a.) ismi.", "m_ru": "Юная девочка; имя матери правоверных Джувайрии (да будет доволен ею Аллах).", "m_en": "Young girl; the name of the mother of the believers Juwayriya (may Allah be pleased with her)."},
-  {"l": "Maymuna", "g": "f", "lang": "Arabcha", "m": "Barakali, qutlug'; mo'minlar onasi Maymuna (r.a.) ismi.", "m_ru": "Благословенная, счастливая; имя матери правоверных Маймуны (да будет доволен ею Аллах).", "m_en": "Blessed, fortunate; the name of the mother of the believers Maymuna (may Allah be pleased with her)."},
-  {"l": "Savda", "g": "f", "lang": "Arabcha", "m": "Qora ko'zli, qora sochli; mo'minlar onasi Savda (r.a.) ismi.", "m_ru": "Черноглазая, черноволосая; имя матери правоверных Савды (да будет доволен ею Аллах).", "m_en": "Dark-eyed, dark-haired; the name of the mother of the believers Sawda (may Allah be pleased with her)."},
-  {"l": "Muslima", "g": "f", "lang": "Arabcha", "m": "Musulmon ayol, Allohga taslim bo'lgan.", "m_ru": "Мусульманка, покорившаяся Аллаху.", "m_en": "A Muslim woman, one who submits to Allah."},
-  {"l": "Sa'diya", "g": "f", "lang": "Arabcha", "m": "Baxtli, saodatli; Payg'ambarimiz (s.a.v.)ning sut onalari Halima Sa'diya (r.a.) nisbasi.", "m_ru": "Счастливая, благополучная; так называли кормилицу Пророка ﷺ Халиму ас-Саадию.", "m_en": "Happy, fortunate; the epithet of the Prophet’s ﷺ wet nurse, Halima as-Saʿdiyya."},
-  {"l": "Bilqis", "g": "f", "lang": "Arabcha", "m": "Saba malikasi Bilqis ismi; Qur'onning Naml surasida u haqda hikoya qilinadi.", "m_ru": "Имя царицы Сабы Билкис; о ней рассказывается в суре «Ан-Намль».", "m_en": "The name of Bilqis, the Queen of Sheba; her story is told in Surat an-Naml."}
+  {
+   "l": "Odam",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Tuproqdan yaratilgan inson; birinchi inson va payg'ambar Odam (a.s.) ismi.",
+   "m_ru": "Человек, сотворённый из земли; имя первого человека и пророка Адама (мир ему).",
+   "m_en": "A human created from the earth; the name of the first man and prophet Adam (peace be upon him)."
+  },
+  {
+   "l": "Idris",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "An'anaviy talqinga ko'ra «ko'p dars oluvchi, ilmli»; Qur'onda zikr qilingan payg'ambar Idris (a.s.) ismi.",
+   "m_ru": "По традиционному толкованию — «много изучающий, знающий»; имя пророка Идриса (мир ему), упомянутого в Коране.",
+   "m_en": "Traditionally explained as “one who studies much, learned”; the name of the Prophet Idris (peace be upon him), mentioned in the Quran."
+  },
+  {
+   "l": "Nuh",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Tinchlik, orom; payg'ambar Nuh (a.s.) ismi.",
+   "m_ru": "Покой, отдохновение; имя пророка Нуха (мир ему).",
+   "m_en": "Rest, comfort; the name of the Prophet Nuh (Noah, peace be upon him)."
+  },
+  {
+   "l": "Hud",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "To'g'ri yo'lga qaytuvchi, tavba qiluvchi; Od qavmiga yuborilgan payg'ambar Hud (a.s.) ismi.",
+   "m_ru": "Возвращающийся на прямой путь, кающийся; имя пророка Худа (мир ему), посланного к народу ад.",
+   "m_en": "One who returns to the right path, repentant; the name of the Prophet Hud (peace be upon him), sent to the people of ʿAd."
+  },
+  {
+   "l": "Solih",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Solih, yaxshi, ezgu ishli; Samud qavmiga yuborilgan payg'ambar Solih (a.s.) ismi.",
+   "m_ru": "Праведный, добрый, творящий добро; имя пророка Салиха (мир ему), посланного к народу самуд.",
+   "m_en": "Righteous, good, doer of good deeds; the name of the Prophet Salih (peace be upon him), sent to the people of Thamud."
+  },
+  {
+   "l": "Lut",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Qur'onda zikr qilingan payg'ambar Lut (a.s.) ismi; Ibrohim (a.s.)ning jiyani.",
+   "m_ru": "Имя пророка Лута (мир ему), упомянутого в Коране; племянник пророка Ибрахима.",
+   "m_en": "The name of the Prophet Lut (Lot, peace be upon him), mentioned in the Quran; the nephew of the Prophet Ibrahim."
+  },
+  {
+   "l": "Is'hoq",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Quvonch, kulgu keltiruvchi; payg'ambar Is'hoq (a.s.) ismi, Ibrohim (a.s.)ning o'g'li.",
+   "m_ru": "Приносящий радость и смех; имя пророка Исхака (мир ему), сына пророка Ибрахима.",
+   "m_en": "One who brings joy and laughter; the name of the Prophet Ishaq (Isaac, peace be upon him), son of the Prophet Ibrahim."
+  },
+  {
+   "l": "Shuayb",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Kichik shox, tarmoq; Madyan ahliga yuborilgan payg'ambar Shuayb (a.s.) ismi.",
+   "m_ru": "Маленькая ветвь, ответвление; имя пророка Шуайба (мир ему), посланного к жителям Мадьяна.",
+   "m_en": "A small branch; the name of the Prophet Shuʿayb (peace be upon him), sent to the people of Madyan."
+  },
+  {
+   "l": "Horun",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Payg'ambar Horun (a.s.) ismi, Muso (a.s.)ning akasi va yordamchisi; asl ma'nosi aniq emas.",
+   "m_ru": "Имя пророка Харуна (мир ему), брата и помощника пророка Мусы; исходное значение точно не известно.",
+   "m_en": "The name of the Prophet Harun (Aaron, peace be upon him), brother and helper of the Prophet Musa; the original meaning is uncertain."
+  },
+  {
+   "l": "Zulkifl",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Kafolat egasi, ulush egasi; Qur'onda zikr qilingan payg'ambar Zulkifl (a.s.) ismi.",
+   "m_ru": "Обладатель поручительства, обладатель доли; имя пророка Зуль-Кифля (мир ему), упомянутого в Коране.",
+   "m_en": "Possessor of a pledge or portion; the name of the Prophet Dhul-Kifl (peace be upon him), mentioned in the Quran."
+  },
+  {
+   "l": "Sulaymon",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Tinchlik, osoyishtalik egasi; payg'ambar va podshoh Sulaymon (a.s.) ismi.",
+   "m_ru": "Мирный, обладатель покоя; имя пророка и царя Сулеймана (мир ему).",
+   "m_en": "Peaceful, one who has peace; the name of the prophet and king Sulayman (Solomon, peace be upon him)."
+  },
+  {
+   "l": "Alyasa'",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Xudo najot beradi; Qur'onda zikr qilingan payg'ambar Alyasa' (a.s.) ismi.",
+   "m_ru": "Бог спасает; имя пророка аль-Ясаа (мир ему), упомянутого в Коране.",
+   "m_en": "God saves; the name of the Prophet al-Yasaʿ (Elisha, peace be upon him), mentioned in the Quran."
+  },
+  {
+   "l": "Zakariyo",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Xudo yodga oldi; payg'ambar Zakariyo (a.s.) ismi, Yahyo (a.s.)ning otasi.",
+   "m_ru": "Бог вспомнил; имя пророка Закарии (мир ему), отца пророка Яхьи.",
+   "m_en": "God remembered; the name of the Prophet Zakariya (peace be upon him), father of the Prophet Yahya."
+  },
+  {
+   "l": "Iso",
+   "g": "m",
+   "lang": "Ibroniycha / Arabcha",
+   "m": "Xudo najot beradi; payg'ambar Iso (a.s.) ismi, Maryam (r.a.)ning o'g'li.",
+   "m_ru": "Бог спасает; имя пророка Исы (мир ему), сына Марьям.",
+   "m_en": "God saves; the name of the Prophet Isa (Jesus, peace be upon him), son of Maryam."
+  },
+  {
+   "l": "Abdulloh",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Allohning bandasi; Payg'ambarimiz (s.a.v.) Allohga eng sevimli ismlardan deb aytgan ism.",
+   "m_ru": "Раб Аллаха; одно из имён, которые Пророк ﷺ назвал самыми любимыми Аллаху.",
+   "m_en": "Servant of Allah; one of the names the Prophet ﷺ called most beloved to Allah."
+  },
+  {
+   "l": "Abdulaziz",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Qudratli va aziz Allohning bandasi.",
+   "m_ru": "Раб Всемогущего и Великого (Аллаха).",
+   "m_en": "Servant of the Almighty, the Mighty (Allah)."
+  },
+  {
+   "l": "Abdulkarim",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Saxovatli, karamli Allohning bandasi.",
+   "m_ru": "Раб Щедрого (Аллаха).",
+   "m_en": "Servant of the Generous (Allah)."
+  },
+  {
+   "l": "Abubakr",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Bakrning otasi; birinchi xalifa Abu Bakr Siddiq (r.a.) ismi.",
+   "m_ru": "Отец Бакра; имя первого праведного халифа Абу Бакра ас-Сиддика (да будет доволен им Аллах).",
+   "m_en": "Father of Bakr; the name of the first rightly guided caliph, Abu Bakr as-Siddiq (may Allah be pleased with him)."
+  },
+  {
+   "l": "Anas",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Do'stlik, yaqinlik, ko'ngil xushligi; Payg'ambarimiz (s.a.v.)ga xizmat qilgan sahoba Anas ibn Molik (r.a.) ismi.",
+   "m_ru": "Дружба, близость, радость сердца; имя сподвижника Анаса ибн Малика (да будет доволен им Аллах), служившего Пророку ﷺ.",
+   "m_en": "Friendship, closeness, joy of heart; the name of the companion Anas ibn Malik (may Allah be pleased with him), who served the Prophet ﷺ."
+  },
+  {
+   "l": "Salmon",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Sog'-salomat, omon; sahoba Salmon Forsiy (r.a.) ismi.",
+   "m_ru": "Здоровый, невредимый; имя сподвижника Салмана аль-Фариси (да будет доволен им Аллах).",
+   "m_en": "Safe and sound; the name of the companion Salman al-Farisi (may Allah be pleased with him)."
+  },
+  {
+   "l": "Muoz",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Panohga olingan, himoyalangan; sahoba Muoz ibn Jabal (r.a.) ismi.",
+   "m_ru": "Взятый под защиту, оберегаемый; имя сподвижника Муаза ибн Джабаля (да будет доволен им Аллах).",
+   "m_en": "Sheltered, protected; the name of the companion Muʿadh ibn Jabal (may Allah be pleased with him)."
+  },
+  {
+   "l": "Xolid",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Abadiy, mangu; sahoba va sarkarda Xolid ibn Valid (r.a.) ismi.",
+   "m_ru": "Вечный, бессмертный; имя сподвижника и полководца Халида ибн аль-Валида (да будет доволен им Аллах).",
+   "m_en": "Eternal, everlasting; the name of the companion and commander Khalid ibn al-Walid (may Allah be pleased with him)."
+  },
+  {
+   "l": "Husayn",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Go'zalcha, chiroyli (Hasan ismining kichraytma shakli); Payg'ambarimiz (s.a.v.)ning nabiralari Husayn (r.a.) ismi.",
+   "m_ru": "Красивый, прекрасный (уменьшительная форма имени Хасан); имя внука Пророка ﷺ Хусейна (да будет доволен им Аллах).",
+   "m_en": "Handsome, beautiful (diminutive of Hasan); the name of the Prophet’s ﷺ grandson Husayn (may Allah be pleased with him)."
+  },
+  {
+   "l": "Talha",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Talh daraxti (akatsiya turi); jannat bilan xushxabar berilgan sahoba Talha ibn Ubaydulloh (r.a.) ismi.",
+   "m_ru": "Дерево тальх (вид акации); имя сподвижника Тальхи ибн Убайдуллаха (да будет доволен им Аллах), которому был обещан рай.",
+   "m_en": "The talh tree (a kind of acacia); the name of the companion Talha ibn ʿUbaydullah (may Allah be pleased with him), promised Paradise."
+  },
+  {
+   "l": "Zayd",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "O'sish, ziyoda bo'lish; Qur'onda nomi zikr qilingan yagona sahoba Zayd ibn Horisa (r.a.) ismi.",
+   "m_ru": "Рост, приумножение; имя Зейда ибн Харисы (да будет доволен им Аллах) — единственного сподвижника, названного в Коране по имени.",
+   "m_en": "Growth, increase; the name of Zayd ibn Haritha (may Allah be pleased with him), the only companion named in the Quran."
+  },
+  {
+   "l": "Imron",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Obodlik, farovonlik, uzoq umr; Qur'onda zikr qilingan ism, «Oli Imron» surasi shu nom bilan atalgan.",
+   "m_ru": "Процветание, благоустройство, долгая жизнь; имя из Корана, в честь семьи Имрана названа сура «Али Имран».",
+   "m_en": "Prosperity, flourishing, long life; a name from the Quran, the surah Al ʿImran is named after the family of Imran."
+  },
+  {
+   "l": "Sa'd",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Baxt, saodat; sahoba Sa'd ibn Abu Vaqqos (r.a.) ismi.",
+   "m_ru": "Счастье, благополучие; имя сподвижника Саада ибн Абу Ваккаса (да будет доволен им Аллах).",
+   "m_en": "Happiness, good fortune; the name of the companion Saʿd ibn Abi Waqqas (may Allah be pleased with him)."
+  },
+  {
+   "l": "Ammor",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Obod qiluvchi, iymoni mustahkam; sahoba Ammor ibn Yosir (r.a.) ismi.",
+   "m_ru": "Созидающий, крепкий верой; имя сподвижника Аммара ибн Ясира (да будет доволен им Аллах).",
+   "m_en": "Builder, strong in faith; the name of the companion ʿAmmar ibn Yasir (may Allah be pleased with him)."
+  },
+  {
+   "l": "Luqmon",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Hikmatli Luqmon ismi; Qur'onning bir surasi uning nomi bilan atalgan.",
+   "m_ru": "Имя мудреца Лукмана; его именем названа одна из сур Корана.",
+   "m_en": "The name of the wise Luqman; a surah of the Quran is named after him."
+  },
+  {
+   "l": "Mus'ab",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Bo'ysunmas, matonatli; sahoba Mus'ab ibn Umayr (r.a.) ismi.",
+   "m_ru": "Непокорный, стойкий; имя сподвижника Мусаба ибн Умайра (да будет доволен им Аллах).",
+   "m_en": "Unyielding, steadfast; the name of the companion Musʿab ibn ʿUmayr (may Allah be pleased with him)."
+  },
+  {
+   "l": "Ja'far",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Soy, irmoq; sahoba Ja'far ibn Abu Tolib (r.a.) ismi.",
+   "m_ru": "Ручей, речка; имя сподвижника Джафара ибн Абу Талиба (да будет доволен им Аллах).",
+   "m_en": "Stream, brook; the name of the companion Jaʿfar ibn Abi Talib (may Allah be pleased with him)."
+  },
+  {
+   "l": "Usoma",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Sher, arslon; sahoba Usoma ibn Zayd (r.a.) ismi.",
+   "m_ru": "Лев; имя сподвижника Усамы ибн Зейда (да будет доволен им Аллах).",
+   "m_en": "Lion; the name of the companion Usama ibn Zayd (may Allah be pleased with him)."
+  },
+  {
+   "l": "Zaynab",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Xushbo'y daraxt; to'liq, go'zal; Payg'ambarimiz (s.a.v.)ning qizlari va mo'minlar onasining ismi.",
+   "m_ru": "Благоухающее дерево; полная, красивая; имя дочери Пророка ﷺ и одной из матерей правоверных.",
+   "m_en": "A fragrant tree; full, beautiful; the name of a daughter of the Prophet ﷺ and of a mother of the believers."
+  },
+  {
+   "l": "Hafsa",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Arslon bolasi; mo'minlar onasi Hafsa binti Umar (r.a.) ismi.",
+   "m_ru": "Львёнок; имя матери правоверных Хафсы бинт Умар (да будет доволен ею Аллах).",
+   "m_en": "Lion cub; the name of the mother of the believers Hafsa bint ʿUmar (may Allah be pleased with her)."
+  },
+  {
+   "l": "Ruqayya",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Yuksalgan, kamol topgan; Payg'ambarimiz (s.a.v.)ning qizlari Ruqayya (r.a.) ismi.",
+   "m_ru": "Возвысившаяся, достигшая совершенства; имя дочери Пророка ﷺ Рукайи (да будет доволен ею Аллах).",
+   "m_en": "Risen, elevated; the name of the Prophet’s ﷺ daughter Ruqayya (may Allah be pleased with her)."
+  },
+  {
+   "l": "Sumayya",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Yuksak, oliy; islomdagi birinchi shahid ayol Sumayya (r.a.) ismi.",
+   "m_ru": "Высокая, возвышенная; имя Сумайи (да будет доволен ею Аллах) — первой мученицы ислама.",
+   "m_en": "High, exalted; the name of Sumayya (may Allah be pleased with her), the first martyr of Islam."
+  },
+  {
+   "l": "Osiyo",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Taskin beruvchi, davolovchi; Qur'onda iymonli ayollarga namuna qilib keltirilgan Fir'avnning ayoli Osiyo ismi. Payg'ambarimiz (s.a.v.) o'zgartirgan «Osiya» («itoatsiz») ismidan boshqa ism.",
+   "m_ru": "Утешающая, исцеляющая; имя Асии, жены Фараона, которую Коран приводит в пример верующим. Это другое имя, не «Асия» («непокорная»), которое изменил Пророк ﷺ.",
+   "m_en": "Consoling, healing; the name of Asiya, the wife of Pharaoh, held up in the Quran as an example for believers. It is a different name from “ʿAsiya” (“disobedient”), which the Prophet ﷺ changed."
+  },
+  {
+   "l": "Hojar",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Ibrohim (a.s.)ning ayoli, Ismoil (a.s.)ning onasi Hojar ismi; Safo va Marva o'rtasidagi sa'y uning xotirasiga bog'liq.",
+   "m_ru": "Имя Хаджар, жены пророка Ибрахима и матери пророка Исмаила; ритуальный бег между Сафой и Марвой связан с памятью о ней.",
+   "m_en": "The name of Hajar, wife of the Prophet Ibrahim and mother of the Prophet Ismail; the walk between Safa and Marwa honours her memory."
+  },
+  {
+   "l": "Kulsum",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Yuzi to'lin, go'zal yuzli; Payg'ambarimiz (s.a.v.)ning qizlari Ummu Kulsum (r.a.) ismi bilan bog'liq.",
+   "m_ru": "Полнолицая, с красивым лицом; связано с именем дочери Пророка ﷺ Умм Кульсум (да будет доволен ею Аллах).",
+   "m_en": "Full-faced, with a beautiful face; linked to the name of the Prophet’s ﷺ daughter Umm Kulthum (may Allah be pleased with her)."
+  },
+  {
+   "l": "Sakina",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Xotirjamlik, sokinlik; Alloh tomonidan beriladigan qalb osoyishtaligi.",
+   "m_ru": "Спокойствие, умиротворение; душевный покой, ниспосланный Аллахом.",
+   "m_en": "Tranquillity, calm; peace of heart sent down by Allah."
+  },
+  {
+   "l": "Asmo",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Yuksak, oliy; sahoba ayol Asmo binti Abu Bakr (r.a.) ismi.",
+   "m_ru": "Высокая, возвышенная; имя сподвижницы Асмы бинт Абу Бакр (да будет доволен ею Аллах).",
+   "m_en": "High, exalted; the name of the companion Asmaʾ bint Abi Bakr (may Allah be pleased with her)."
+  },
+  {
+   "l": "Nusayba",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Asl nasabli, oliynasab; jasoratli sahoba ayol Nusayba binti Ka'b (r.a.) ismi.",
+   "m_ru": "Благородного происхождения; имя отважной сподвижницы Нусайбы бинт Каъб (да будет доволен ею Аллах).",
+   "m_en": "Of noble lineage; the name of the brave companion Nusayba bint Kaʿb (may Allah be pleased with her)."
+  },
+  {
+   "l": "Juvayriya",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Yosh qizcha; mo'minlar onasi Juvayriya (r.a.) ismi.",
+   "m_ru": "Юная девочка; имя матери правоверных Джувайрии (да будет доволен ею Аллах).",
+   "m_en": "Young girl; the name of the mother of the believers Juwayriya (may Allah be pleased with her)."
+  },
+  {
+   "l": "Maymuna",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Barakali, qutlug'; mo'minlar onasi Maymuna (r.a.) ismi.",
+   "m_ru": "Благословенная, счастливая; имя матери правоверных Маймуны (да будет доволен ею Аллах).",
+   "m_en": "Blessed, fortunate; the name of the mother of the believers Maymuna (may Allah be pleased with her)."
+  },
+  {
+   "l": "Savda",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Qora ko'zli, qora sochli; mo'minlar onasi Savda (r.a.) ismi.",
+   "m_ru": "Черноглазая, черноволосая; имя матери правоверных Савды (да будет доволен ею Аллах).",
+   "m_en": "Dark-eyed, dark-haired; the name of the mother of the believers Sawda (may Allah be pleased with her)."
+  },
+  {
+   "l": "Muslima",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Musulmon ayol, Allohga taslim bo'lgan.",
+   "m_ru": "Мусульманка, покорившаяся Аллаху.",
+   "m_en": "A Muslim woman, one who submits to Allah."
+  },
+  {
+   "l": "Sa'diya",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Baxtli, saodatli; Payg'ambarimiz (s.a.v.)ning sut onalari Halima Sa'diya (r.a.) nisbasi.",
+   "m_ru": "Счастливая, благополучная; так называли кормилицу Пророка ﷺ Халиму ас-Саадию.",
+   "m_en": "Happy, fortunate; the epithet of the Prophet’s ﷺ wet nurse, Halima as-Saʿdiyya."
+  },
+  {
+   "l": "Bilqis",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Saba malikasi Bilqis ismi; Qur'onning Naml surasida u haqda hikoya qilinadi.",
+   "m_ru": "Имя царицы Сабы Билкис; о ней рассказывается в суре «Ан-Намль».",
+   "m_en": "The name of Bilqis, the Queen of Sheba; her story is told in Surat an-Naml."
+  },
+  {
+   "l": "Sitora",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Yulduz; yulduzdek porloq va go'zal qiz.",
+   "m_ru": "Звезда; сияющая, как звезда.",
+   "m_en": "Star; a girl as bright as a star."
+  },
+  {
+   "l": "Laylo",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Tun, kecha; qora sochli, tun kabi sirli go'zal. «Layli va Majnun» dostoni qahramoni.",
+   "m_ru": "Ночь; темноволосая красавица. Героиня поэмы «Лейли и Меджнун».",
+   "m_en": "Night; a dark-haired beauty. The heroine of «Layla and Majnun»."
+  },
+  {
+   "l": "Marjona",
+   "g": "f",
+   "lang": "Arabcha / Fors-tojikcha",
+   "m": "Marjon, dur; marjondek qimmatli va go'zal.",
+   "m_ru": "Коралл, жемчужина; драгоценная и красивая.",
+   "m_en": "Coral, pearl; precious and beautiful."
+  },
+  {
+   "l": "Feruza",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Feruza (firuza) qimmatbaho toshi; baxt va omad keltiruvchi.",
+   "m_ru": "Бирюза; камень, приносящий счастье и удачу.",
+   "m_en": "Turquoise; a stone said to bring happiness and luck."
+  },
+  {
+   "l": "Gulnora",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Anor guli; anor gulidek qizil yonoqli, go'zal.",
+   "m_ru": "Цветок граната; красивая, с румяными щеками.",
+   "m_en": "Pomegranate blossom; a rosy-cheeked beauty."
+  },
+  {
+   "l": "Mubina",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Ravshan, aniq; haqiqatni ochib beruvchi.",
+   "m_ru": "Ясная, явная; раскрывающая истину.",
+   "m_en": "Clear, evident; one who makes the truth plain."
+  },
+  {
+   "l": "Shahzoda",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Shoh qizi, malika; aslzoda va ulug'vor.",
+   "m_ru": "Дочь шаха, принцесса; благородная.",
+   "m_en": "Daughter of a king, princess; noble."
+  },
+  {
+   "l": "Sevinch",
+   "g": "f",
+   "lang": "O'zbekcha (turkiy)",
+   "m": "Quvonch, shodlik; oilaga sevinch keltiruvchi qiz.",
+   "m_ru": "Радость; дочь, приносящая семье радость.",
+   "m_en": "Joy; a daughter who brings the family joy."
+  },
+  {
+   "l": "Kamila",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Komil, yetuk; barcha fazilatlari mukammal.",
+   "m_ru": "Совершенная, зрелая; наделённая всеми достоинствами.",
+   "m_en": "Perfect, complete; having every virtue."
+  },
+  {
+   "l": "Mehrangiz",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Mehr uyg'otuvchi; mehribon, sevimli.",
+   "m_ru": "Пробуждающая любовь; ласковая, любимая.",
+   "m_en": "One who awakens love; kind and beloved."
+  },
+  {
+   "l": "Dilnura",
+   "g": "f",
+   "lang": "Fors-tojikcha / Arabcha",
+   "m": "Qalb nuri; ko'ngilni yorituvchi qiz.",
+   "m_ru": "Свет сердца; озаряющая душу.",
+   "m_en": "Light of the heart; one who brightens the soul."
+  },
+  {
+   "l": "Yasmina",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Yasmin guli; yasmindek nozik va xushbo'y.",
+   "m_ru": "Жасмин; нежная и благоуханная, как жасмин.",
+   "m_en": "Jasmine; delicate and fragrant as jasmine."
+  },
+  {
+   "l": "Jasmina",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Yasmin (jasmin) guli; nozik va xushbo'y.",
+   "m_ru": "Жасмин; нежная и благоуханная.",
+   "m_en": "Jasmine; delicate and fragrant."
+  },
+  {
+   "l": "Nigina",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Uzuk ko'zi, qimmatbaho tosh; qadrli, aziz qiz.",
+   "m_ru": "Камень в перстне, самоцвет; драгоценная.",
+   "m_en": "The gem set in a ring; precious and dear."
+  },
+  {
+   "l": "Sadoqat",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Sodiqlik, vafodorlik; so'zida turuvchi.",
+   "m_ru": "Верность, преданность.",
+   "m_en": "Faithfulness, loyalty."
+  },
+  {
+   "l": "Shahina",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Lochin; shohona, mag'rur va chaqqon.",
+   "m_ru": "Сокол; величавая и проворная.",
+   "m_en": "Falcon; regal, proud and swift."
+  },
+  {
+   "l": "Sumbula",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Boshoq; Sumbula (Sunbula) yulduz turkumi. Barakali, to'kin.",
+   "m_ru": "Колос; созвездие Девы. Изобильная.",
+   "m_en": "Ear of grain; the constellation Virgo. Abundance."
+  },
+  {
+   "l": "Muqaddas",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Muqaddas, pok; e'zozli va hurmatli.",
+   "m_ru": "Священная, чистая; почитаемая.",
+   "m_en": "Sacred, pure; revered."
+  },
+  {
+   "l": "Navbahor",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Yangi bahor, ilk bahor; bahordek yangi va quvnoq.",
+   "m_ru": "Ранняя весна; свежая и радостная, как весна.",
+   "m_en": "Early spring; fresh and joyful as spring."
+  },
+  {
+   "l": "Saida",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Baxtli, saodatli, omadli.",
+   "m_ru": "Счастливая, удачливая.",
+   "m_en": "Happy, fortunate."
+  },
+  {
+   "l": "Shoira",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Shoira; nozik tuyg'uli, so'z san'atiga mohir.",
+   "m_ru": "Поэтесса; тонко чувствующая, мастер слова.",
+   "m_en": "Poetess; sensitive and gifted with words."
+  },
+  {
+   "l": "Maftuna",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Maftun etuvchi, jozibali; hammani o'ziga rom qiluvchi.",
+   "m_ru": "Очаровательная, пленительная.",
+   "m_en": "Enchanting, captivating."
+  },
+  {
+   "l": "Malohat",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Malohat, go'zallik; yoqimli va latofatli.",
+   "m_ru": "Миловидность, обаяние.",
+   "m_en": "Grace, charm, pleasing beauty."
+  },
+  {
+   "l": "Dilshoda",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Ko'ngli shod, xushchaqchaq qiz.",
+   "m_ru": "С радостным сердцем, весёлая.",
+   "m_en": "Glad-hearted, cheerful."
+  },
+  {
+   "l": "Xurshida",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Quyosh; quyoshdek nurli va iliq.",
+   "m_ru": "Солнце; лучезарная и тёплая.",
+   "m_en": "Sun; radiant and warm."
+  },
+  {
+   "l": "Gulshan",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Gulzor, gulbog'; gullardek go'zal.",
+   "m_ru": "Цветник, сад роз; прекрасная, как цветы.",
+   "m_en": "Flower garden, rose garden; lovely as flowers."
+  },
+  {
+   "l": "Nafosat",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Nafislik, latofat; did va go'zallikni his etuvchi.",
+   "m_ru": "Изящество, утончённость.",
+   "m_en": "Elegance, refinement."
+  },
+  {
+   "l": "Gulruh",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Gul yuzli; yuzi guldek chiroyli.",
+   "m_ru": "С лицом, как цветок.",
+   "m_en": "Flower-faced; with a face as lovely as a flower."
+  },
+  {
+   "l": "Shohista",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Munosib, sazovor; shohona, odobli.",
+   "m_ru": "Достойная, благородная.",
+   "m_en": "Worthy, dignified, regal."
+  },
+  {
+   "l": "Hulkar",
+   "g": "f",
+   "lang": "O'zbekcha (turkiy)",
+   "m": "Hulkar yulduz turkumi (Pleyadalar); yulduzlardek porloq.",
+   "m_ru": "Созвездие Плеяды; сияющая, как звёзды.",
+   "m_en": "The Pleiades star cluster; shining like the stars."
+  },
+  {
+   "l": "Muazzam",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Ulug', aziz, hurmatli.",
+   "m_ru": "Великая, почитаемая.",
+   "m_en": "Great, honoured."
+  },
+  {
+   "l": "Sabohat",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Go'zallik, chiroy; tongdek ochiq yuzli.",
+   "m_ru": "Красота, ясность лица, как утро.",
+   "m_en": "Beauty, a face as fresh as the morning."
+  },
+  {
+   "l": "Lazokat",
+   "g": "f",
+   "lang": "Arabcha / Fors-tojikcha",
+   "m": "Nozik, latofatli; mayin va yoqimli.",
+   "m_ru": "Нежность, изящество.",
+   "m_en": "Delicacy, gentle grace."
+  },
+  {
+   "l": "Zebiniso",
+   "g": "f",
+   "lang": "Fors-tojikcha / Arabcha",
+   "m": "Ayollar ziynati; ayollarning eng go'zali.",
+   "m_ru": "Украшение женщин; прекраснейшая из женщин.",
+   "m_en": "Ornament among women; the fairest of women."
+  },
+  {
+   "l": "Mukarram",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Hurmatli, e'zozli, aziz.",
+   "m_ru": "Почитаемая, уважаемая.",
+   "m_en": "Honoured, esteemed."
+  },
+  {
+   "l": "Rushana",
+   "g": "f",
+   "lang": "Fors-tojikcha",
+   "m": "Yorug', nurli; ravshan yuzli.",
+   "m_ru": "Светлая, сияющая.",
+   "m_en": "Bright, luminous."
+  },
+  {
+   "l": "Ruqiya",
+   "g": "f",
+   "lang": "Arabcha",
+   "m": "Yuksalgan, ko'tarilgan; Payg'ambarimiz (s.a.v.)ning qizlari Ruqiya (r.a.) ismi.",
+   "m_ru": "Возвышенная; имя дочери Пророка ﷺ Рукайи.",
+   "m_en": "Elevated; the name of Ruqayya, daughter of the Prophet ﷺ."
+  },
+  {
+   "l": "Jamshid",
+   "g": "m",
+   "lang": "Fors-tojikcha",
+   "m": "Afsonaviy shoh Jamshid ismi; nurli, porloq shoh.",
+   "m_ru": "Имя легендарного царя Джамшида; сияющий правитель.",
+   "m_en": "The name of the legendary king Jamshid; a radiant ruler."
+  },
+  {
+   "l": "Behruz",
+   "g": "m",
+   "lang": "Fors-tojikcha",
+   "m": "Baxtli kunli; kuni xayrli, omadli.",
+   "m_ru": "Счастливый день; удачливый.",
+   "m_en": "Of the good day; fortunate."
+  },
+  {
+   "l": "Shahzod",
+   "g": "m",
+   "lang": "Fors-tojikcha",
+   "m": "Shoh o'g'li, shahzoda; aslzoda.",
+   "m_ru": "Сын шаха, принц; благородный.",
+   "m_en": "Son of a king, prince; noble."
+  },
+  {
+   "l": "Shuhrat",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Shon-shuhrat, dovruq; nomi elga taralgan.",
+   "m_ru": "Слава, известность.",
+   "m_en": "Fame, renown."
+  },
+  {
+   "l": "Akmal",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Eng komil, eng yetuk.",
+   "m_ru": "Самый совершенный.",
+   "m_en": "Most perfect, most complete."
+  },
+  {
+   "l": "Rasul",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Elchi; Allohning elchisi — Payg'ambar unvoni.",
+   "m_ru": "Посланник; титул Пророка — Посланник Аллаха.",
+   "m_en": "Messenger; a title of the Prophet, the Messenger of God."
+  },
+  {
+   "l": "Tolib",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Talab qiluvchi, ilm izlovchi.",
+   "m_ru": "Ищущий, стремящийся к знанию.",
+   "m_en": "Seeker, one who seeks knowledge."
+  },
+  {
+   "l": "Ikrom",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Hurmat, izzat-ikrom; saxiylik.",
+   "m_ru": "Почёт, уважение; щедрость.",
+   "m_en": "Honour, respect; generosity."
+  },
+  {
+   "l": "Husniddin",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Dinning husni, go'zalligi.",
+   "m_ru": "Красота веры.",
+   "m_en": "Beauty of the faith."
+  },
+  {
+   "l": "Timur",
+   "g": "m",
+   "lang": "O'zbekcha (turkiy)",
+   "m": "Temir; temirdek mustahkam va bardoshli. Temur ismining boshqa shakli.",
+   "m_ru": "Железо; крепкий, как железо. Вариант имени Темур.",
+   "m_en": "Iron; strong as iron. A form of the name Temur."
+  },
+  {
+   "l": "Kamron",
+   "g": "m",
+   "lang": "Fors-tojikcha",
+   "m": "Baxtli, omadli; maqsadiga yetuvchi.",
+   "m_ru": "Счастливый, удачливый, достигающий цели.",
+   "m_en": "Happy, fortunate; one who reaches his goals."
+  },
+  {
+   "l": "Mironshoh",
+   "g": "m",
+   "lang": "Fors-tojikcha / Arabcha",
+   "m": "Amirlar shohi; Amir Temurning o'g'li Mironshoh ismi.",
+   "m_ru": "Повелитель эмиров; имя сына Амира Темура Мираншаха.",
+   "m_en": "King of emirs; the name of Miranshah, son of Amir Temur."
+  },
+  {
+   "l": "Rayyon",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Chanqog'i qongan, serob; jannatdagi Rayyon darvozasi nomi — ro'zadorlar undan kiradi.",
+   "m_ru": "Утоливший жажду; название врат Рая ар-Райян для постящихся.",
+   "m_en": "Well-watered; the name of ar-Rayyan, the gate of Paradise for those who fast."
+  },
+  {
+   "l": "Zufar",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "G'olib, zafar quchuvchi.",
+   "m_ru": "Победитель.",
+   "m_en": "Victorious."
+  },
+  {
+   "l": "Ziyod",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Ortiq, ko'p; barakasi ziyoda bo'lsin.",
+   "m_ru": "Умножающийся, изобильный.",
+   "m_en": "Increasing, abundant."
+  },
+  {
+   "l": "Ramziddin",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Dinning ramzi, belgisi.",
+   "m_ru": "Символ веры.",
+   "m_en": "Symbol of the faith."
+  },
+  {
+   "l": "Xojiakbar",
+   "g": "m",
+   "lang": "Arabcha / Fors-tojikcha",
+   "m": "Ulug' hoji; hurmatli, e'tiqodli.",
+   "m_ru": "Великий хаджи; почтенный и верующий.",
+   "m_en": "Great pilgrim; respected and devout."
+  },
+  {
+   "l": "Saidakbar",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Eng baxtli, ulug' sayyid.",
+   "m_ru": "Счастливейший, великий сейид.",
+   "m_en": "Most fortunate; a great sayyid."
+  },
+  {
+   "l": "Muhammadyusuf",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Muhammad va Yusuf ismlaridan: maqtovga sazovor va go'zal, Yusuf payg'ambardek.",
+   "m_ru": "Из имён Мухаммад и Юсуф: достойный хвалы и прекрасный, как пророк Юсуф.",
+   "m_en": "From Muhammad and Yusuf: praiseworthy and handsome like the prophet Yusuf."
+  },
+  {
+   "l": "Muhammadamin",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Muhammad va Amin ismlaridan: maqtovga sazovor va ishonchli.",
+   "m_ru": "Из имён Мухаммад и Амин: достойный хвалы и надёжный.",
+   "m_en": "From Muhammad and Amin: praiseworthy and trustworthy."
+  },
+  {
+   "l": "Muhammadaziz",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Muhammad va Aziz ismlaridan: maqtovga sazovor va qadrli.",
+   "m_ru": "Из имён Мухаммад и Азиз: достойный хвалы и дорогой.",
+   "m_en": "From Muhammad and Aziz: praiseworthy and dear."
+  },
+  {
+   "l": "Ubayda",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Allohning kichik bandasi; sahobiy Abu Ubayda ibn Jarroh (r.a.) ismi.",
+   "m_ru": "Маленький раб Аллаха; имя сподвижника Абу Убайды ибн аль-Джарраха.",
+   "m_en": "Little servant of God; the name of the Companion Abu Ubayda ibn al-Jarrah."
+  },
+  {
+   "l": "Abdulmalik",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Podshoh — Allohning bandasi (al-Malik — Allohning go'zal ismlaridan).",
+   "m_ru": "Раб Царя (аль-Малик — одно из имён Аллаха).",
+   "m_en": "Servant of the King (al-Malik, one of the names of God)."
+  },
+  {
+   "l": "Abdulhamid",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Maqtovga loyiq zotning bandasi (al-Hamid).",
+   "m_ru": "Раб Достохвального (аль-Хамид).",
+   "m_en": "Servant of the Praiseworthy (al-Hamid)."
+  },
+  {
+   "l": "Abdullatif",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Mehribon, nozikdan nozik zotning bandasi (al-Latif).",
+   "m_ru": "Раб Добрейшего (аль-Латиф).",
+   "m_en": "Servant of the Most Gentle (al-Latif)."
+  },
+  {
+   "l": "Abdulahad",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Yagona zotning bandasi (al-Ahad).",
+   "m_ru": "Раб Единого (аль-Ахад).",
+   "m_en": "Servant of the One (al-Ahad)."
+  },
+  {
+   "l": "Abdulvohid",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Yakkayu yagona zotning bandasi (al-Vohid).",
+   "m_ru": "Раб Единственного (аль-Вахид).",
+   "m_en": "Servant of the Unique (al-Wahid)."
+  },
+  {
+   "l": "Abdulqodir",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Qudratli zotning bandasi (al-Qodir).",
+   "m_ru": "Раб Всемогущего (аль-Кадир).",
+   "m_en": "Servant of the All-Powerful (al-Qadir)."
+  },
+  {
+   "l": "Abdulhakim",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Hikmatli zotning bandasi (al-Hakim).",
+   "m_ru": "Раб Мудрого (аль-Хаким).",
+   "m_en": "Servant of the All-Wise (al-Hakim)."
+  },
+  {
+   "l": "Abdulmajid",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Ulug'vor zotning bandasi (al-Majid).",
+   "m_ru": "Раб Славного (аль-Маджид).",
+   "m_en": "Servant of the Glorious (al-Majid)."
+  },
+  {
+   "l": "Abdusalom",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Tinchlik bag'ishlovchi zotning bandasi (as-Salom).",
+   "m_ru": "Раб Дарующего мир (ас-Салям).",
+   "m_en": "Servant of the Source of Peace (as-Salam)."
+  },
+  {
+   "l": "Abdulbosit",
+   "g": "m",
+   "lang": "Arabcha",
+   "m": "Rizqni keng qiluvchi zotning bandasi (al-Bosit).",
+   "m_ru": "Раб Расширяющего (аль-Басит).",
+   "m_en": "Servant of the Expander (al-Basit)."
+  }
  ]
 }
