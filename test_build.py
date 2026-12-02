@@ -200,7 +200,9 @@ class BuildTests(unittest.TestCase):
             if not p.exists():
                 continue
             text = p.read_text(encoding='utf-8')
-            self.assertNotIn('googlesyndication.com/pagead/js', text)
+            # AdSense code only on Russian/English pages: Uzbek is not an AdSense-supported language.
+            if 'googlesyndication.com/pagead/js' in text:
+                self.assertRegex(text[:200], r'<html lang="(ru|en)"', p)
             self.assertNotIn('onclick="ads', text)
         config = (OUT / 'ads-config.js').read_text()
         self.assertNotIn('"mode": "live"', config)
