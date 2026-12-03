@@ -409,20 +409,6 @@ async function legacyNameRedirect(request, env, url) {
   }
   return legacyRedirects[path] || null;
 }
-async function publicNamePage(request, env, url) {
-  const match = url.pathname.match(/^\/ism\/([^/]+)\/?$/); if (!match || !env.DB) return null;
-  const slug = decodeURIComponent(match[1]); let row; try { row = await env.DB.prepare('SELECT * FROM names WHERE slug = ? AND status = \'published\'').bind(slug).first(); } catch (_) { return null; } if (!row) return null;
-  const asset = await env.ASSETS.fetch(request); if (!asset.ok) return null; let html = await asset.text();
-  const description = row.seo_description || `${row.name} ismining ma'nosi, kelib chiqishi va yozilish variantlari.`;
-  html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(row.name)} ismining ma’nosi | Bolagaism.uz</title>`);
-  html = html.replace(/(<meta name="description" content=")[^"]*("\s*\/>)/i, `$1${escapeHtml(description)}$2`);
-  html = html.replace(/(<meta property="og:title" content=")[^"]*("\s*\/?>)/i, `$1${escapeHtml(row.name)} ismining ma’nosi | Bolagaism.uz$2`);
-  html = html.replace(/(<meta property="og:description" content=")[^"]*("\s*\/?>)/i, `$1${escapeHtml(description)}$2`);
-  html = html.replace(/<h1><strong>[^<]*<\/strong> ismining ma’nosi<\/h1>/i, `<h1><strong>${escapeHtml(row.name)}</strong> ismining ma’nosi</h1>`);
-  html = html.replace(/(<p class="meaning-lead">)[\s\S]*?(<\/p>)/i, `$1${escapeHtml(row.meaning)}$2`);
-  html = html.replace(/(<div class="detail-fact fact-origin">[\s\S]*?<dd>)[\s\S]*?(<\/dd>)/i, `$1${escapeHtml(row.origin)}$2`);
-  return new Response(html, { status: asset.status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
-}
 async function publicCollectionPage(env, url, request) {
   const match = url.pathname.match(/^\/ismlar-toplamlari(?:\/([^/]+))?\/?$/); if (!match) return null;
   const slug = match[1];
@@ -509,11 +495,12 @@ export default { async fetch(request, env) {
   if (url.pathname === '/sitemap-content.xml') { const dynamic = await publicSitemap(request, env); if (dynamic) return dynamic; }
   if (url.pathname.startsWith('/ism/')) {
     const asset = await env.ASSETS.fetch(request);
+    // Uzbek name pages get the article and video carousels like every other page.
+    if (asset.status === 200) return withVideos(asset, env, request);
     if (asset.status !== 404) return asset;
     const target = await legacyNameRedirect(request, env, url);
     return target ? Response.redirect(`${url.origin}${target}${url.search}`, 301) : asset;
   }
-  if (url.pathname.startsWith('/ism/')) { const dynamic = await publicNamePage(request, env, url); if (dynamic) return withVideos(dynamic, env, request); }
   if (url.pathname.startsWith('/ismlar-toplamlari')) { const dynamic = await publicCollectionPage(env, url, request); if (dynamic) return dynamic; }
   return withVideos(await env.ASSETS.fetch(request), env, request);
  } catch (_) {
