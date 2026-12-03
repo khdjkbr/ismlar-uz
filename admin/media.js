@@ -58,7 +58,7 @@ export function mediaSlug(value) {
 // a marker row in site_meta records what is done, so a cold instance needs a single SELECT.
 // (Re-running the migration with all the seed articles on every cold start took up to 20 s.)
 // Change MEDIA_SCHEMA when migrate() or the seed content in content-seed.js changes.
-const MEDIA_SCHEMA = '2026-12-03';
+const MEDIA_SCHEMA = '2026-12-04';  // + 12 articles (duas, name change, twins, name and surname)
 export async function runOnce(env, key, version, fn) {
   try {
     const row = await env.DB.prepare('SELECT value FROM site_meta WHERE key=?').bind(key).first();

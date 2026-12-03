@@ -1,80 +1,384 @@
 {
  "_about": "Thematic name lists built by build_site.py on /mavzuli-ismlar/, /ru/podborki-imen/ and /en/name-lists/. Names are written as in the catalogue (current alphabet), «m:» or «f:» in front. A list with «auto» is filled from the catalogue by the rule named there. Popularity lists are editorial picks of names widely used in Uzbekistan, not registry statistics.",
  "hub": {
-  "uz": {"path": "/mavzuli-ismlar/", "title": "Mavzuli ismlar ro‘yxatlari: payg‘ambarlar, mashhur va chiroyli ismlar | Bolagaism.uz", "h1": "Mavzuli ismlar ro‘yxatlari", "intro": "Payg‘ambarlar va sahobalar ismlari, mashhur, chiroyli va zamonaviy ismlar — mavzu bo‘yicha tanlangan ro‘yxatlar. Har bir ism sahifasida ma’nosi va kelib chiqishi bor.", "desc": "Mavzu bo‘yicha ismlar: payg‘ambarlar va sahobalar ismlari, Abdu bilan boshlanadigan ismlar, mashhur o‘g‘il va qiz ismlari, chiroyli, zamonaviy va qisqa ismlar."},
-  "ru": {"path": "/ru/podborki-imen/", "title": "Подборки узбекских имён: пророки, популярные и красивые | Bolagaism.uz", "h1": "Подборки имён", "intro": "Имена пророков и сподвижников, популярные, красивые и современные узбекские имена — тематические списки. На странице каждого имени есть значение и происхождение.", "desc": "Подборки узбекских имён: имена пророков и сподвижников, имена с Абд-, популярные имена для мальчиков и девочек, красивые, современные и короткие имена."},
-  "en": {"path": "/en/name-lists/", "title": "Uzbek Name Lists: Prophets, Popular and Beautiful Names | Bolagaism.uz", "h1": "Uzbek name lists", "intro": "Names of prophets and Companions, popular, beautiful and modern Uzbek names, gathered by theme. Each name page gives its meaning and origin.", "desc": "Uzbek name lists by theme: names of the prophets and Companions, Abd- names, popular boy and girl names, beautiful, modern and short names, each with its meaning."}
+  "uz": {
+   "path": "/mavzuli-ismlar/",
+   "title": "Mavzuli ismlar ro‘yxatlari: payg‘ambarlar, mashhur va chiroyli ismlar | Bolagaism.uz",
+   "h1": "Mavzuli ismlar ro‘yxatlari",
+   "intro": "Payg‘ambarlar va sahobalar ismlari, mashhur, chiroyli va zamonaviy ismlar — mavzu bo‘yicha tanlangan ro‘yxatlar. Har bir ism sahifasida ma’nosi va kelib chiqishi bor.",
+   "desc": "Mavzu bo‘yicha ismlar: payg‘ambarlar va sahobalar ismlari, Abdu bilan boshlanadigan ismlar, mashhur o‘g‘il va qiz ismlari, chiroyli, zamonaviy va qisqa ismlar."
+  },
+  "ru": {
+   "path": "/ru/podborki-imen/",
+   "title": "Подборки узбекских имён: пророки, популярные и красивые | Bolagaism.uz",
+   "h1": "Подборки имён",
+   "intro": "Имена пророков и сподвижников, популярные, красивые и современные узбекские имена — тематические списки. На странице каждого имени есть значение и происхождение.",
+   "desc": "Подборки узбекских имён: имена пророков и сподвижников, имена с Абд-, популярные имена для мальчиков и девочек, красивые, современные и короткие имена."
+  },
+  "en": {
+   "path": "/en/name-lists/",
+   "title": "Uzbek Name Lists: Prophets, Popular and Beautiful Names | Bolagaism.uz",
+   "h1": "Uzbek name lists",
+   "intro": "Names of prophets and Companions, popular, beautiful and modern Uzbek names, gathered by theme. Each name page gives its meaning and origin.",
+   "desc": "Uzbek name lists by theme: names of the prophets and Companions, Abd- names, popular boy and girl names, beautiful, modern and short names, each with its meaning."
+  }
  },
  "themes": [
   {
-   "slug": {"uz": "paygambarlar-ismlari", "ru": "imena-prorokov", "en": "names-of-prophets"},
-   "uz": {"title": "Payg‘ambarlar ismlari: Qur’onda zikr qilingan 25 payg‘ambar | Bolagaism.uz", "h1": "Payg‘ambarlar ismlari", "intro": "Qur’oni karimda nomi zikr qilingan 25 payg‘ambar — Odam (a.s.)dan Muhammad (s.a.v.)gacha, Qur’ondagi tartibga yaqin ketma-ketlikda. Farzandga payg‘ambar ismini qo‘yish qadimdan savobli an’ana hisoblanadi.", "desc": "Qur’onda zikr qilingan 25 payg‘ambarning ismlari: Odam, Nuh, Ibrohim, Muso, Iso, Muhammad (s.a.v.) va boshqalar. Har bir ismning ma’nosi va kelib chiqishi."},
-   "ru": {"title": "Имена пророков: 25 пророков, упомянутых в Коране | Bolagaism.uz", "h1": "Имена пророков", "intro": "25 пророков, названных в Коране по имени, — от Адама до Мухаммада ﷺ, в узбекском написании. Назвать ребёнка именем пророка — давняя благая традиция.", "desc": "Имена 25 пророков из Корана в узбекском написании: Одам, Нух, Иброхим, Мусо, Исо, Мухаммад ﷺ и другие. Значение и происхождение каждого имени."},
-   "en": {"title": "Names of the Prophets: the 25 Prophets Named in the Quran | Bolagaism.uz", "h1": "Names of the prophets", "intro": "The 25 prophets named in the Quran, from Adam to Muhammad ﷺ, in their Uzbek spelling. Naming a child after a prophet is a long-standing and blessed tradition.", "desc": "The 25 prophets named in the Quran in Uzbek spelling: Odam (Adam), Nuh (Noah), Ibrohim (Abraham), Muso (Moses), Iso (Jesus), Muhammad ﷺ, with meanings."},
-   "article": true,
-   "groups": [{"names": "m:Odam m:Idris m:Nuh m:Hud m:Solih m:Ibrohim m:Lut m:Ismoil m:Is'hoq m:Yoqub m:Yusuf m:Ayub m:Shuayb m:Muso m:Horun m:Zulkifl m:Dovud m:Sulaymon m:Ilyos m:Alyasa' m:Yunus m:Zakariyo m:Yahyo m:Iso m:Muhammad"}]
-  },
-  {
-   "slug": {"uz": "sahobalar-ismlari", "ru": "imena-spodvizhnikov", "en": "names-of-companions"},
-   "uz": {"title": "Sahobalar ismlari: o‘g‘il va qiz bolalar uchun | Bolagaism.uz", "h1": "Sahobalar va ahli bayt ismlari", "intro": "Payg‘ambarimiz (s.a.v.)ning sahobalari, oila a’zolari va ummahotul mo‘minin ismlari. Bu ismlar musulmon oilalarda eng ko‘p qo‘yiladigan ismlar qatoriga kiradi.", "desc": "Sahobalar va ahli bayt ismlari: Abubakr, Umar, Usmon, Ali, Hamza, Bilol; Xadicha, Oysha, Fotima, Zaynab, Ruqiya va boshqalar — ma’nosi bilan."},
-   "ru": {"title": "Имена сподвижников Пророка для мальчиков и девочек | Bolagaism.uz", "h1": "Имена сподвижников и семьи Пророка", "intro": "Имена сподвижников Пророка ﷺ, членов его семьи и матерей верующих в узбекском написании. Эти имена одни из самых любимых в мусульманских семьях.", "desc": "Имена сподвижников и семьи Пророка ﷺ: Абубакр, Умар, Усмон, Али, Хамза, Билол; Хадича, Ойша, Фотима, Зайнаб, Рукия — со значением."},
-   "en": {"title": "Names of the Companions of the Prophet for Boys and Girls | Bolagaism.uz", "h1": "Names of the Companions and the Prophet's family", "intro": "Names of the Companions of the Prophet ﷺ, his family and the Mothers of the Believers, in their Uzbek spelling. These are among the most loved names in Muslim families.", "desc": "Names of the Prophet's ﷺ Companions and family in Uzbek spelling: Abubakr, Umar, Usmon, Ali, Hamza, Bilol; Xadicha, Oysha, Fotima, Zaynab, with meanings."},
-   "article": true,
+   "slug": {
+    "uz": "2027-yil-uchun-ismlar",
+    "ru": "imena-2027",
+    "en": "baby-names-2027"
+   },
+   "uz": {
+    "title": "2027-yil uchun ismlar: o‘g‘il va qiz bolalarga 60 ism | Bolagaism.uz",
+    "h1": "2027-yil uchun ismlar",
+    "intro": "2027-yilda tug‘iladigan farzandlar uchun tanlangan ismlar: so‘nggi yillarda ko‘p qo‘yilayotgan islomiy va zamonaviy, qisqa va oson talaffuz qilinadigan ismlar. 2027-yil 22-apreldan yangi alifbo kuchga kiradi — har bir ism sahifasida uning yangi yozilishi ham ko‘rsatilgan. Ro‘yxat tahririyat tomonidan tuzilgan.",
+    "desc": "2027-yil uchun o‘g‘il va qiz bola ismlari: Muhammad, Umar, Yusuf, Amir, Imron; Oysha, Fotima, Maryam, Asal, Sumayya va boshqalar — ma’nosi va yangi alifboda yozilishi."
+   },
+   "ru": {
+    "title": "Имена 2027 года для мальчиков и девочек: 60 имён | Bolagaism.uz",
+    "h1": "Узбекские имена 2027 года",
+    "intro": "Имена для детей, которые родятся в 2027 году: мусульманские и современные имена, которые в последние годы выбирают всё чаще, — короткие и лёгкие в произношении. С 22 апреля 2027 года в Узбекистане вводится новый латинский алфавит; на странице каждого имени указано и новое написание. Список составлен редакцией.",
+    "desc": "Узбекские имена 2027 года для мальчиков и девочек: Мухаммад, Умар, Юсуф, Амир, Имрон; Ойша, Фотима, Марьям, Асал, Сумайя и другие — со значением."
+   },
+   "en": {
+    "title": "Uzbek Baby Names for 2027: 60 Boy and Girl Names | Bolagaism.uz",
+    "h1": "Uzbek baby names for 2027",
+    "intro": "Names for children born in 2027: Muslim and modern names chosen more and more in recent years, short and easy to pronounce. Uzbekistan's new Latin alphabet comes into force on 22 April 2027, and each name page also shows the new spelling. The list is an editorial selection.",
+    "desc": "Uzbek baby names for 2027: Muhammad, Umar, Yusuf, Amir, Imron; Oysha, Fotima, Maryam, Asal, Sumayya and more, with meanings and new-alphabet spellings."
+   },
    "groups": [
-    {"h": {"uz": "O‘g‘il bolalar uchun", "ru": "Для мальчиков", "en": "For boys"}, "names": "m:Abubakr m:Umar m:Usmon m:Ali m:Hasan m:Husayn m:Hamza m:Abbos m:Ja'far m:Bilol m:Zubayr m:Talha m:Abdurahmon m:Sa'd m:Ubayda m:Muoz m:Xolid m:Anas m:Salmon m:Ammor m:Mus'ab m:Zayd m:Usoma m:Abdulloh m:Said"},
-    {"h": {"uz": "Qiz bolalar uchun", "ru": "Для девочек", "en": "For girls"}, "names": "f:Xadicha f:Oysha f:Fotima f:Zaynab f:Ruqiya f:Hafsa f:Asmo f:Sumayya f:Halima f:Safiya f:Juvayriya f:Maymuna f:Rayhona f:Sakina f:Nusayba"}
+    {
+     "h": {
+      "uz": "O‘g‘il bolalar uchun",
+      "ru": "Для мальчиков",
+      "en": "For boys"
+     },
+     "names": "m:Muhammad m:Umar m:Yusuf m:Ibrohim m:Ali m:Amir m:Imron m:Abdulloh m:Ahmad m:Muhammadali m:Muhammadyusuf m:Muhammadamin m:Abdurahmon m:Usmon m:Hamza m:Bilol m:Yahyo m:Iso m:Muso m:Ismoil m:Sulaymon m:Zayd m:Rayyon m:Kamron m:Firdavs m:Doniyor m:Behruz m:Samir m:Temur m:Bobur"
+    },
+    {
+     "h": {
+      "uz": "Qiz bolalar uchun",
+      "ru": "Для девочек",
+      "en": "For girls"
+     },
+     "names": "f:Oysha f:Fotima f:Maryam f:Xadicha f:Zaynab f:Asal f:Sumayya f:Muslima f:Mubina f:Madina f:Malika f:Amina f:Soliha f:Robiya f:Safiya f:Hafsa f:Ruqiya f:Rayhona f:Laylo f:Sitora f:Yasmina f:Mohinur f:Marjona f:Kamila f:Shahzoda f:Sevinch f:Nilufar f:Zilola f:Durdona f:Asmo"
+    }
    ]
   },
   {
-   "slug": {"uz": "abdu-bilan-boshlanadigan-ismlar", "ru": "imena-s-abd", "en": "abd-names"},
-   "uz": {"title": "Abdu bilan boshlanadigan ismlar: Allohning ismlari bilan | Bolagaism.uz", "h1": "Abdu bilan boshlanadigan ismlar", "intro": "«Abdu» — «banda» degani: Abdulloh — Allohning bandasi, Abdurahmon — Rahmonning bandasi. Bu ismlar Allohning go‘zal ismlaridan (al-Asmo’ul husna) biri bilan birga qo‘yiladi.", "desc": "Abdu bilan boshlanadigan ismlar: Abdulloh, Abdurahmon, Abdurahim, Abdulaziz, Abdulmalik, Abdulhamid, Abdulqodir va boshqalar — har birining ma’nosi."},
-   "ru": {"title": "Имена с Абд-: Абдулло, Абдурахмон и другие | Bolagaism.uz", "h1": "Имена, начинающиеся на Абд-", "intro": "«Абд» означает «раб, служитель»: Абдулло — раб Аллаха, Абдурахмон — раб Милостивого. Вторая часть такого имени — одно из прекрасных имён Аллаха.", "desc": "Узбекские имена на Абд-: Абдулло, Абдурахмон, Абдурахим, Абдулазиз, Абдулмалик, Абдулхамид, Абдулкодир и другие — значение каждого имени."},
-   "en": {"title": "Abd- Names: Abdulloh, Abdurahmon and More | Bolagaism.uz", "h1": "Names beginning with Abd-", "intro": "«Abd» means «servant»: Abdulloh is the servant of God, Abdurahmon the servant of the Most Merciful. The second part of such a name is one of the beautiful names of God.", "desc": "Uzbek Abd- names: Abdulloh, Abdurahmon, Abdurahim, Abdulaziz, Abdulmalik, Abdulhamid, Abdulqodir and more, each with its meaning."},
-   "groups": [{"names": "m:Abdulloh m:Abdurahmon m:Abdurahim m:Abdulaziz m:Abdulmalik m:Abdulhamid m:Abdulkarim m:Abdullatif m:Abdulahad m:Abdulvohid m:Abdulqodir m:Abdulhakim m:Abdulmajid m:Abdusalom m:Abdulbosit m:Abdusattor m:Abdusamad m:Abdurashid m:Abdujabbor m:Abduqahhor m:Abdurazzoq m:Abdurauf m:Abdug'affor m:Abduxoliq m:Abdumalik m:Abduqodir m:Abdumajid m:Abduvali"}]
+   "slug": {
+    "uz": "paygambarlar-ismlari",
+    "ru": "imena-prorokov",
+    "en": "names-of-prophets"
+   },
+   "uz": {
+    "title": "Payg‘ambarlar ismlari: Qur’onda zikr qilingan 25 payg‘ambar | Bolagaism.uz",
+    "h1": "Payg‘ambarlar ismlari",
+    "intro": "Qur’oni karimda nomi zikr qilingan 25 payg‘ambar — Odam (a.s.)dan Muhammad (s.a.v.)gacha, Qur’ondagi tartibga yaqin ketma-ketlikda. Farzandga payg‘ambar ismini qo‘yish qadimdan savobli an’ana hisoblanadi.",
+    "desc": "Qur’onda zikr qilingan 25 payg‘ambarning ismlari: Odam, Nuh, Ibrohim, Muso, Iso, Muhammad (s.a.v.) va boshqalar. Har bir ismning ma’nosi va kelib chiqishi."
+   },
+   "ru": {
+    "title": "Имена пророков: 25 пророков, упомянутых в Коране | Bolagaism.uz",
+    "h1": "Имена пророков",
+    "intro": "25 пророков, названных в Коране по имени, — от Адама до Мухаммада ﷺ, в узбекском написании. Назвать ребёнка именем пророка — давняя благая традиция.",
+    "desc": "Имена 25 пророков из Корана в узбекском написании: Одам, Нух, Иброхим, Мусо, Исо, Мухаммад ﷺ и другие. Значение и происхождение каждого имени."
+   },
+   "en": {
+    "title": "Names of the Prophets: the 25 Prophets Named in the Quran | Bolagaism.uz",
+    "h1": "Names of the prophets",
+    "intro": "The 25 prophets named in the Quran, from Adam to Muhammad ﷺ, in their Uzbek spelling. Naming a child after a prophet is a long-standing and blessed tradition.",
+    "desc": "The 25 prophets named in the Quran in Uzbek spelling: Odam (Adam), Nuh (Noah), Ibrohim (Abraham), Muso (Moses), Iso (Jesus), Muhammad ﷺ, with meanings."
+   },
+   "article": true,
+   "groups": [
+    {
+     "names": "m:Odam m:Idris m:Nuh m:Hud m:Solih m:Ibrohim m:Lut m:Ismoil m:Is'hoq m:Yoqub m:Yusuf m:Ayub m:Shuayb m:Muso m:Horun m:Zulkifl m:Dovud m:Sulaymon m:Ilyos m:Alyasa' m:Yunus m:Zakariyo m:Yahyo m:Iso m:Muhammad"
+    }
+   ]
   },
   {
-   "slug": {"uz": "mashhur-ogil-bola-ismlari", "ru": "populyarnye-imena-dlya-malchikov", "en": "popular-boy-names"},
-   "uz": {"title": "Mashhur o‘g‘il bola ismlari: eng ko‘p qo‘yiladigan 50 ism | Bolagaism.uz", "h1": "Mashhur o‘g‘il bola ismlari", "intro": "O‘zbekistonda o‘g‘il bolalarga eng ko‘p qo‘yiladigan ismlar: an’anaviy islomiy ismlardan tortib Temur, Bobur, Jahongir kabi tarixiy ismlargacha. Ro‘yxat tahririyat tomonidan tuzilgan.", "desc": "O‘g‘il bolalar uchun mashhur ismlar: Muhammad, Abdulloh, Umar, Yusuf, Ibrohim, Temur, Bobur, Sardor, Jasur, Jamshid va boshqalar — ma’nosi bilan."},
-   "ru": {"title": "Популярные узбекские имена для мальчиков: 50 имён | Bolagaism.uz", "h1": "Популярные имена для мальчиков", "intro": "Имена, которые в Узбекистане чаще всего дают мальчикам: от традиционных мусульманских до исторических — Темур, Бобур, Жахонгир. Список составлен редакцией.", "desc": "Популярные узбекские имена для мальчиков: Мухаммад, Абдулло, Умар, Юсуф, Иброхим, Темур, Бобур, Сардор, Жасур, Жамшид и другие — со значением."},
-   "en": {"title": "Popular Uzbek Boy Names: 50 Favourite Names | Bolagaism.uz", "h1": "Popular Uzbek boy names", "intro": "The names most often given to boys in Uzbekistan, from traditional Muslim names to historic ones such as Temur, Bobur and Jahongir. The list is an editorial selection.", "desc": "Popular Uzbek boy names: Muhammad, Abdulloh, Umar, Yusuf, Ibrohim, Temur, Bobur, Sardor, Jasur, Jamshid and more, each with its meaning."},
-   "groups": [{"names": "m:Muhammad m:Abdulloh m:Muhammadali m:Muhammadyusuf m:Muhammadamin m:Umar m:Usmon m:Ali m:Yusuf m:Ibrohim m:Ismoil m:Muso m:Hasan m:Husan m:Abubakr m:Bilol m:Ahmad m:Amir m:Akbar m:Asadbek m:Azizbek m:Bekzod m:Bobur m:Behruz m:Doniyor m:Diyorbek m:Firdavs m:Islom m:Jamshid m:Jasur m:Javohir m:Jahongir m:Mirzo m:Otabek m:Oybek m:Ozod m:Rustam m:Samandar m:Sanjar m:Sardor m:Shahzod m:Shohruh m:Sherzod m:Temur m:Ulug'bek m:Xurshid m:Zafar m:Ahror m:Kamron m:Timur"}]
+   "slug": {
+    "uz": "sahobalar-ismlari",
+    "ru": "imena-spodvizhnikov",
+    "en": "names-of-companions"
+   },
+   "uz": {
+    "title": "Sahobalar ismlari: o‘g‘il va qiz bolalar uchun | Bolagaism.uz",
+    "h1": "Sahobalar va ahli bayt ismlari",
+    "intro": "Payg‘ambarimiz (s.a.v.)ning sahobalari, oila a’zolari va ummahotul mo‘minin ismlari. Bu ismlar musulmon oilalarda eng ko‘p qo‘yiladigan ismlar qatoriga kiradi.",
+    "desc": "Sahobalar va ahli bayt ismlari: Abubakr, Umar, Usmon, Ali, Hamza, Bilol; Xadicha, Oysha, Fotima, Zaynab, Ruqiya va boshqalar — ma’nosi bilan."
+   },
+   "ru": {
+    "title": "Имена сподвижников Пророка для мальчиков и девочек | Bolagaism.uz",
+    "h1": "Имена сподвижников и семьи Пророка",
+    "intro": "Имена сподвижников Пророка ﷺ, членов его семьи и матерей верующих в узбекском написании. Эти имена одни из самых любимых в мусульманских семьях.",
+    "desc": "Имена сподвижников и семьи Пророка ﷺ: Абубакр, Умар, Усмон, Али, Хамза, Билол; Хадича, Ойша, Фотима, Зайнаб, Рукия — со значением."
+   },
+   "en": {
+    "title": "Names of the Companions of the Prophet for Boys and Girls | Bolagaism.uz",
+    "h1": "Names of the Companions and the Prophet's family",
+    "intro": "Names of the Companions of the Prophet ﷺ, his family and the Mothers of the Believers, in their Uzbek spelling. These are among the most loved names in Muslim families.",
+    "desc": "Names of the Prophet's ﷺ Companions and family in Uzbek spelling: Abubakr, Umar, Usmon, Ali, Hamza, Bilol; Xadicha, Oysha, Fotima, Zaynab, with meanings."
+   },
+   "article": true,
+   "groups": [
+    {
+     "h": {
+      "uz": "O‘g‘il bolalar uchun",
+      "ru": "Для мальчиков",
+      "en": "For boys"
+     },
+     "names": "m:Abubakr m:Umar m:Usmon m:Ali m:Hasan m:Husayn m:Hamza m:Abbos m:Ja'far m:Bilol m:Zubayr m:Talha m:Abdurahmon m:Sa'd m:Ubayda m:Muoz m:Xolid m:Anas m:Salmon m:Ammor m:Mus'ab m:Zayd m:Usoma m:Abdulloh m:Said"
+    },
+    {
+     "h": {
+      "uz": "Qiz bolalar uchun",
+      "ru": "Для девочек",
+      "en": "For girls"
+     },
+     "names": "f:Xadicha f:Oysha f:Fotima f:Zaynab f:Ruqiya f:Hafsa f:Asmo f:Sumayya f:Halima f:Safiya f:Juvayriya f:Maymuna f:Rayhona f:Sakina f:Nusayba"
+    }
+   ]
   },
   {
-   "slug": {"uz": "mashhur-qiz-bola-ismlari", "ru": "populyarnye-imena-dlya-devochek", "en": "popular-girl-names"},
-   "uz": {"title": "Mashhur qiz bola ismlari: eng ko‘p qo‘yiladigan 50 ism | Bolagaism.uz", "h1": "Mashhur qiz bola ismlari", "intro": "O‘zbekistonda qiz bolalarga eng ko‘p qo‘yiladigan ismlar: Oysha, Fotima, Maryam kabi islomiy ismlar va Sitora, Madina, Shahzoda kabi sevimli ismlar. Ro‘yxat tahririyat tomonidan tuzilgan.", "desc": "Qiz bolalar uchun mashhur ismlar: Oysha, Fotima, Xadicha, Maryam, Madina, Malika, Sitora, Laylo, Mubina, Shahzoda va boshqalar — ma’nosi bilan."},
-   "ru": {"title": "Популярные узбекские имена для девочек: 50 имён | Bolagaism.uz", "h1": "Популярные имена для девочек", "intro": "Имена, которые в Узбекистане чаще всего дают девочкам: мусульманские Ойша, Фотима, Марьям и любимые Ситора, Мадина, Шахзода. Список составлен редакцией.", "desc": "Популярные узбекские имена для девочек: Ойша, Фотима, Хадича, Марьям, Мадина, Малика, Ситора, Лайло, Мубина, Шахзода и другие — со значением."},
-   "en": {"title": "Popular Uzbek Girl Names: 50 Favourite Names | Bolagaism.uz", "h1": "Popular Uzbek girl names", "intro": "The names most often given to girls in Uzbekistan: Muslim names such as Oysha, Fotima and Maryam, and favourites such as Sitora, Madina and Shahzoda. The list is an editorial selection.", "desc": "Popular Uzbek girl names: Oysha, Fotima, Xadicha, Maryam, Madina, Malika, Sitora, Laylo, Mubina, Shahzoda and more, each with its meaning."},
-   "groups": [{"names": "f:Oysha f:Fotima f:Xadicha f:Zaynab f:Maryam f:Madina f:Malika f:Mohinur f:Muslima f:Mubina f:Mehribon f:Nigora f:Nilufar f:Nodira f:Robiya f:Ruxsora f:Sabina f:Sarvinoz f:Sevara f:Shahnoza f:Shahzoda f:Shirin f:Sitora f:Laylo f:Marjona f:Feruza f:Gulnora f:Zarina f:Zilola f:Dilnoza f:Dildora f:Durdona f:Gulchehra f:Hilola f:Iroda f:Kamola f:Kamila f:Lola f:Asal f:Aziza f:Sumayya f:Soliha f:Muxlisa f:Amina f:Kumush f:Sevinch f:Maftuna f:Saida f:Yasmina f:Dilnura"}]
+   "slug": {
+    "uz": "abdu-bilan-boshlanadigan-ismlar",
+    "ru": "imena-s-abd",
+    "en": "abd-names"
+   },
+   "uz": {
+    "title": "Abdu bilan boshlanadigan ismlar: Allohning ismlari bilan | Bolagaism.uz",
+    "h1": "Abdu bilan boshlanadigan ismlar",
+    "intro": "«Abdu» — «banda» degani: Abdulloh — Allohning bandasi, Abdurahmon — Rahmonning bandasi. Bu ismlar Allohning go‘zal ismlaridan (al-Asmo’ul husna) biri bilan birga qo‘yiladi.",
+    "desc": "Abdu bilan boshlanadigan ismlar: Abdulloh, Abdurahmon, Abdurahim, Abdulaziz, Abdulmalik, Abdulhamid, Abdulqodir va boshqalar — har birining ma’nosi."
+   },
+   "ru": {
+    "title": "Имена с Абд-: Абдулло, Абдурахмон и другие | Bolagaism.uz",
+    "h1": "Имена, начинающиеся на Абд-",
+    "intro": "«Абд» означает «раб, служитель»: Абдулло — раб Аллаха, Абдурахмон — раб Милостивого. Вторая часть такого имени — одно из прекрасных имён Аллаха.",
+    "desc": "Узбекские имена на Абд-: Абдулло, Абдурахмон, Абдурахим, Абдулазиз, Абдулмалик, Абдулхамид, Абдулкодир и другие — значение каждого имени."
+   },
+   "en": {
+    "title": "Abd- Names: Abdulloh, Abdurahmon and More | Bolagaism.uz",
+    "h1": "Names beginning with Abd-",
+    "intro": "«Abd» means «servant»: Abdulloh is the servant of God, Abdurahmon the servant of the Most Merciful. The second part of such a name is one of the beautiful names of God.",
+    "desc": "Uzbek Abd- names: Abdulloh, Abdurahmon, Abdurahim, Abdulaziz, Abdulmalik, Abdulhamid, Abdulqodir and more, each with its meaning."
+   },
+   "groups": [
+    {
+     "names": "m:Abdulloh m:Abdurahmon m:Abdurahim m:Abdulaziz m:Abdulmalik m:Abdulhamid m:Abdulkarim m:Abdullatif m:Abdulahad m:Abdulvohid m:Abdulqodir m:Abdulhakim m:Abdulmajid m:Abdusalom m:Abdulbosit m:Abdusattor m:Abdusamad m:Abdurashid m:Abdujabbor m:Abduqahhor m:Abdurazzoq m:Abdurauf m:Abdug'affor m:Abduxoliq m:Abdumalik m:Abduqodir m:Abdumajid m:Abduvali"
+    }
+   ]
   },
   {
-   "slug": {"uz": "chiroyli-qiz-ismlari", "ru": "krasivye-imena-dlya-devochek", "en": "beautiful-girl-names"},
-   "uz": {"title": "Chiroyli qiz ismlari: ma’nosi go‘zal 40 ism | Bolagaism.uz", "h1": "Chiroyli qiz ismlari", "intro": "Gul, yulduz, oy va nur bilan bog‘liq, jarangdor va ma’nosi go‘zal qiz ismlari. Talaffuzi yengil, zamonaviy va an’anaviy ismlar aralash.", "desc": "Chiroyli qiz ismlari: Asal, Sitora, Laylo, Mohinur, Nilufar, Marjona, Yasmina, Farangiz, Rayhona, Zilola va boshqalar — har birining ma’nosi."},
-   "ru": {"title": "Красивые узбекские имена для девочек: 40 имён | Bolagaism.uz", "h1": "Красивые имена для девочек", "intro": "Звучные узбекские имена с красивым значением: цветы, звёзды, луна и свет. Лёгкие в произношении, современные и традиционные.", "desc": "Красивые узбекские имена для девочек: Асал, Ситора, Лайло, Мохинур, Нилуфар, Маржона, Ясмина, Фарангиз, Райхона, Зилола и другие — со значением."},
-   "en": {"title": "Beautiful Uzbek Girl Names: 40 Names with Lovely Meanings | Bolagaism.uz", "h1": "Beautiful Uzbek girl names", "intro": "Melodious Uzbek girl names with lovely meanings: flowers, stars, the moon and light. Easy to pronounce, a mix of modern and traditional names.", "desc": "Beautiful Uzbek girl names: Asal, Sitora, Laylo, Mohinur, Nilufar, Marjona, Yasmina, Farangiz, Rayhona, Zilola and more, each with its meaning."},
-   "groups": [{"names": "f:Asal f:Bonu f:Dilnura f:Durdona f:Farangiz f:Gulnoza f:Gulsanam f:Hilola f:Iroda f:Jasmina f:Kumush f:Laylo f:Lobar f:Malika f:Marjona f:Mehrangiz f:Mohigul f:Mohinur f:Munisa f:Nafisa f:Nargiza f:Nigina f:Nilufar f:Nozima f:Oygul f:Parizod f:Rayhona f:Ruxshona f:Sevinch f:Shahina f:Sitora f:Soliha f:Sumbula f:Yasmina f:Yulduz f:Zebo f:Zilola f:Zuhra f:Gulruh f:Xurshida"}]
+   "slug": {
+    "uz": "mashhur-ogil-bola-ismlari",
+    "ru": "populyarnye-imena-dlya-malchikov",
+    "en": "popular-boy-names"
+   },
+   "uz": {
+    "title": "Mashhur o‘g‘il bola ismlari: eng ko‘p qo‘yiladigan 50 ism | Bolagaism.uz",
+    "h1": "Mashhur o‘g‘il bola ismlari",
+    "intro": "O‘zbekistonda o‘g‘il bolalarga eng ko‘p qo‘yiladigan ismlar: an’anaviy islomiy ismlardan tortib Temur, Bobur, Jahongir kabi tarixiy ismlargacha. Ro‘yxat tahririyat tomonidan tuzilgan.",
+    "desc": "O‘g‘il bolalar uchun mashhur ismlar: Muhammad, Abdulloh, Umar, Yusuf, Ibrohim, Temur, Bobur, Sardor, Jasur, Jamshid va boshqalar — ma’nosi bilan."
+   },
+   "ru": {
+    "title": "Популярные узбекские имена для мальчиков: 50 имён | Bolagaism.uz",
+    "h1": "Популярные имена для мальчиков",
+    "intro": "Имена, которые в Узбекистане чаще всего дают мальчикам: от традиционных мусульманских до исторических — Темур, Бобур, Жахонгир. Список составлен редакцией.",
+    "desc": "Популярные узбекские имена для мальчиков: Мухаммад, Абдулло, Умар, Юсуф, Иброхим, Темур, Бобур, Сардор, Жасур, Жамшид и другие — со значением."
+   },
+   "en": {
+    "title": "Popular Uzbek Boy Names: 50 Favourite Names | Bolagaism.uz",
+    "h1": "Popular Uzbek boy names",
+    "intro": "The names most often given to boys in Uzbekistan, from traditional Muslim names to historic ones such as Temur, Bobur and Jahongir. The list is an editorial selection.",
+    "desc": "Popular Uzbek boy names: Muhammad, Abdulloh, Umar, Yusuf, Ibrohim, Temur, Bobur, Sardor, Jasur, Jamshid and more, each with its meaning."
+   },
+   "groups": [
+    {
+     "names": "m:Muhammad m:Abdulloh m:Muhammadali m:Muhammadyusuf m:Muhammadamin m:Umar m:Usmon m:Ali m:Yusuf m:Ibrohim m:Ismoil m:Muso m:Hasan m:Husan m:Abubakr m:Bilol m:Ahmad m:Amir m:Akbar m:Asadbek m:Azizbek m:Bekzod m:Bobur m:Behruz m:Doniyor m:Diyorbek m:Firdavs m:Islom m:Jamshid m:Jasur m:Javohir m:Jahongir m:Mirzo m:Otabek m:Oybek m:Ozod m:Rustam m:Samandar m:Sanjar m:Sardor m:Shahzod m:Shohruh m:Sherzod m:Temur m:Ulug'bek m:Xurshid m:Zafar m:Ahror m:Kamron m:Timur"
+    }
+   ]
   },
   {
-   "slug": {"uz": "zamonaviy-ogil-bola-ismlari", "ru": "sovremennye-imena-dlya-malchikov", "en": "modern-boy-names"},
-   "uz": {"title": "Zamonaviy o‘g‘il bola ismlari: qisqa va jarangdor | Bolagaism.uz", "h1": "Zamonaviy o‘g‘il bola ismlari", "intro": "So‘nggi yillarda ko‘p tanlanayotgan, qisqa va jarangdor o‘g‘il bola ismlari. Ko‘pchiligi boshqa tillarda ham oson talaffuz qilinadi.", "desc": "Zamonaviy o‘g‘il bola ismlari: Amir, Imron, Kamron, Firdavs, Rayyon, Damir, Behruz, Eldor, Elyor, Javlon, Samir va boshqalar — ma’nosi bilan."},
-   "ru": {"title": "Современные узбекские имена для мальчиков | Bolagaism.uz", "h1": "Современные имена для мальчиков", "intro": "Короткие и звучные имена, которые в последние годы выбирают всё чаще. Большинство из них легко произносятся и на других языках.", "desc": "Современные узбекские имена для мальчиков: Амир, Имрон, Камрон, Фирдавс, Райён, Бехруз, Элдор, Элёр, Жавлон, Самир и другие — со значением."},
-   "en": {"title": "Modern Uzbek Boy Names: Short and Strong | Bolagaism.uz", "h1": "Modern Uzbek boy names", "intro": "Short, strong-sounding boy names chosen more and more in recent years. Most are easy to pronounce in other languages too.", "desc": "Modern Uzbek boy names: Amir, Imron, Kamron, Firdavs, Rayyon, Behruz, Eldor, Elyor, Javlon, Samir and more, each with its meaning."},
-   "groups": [{"names": "m:Amir m:Asadbek m:Behruz m:Diyorbek m:Eldor m:Elyor m:Firdavs m:Imron m:Javlon m:Kamron m:Mironshoh m:Muhammadamin m:Muhammadaziz m:Ozodbek m:Rayyon m:Samir m:Sardorbek m:Shahzod m:Timur m:Umarbek m:Humoyun m:Yahyo m:Zufar m:Abdulaziz m:Alisher m:Azamat m:Bahrom m:Davron m:Farrux m:Islombek m:Ziyod m:Akmal"}]
+   "slug": {
+    "uz": "mashhur-qiz-bola-ismlari",
+    "ru": "populyarnye-imena-dlya-devochek",
+    "en": "popular-girl-names"
+   },
+   "uz": {
+    "title": "Mashhur qiz bola ismlari: eng ko‘p qo‘yiladigan 50 ism | Bolagaism.uz",
+    "h1": "Mashhur qiz bola ismlari",
+    "intro": "O‘zbekistonda qiz bolalarga eng ko‘p qo‘yiladigan ismlar: Oysha, Fotima, Maryam kabi islomiy ismlar va Sitora, Madina, Shahzoda kabi sevimli ismlar. Ro‘yxat tahririyat tomonidan tuzilgan.",
+    "desc": "Qiz bolalar uchun mashhur ismlar: Oysha, Fotima, Xadicha, Maryam, Madina, Malika, Sitora, Laylo, Mubina, Shahzoda va boshqalar — ma’nosi bilan."
+   },
+   "ru": {
+    "title": "Популярные узбекские имена для девочек: 50 имён | Bolagaism.uz",
+    "h1": "Популярные имена для девочек",
+    "intro": "Имена, которые в Узбекистане чаще всего дают девочкам: мусульманские Ойша, Фотима, Марьям и любимые Ситора, Мадина, Шахзода. Список составлен редакцией.",
+    "desc": "Популярные узбекские имена для девочек: Ойша, Фотима, Хадича, Марьям, Мадина, Малика, Ситора, Лайло, Мубина, Шахзода и другие — со значением."
+   },
+   "en": {
+    "title": "Popular Uzbek Girl Names: 50 Favourite Names | Bolagaism.uz",
+    "h1": "Popular Uzbek girl names",
+    "intro": "The names most often given to girls in Uzbekistan: Muslim names such as Oysha, Fotima and Maryam, and favourites such as Sitora, Madina and Shahzoda. The list is an editorial selection.",
+    "desc": "Popular Uzbek girl names: Oysha, Fotima, Xadicha, Maryam, Madina, Malika, Sitora, Laylo, Mubina, Shahzoda and more, each with its meaning."
+   },
+   "groups": [
+    {
+     "names": "f:Oysha f:Fotima f:Xadicha f:Zaynab f:Maryam f:Madina f:Malika f:Mohinur f:Muslima f:Mubina f:Mehribon f:Nigora f:Nilufar f:Nodira f:Robiya f:Ruxsora f:Sabina f:Sarvinoz f:Sevara f:Shahnoza f:Shahzoda f:Shirin f:Sitora f:Laylo f:Marjona f:Feruza f:Gulnora f:Zarina f:Zilola f:Dilnoza f:Dildora f:Durdona f:Gulchehra f:Hilola f:Iroda f:Kamola f:Kamila f:Lola f:Asal f:Aziza f:Sumayya f:Soliha f:Muxlisa f:Amina f:Kumush f:Sevinch f:Maftuna f:Saida f:Yasmina f:Dilnura"
+    }
+   ]
   },
   {
-   "slug": {"uz": "qisqa-ismlar", "ru": "korotkie-imena", "en": "short-names"},
-   "uz": {"title": "Qisqa ismlar: 3–4 harfli o‘g‘il va qiz ismlari | Bolagaism.uz", "h1": "Qisqa ismlar", "intro": "3–4 harfdan iborat, aytishga oson ismlar. Qisqa ism familiya bilan yaxshi uyg‘unlashadi va boshqa tillarda ham o‘zgarmaydi.", "desc": "Qisqa o‘zbek ismlari: Ali, Umar, Iso, Nuh, Asal, Lola, Zebo, Bonu va boshqalar — 3–4 harfli o‘g‘il va qiz bolalar ismlari ma’nosi bilan."},
-   "ru": {"title": "Короткие узбекские имена из 3–4 букв | Bolagaism.uz", "h1": "Короткие имена", "intro": "Имена из 3–4 букв, которые легко произносить. Короткое имя хорошо сочетается с фамилией и не меняется в других языках.", "desc": "Короткие узбекские имена: Али, Умар, Исо, Нух, Асал, Лола, Зебо, Бону и другие — имена из 3–4 букв для мальчиков и девочек со значением."},
-   "en": {"title": "Short Uzbek Names: 3–4 Letter Boy and Girl Names | Bolagaism.uz", "h1": "Short Uzbek names", "intro": "Names of three or four letters that are easy to say. A short name goes well with a surname and stays the same in other languages.", "desc": "Short Uzbek names: Ali, Umar, Iso, Nuh, Asal, Lola, Zebo, Bonu and more, three- and four-letter boy and girl names with their meanings."},
+   "slug": {
+    "uz": "chiroyli-qiz-ismlari",
+    "ru": "krasivye-imena-dlya-devochek",
+    "en": "beautiful-girl-names"
+   },
+   "uz": {
+    "title": "Chiroyli qiz ismlari: ma’nosi go‘zal 40 ism | Bolagaism.uz",
+    "h1": "Chiroyli qiz ismlari",
+    "intro": "Gul, yulduz, oy va nur bilan bog‘liq, jarangdor va ma’nosi go‘zal qiz ismlari. Talaffuzi yengil, zamonaviy va an’anaviy ismlar aralash.",
+    "desc": "Chiroyli qiz ismlari: Asal, Sitora, Laylo, Mohinur, Nilufar, Marjona, Yasmina, Farangiz, Rayhona, Zilola va boshqalar — har birining ma’nosi."
+   },
+   "ru": {
+    "title": "Красивые узбекские имена для девочек: 40 имён | Bolagaism.uz",
+    "h1": "Красивые имена для девочек",
+    "intro": "Звучные узбекские имена с красивым значением: цветы, звёзды, луна и свет. Лёгкие в произношении, современные и традиционные.",
+    "desc": "Красивые узбекские имена для девочек: Асал, Ситора, Лайло, Мохинур, Нилуфар, Маржона, Ясмина, Фарангиз, Райхона, Зилола и другие — со значением."
+   },
+   "en": {
+    "title": "Beautiful Uzbek Girl Names: 40 Names with Lovely Meanings | Bolagaism.uz",
+    "h1": "Beautiful Uzbek girl names",
+    "intro": "Melodious Uzbek girl names with lovely meanings: flowers, stars, the moon and light. Easy to pronounce, a mix of modern and traditional names.",
+    "desc": "Beautiful Uzbek girl names: Asal, Sitora, Laylo, Mohinur, Nilufar, Marjona, Yasmina, Farangiz, Rayhona, Zilola and more, each with its meaning."
+   },
+   "groups": [
+    {
+     "names": "f:Asal f:Bonu f:Dilnura f:Durdona f:Farangiz f:Gulnoza f:Gulsanam f:Hilola f:Iroda f:Jasmina f:Kumush f:Laylo f:Lobar f:Malika f:Marjona f:Mehrangiz f:Mohigul f:Mohinur f:Munisa f:Nafisa f:Nargiza f:Nigina f:Nilufar f:Nozima f:Oygul f:Parizod f:Rayhona f:Ruxshona f:Sevinch f:Shahina f:Sitora f:Soliha f:Sumbula f:Yasmina f:Yulduz f:Zebo f:Zilola f:Zuhra f:Gulruh f:Xurshida"
+    }
+   ]
+  },
+  {
+   "slug": {
+    "uz": "zamonaviy-ogil-bola-ismlari",
+    "ru": "sovremennye-imena-dlya-malchikov",
+    "en": "modern-boy-names"
+   },
+   "uz": {
+    "title": "Zamonaviy o‘g‘il bola ismlari: qisqa va jarangdor | Bolagaism.uz",
+    "h1": "Zamonaviy o‘g‘il bola ismlari",
+    "intro": "So‘nggi yillarda ko‘p tanlanayotgan, qisqa va jarangdor o‘g‘il bola ismlari. Ko‘pchiligi boshqa tillarda ham oson talaffuz qilinadi.",
+    "desc": "Zamonaviy o‘g‘il bola ismlari: Amir, Imron, Kamron, Firdavs, Rayyon, Damir, Behruz, Eldor, Elyor, Javlon, Samir va boshqalar — ma’nosi bilan."
+   },
+   "ru": {
+    "title": "Современные узбекские имена для мальчиков | Bolagaism.uz",
+    "h1": "Современные имена для мальчиков",
+    "intro": "Короткие и звучные имена, которые в последние годы выбирают всё чаще. Большинство из них легко произносятся и на других языках.",
+    "desc": "Современные узбекские имена для мальчиков: Амир, Имрон, Камрон, Фирдавс, Райён, Бехруз, Элдор, Элёр, Жавлон, Самир и другие — со значением."
+   },
+   "en": {
+    "title": "Modern Uzbek Boy Names: Short and Strong | Bolagaism.uz",
+    "h1": "Modern Uzbek boy names",
+    "intro": "Short, strong-sounding boy names chosen more and more in recent years. Most are easy to pronounce in other languages too.",
+    "desc": "Modern Uzbek boy names: Amir, Imron, Kamron, Firdavs, Rayyon, Behruz, Eldor, Elyor, Javlon, Samir and more, each with its meaning."
+   },
+   "groups": [
+    {
+     "names": "m:Amir m:Asadbek m:Behruz m:Diyorbek m:Eldor m:Elyor m:Firdavs m:Imron m:Javlon m:Kamron m:Mironshoh m:Muhammadamin m:Muhammadaziz m:Ozodbek m:Rayyon m:Samir m:Sardorbek m:Shahzod m:Timur m:Umarbek m:Humoyun m:Yahyo m:Zufar m:Abdulaziz m:Alisher m:Azamat m:Bahrom m:Davron m:Farrux m:Islombek m:Ziyod m:Akmal"
+    }
+   ]
+  },
+  {
+   "slug": {
+    "uz": "qisqa-ismlar",
+    "ru": "korotkie-imena",
+    "en": "short-names"
+   },
+   "uz": {
+    "title": "Qisqa ismlar: 3–4 harfli o‘g‘il va qiz ismlari | Bolagaism.uz",
+    "h1": "Qisqa ismlar",
+    "intro": "3–4 harfdan iborat, aytishga oson ismlar. Qisqa ism familiya bilan yaxshi uyg‘unlashadi va boshqa tillarda ham o‘zgarmaydi.",
+    "desc": "Qisqa o‘zbek ismlari: Ali, Umar, Iso, Nuh, Asal, Lola, Zebo, Bonu va boshqalar — 3–4 harfli o‘g‘il va qiz bolalar ismlari ma’nosi bilan."
+   },
+   "ru": {
+    "title": "Короткие узбекские имена из 3–4 букв | Bolagaism.uz",
+    "h1": "Короткие имена",
+    "intro": "Имена из 3–4 букв, которые легко произносить. Короткое имя хорошо сочетается с фамилией и не меняется в других языках.",
+    "desc": "Короткие узбекские имена: Али, Умар, Исо, Нух, Асал, Лола, Зебо, Бону и другие — имена из 3–4 букв для мальчиков и девочек со значением."
+   },
+   "en": {
+    "title": "Short Uzbek Names: 3–4 Letter Boy and Girl Names | Bolagaism.uz",
+    "h1": "Short Uzbek names",
+    "intro": "Names of three or four letters that are easy to say. A short name goes well with a surname and stays the same in other languages.",
+    "desc": "Short Uzbek names: Ali, Umar, Iso, Nuh, Asal, Lola, Zebo, Bonu and more, three- and four-letter boy and girl names with their meanings."
+   },
    "auto": "short",
-   "groups": [{"h": {"uz": "O‘g‘il bolalar uchun", "ru": "Для мальчиков", "en": "For boys"}, "gender": "m"}, {"h": {"uz": "Qiz bolalar uchun", "ru": "Для девочек", "en": "For girls"}, "gender": "f"}]
+   "groups": [
+    {
+     "h": {
+      "uz": "O‘g‘il bolalar uchun",
+      "ru": "Для мальчиков",
+      "en": "For boys"
+     },
+     "gender": "m"
+    },
+    {
+     "h": {
+      "uz": "Qiz bolalar uchun",
+      "ru": "Для девочек",
+      "en": "For girls"
+     },
+     "gender": "f"
+    }
+   ]
   },
   {
-   "slug": {"uz": "nur-manoli-ismlar", "ru": "imena-so-znacheniem-svet", "en": "names-meaning-light"},
-   "uz": {"title": "Nur ma’noli ismlar: yorug‘lik va ziyo bilan bog‘liq | Bolagaism.uz", "h1": "Nur ma’noli ismlar", "intro": "Ma’nosi nur, yorug‘lik, ziyo bilan bog‘liq ismlar. Ota-onalar bunday ismni farzandi hayoti yorug‘ bo‘lsin degan niyatda tanlaydi.", "desc": "Nur, yorug‘lik va ziyo ma’nosidagi o‘g‘il va qiz ismlari: Nuriddin, Nurbek, Mohinur, Dilnura, Ziyoda va boshqalar — ma’nosi va kelib chiqishi."},
-   "ru": {"title": "Узбекские имена со значением «свет» | Bolagaism.uz", "h1": "Имена со значением «свет»", "intro": "Имена, значение которых связано со светом, сиянием и знанием. Родители выбирают такое имя с пожеланием светлой жизни ребёнку.", "desc": "Узбекские имена со значением «свет», «сияние»: Нуриддин, Нурбек, Мохинур, Дилнура, Зиёда и другие — значение и происхождение каждого имени."},
-   "en": {"title": "Uzbek Names Meaning «Light» | Bolagaism.uz", "h1": "Uzbek names meaning «light»", "intro": "Names whose meaning is light, radiance or enlightenment. Parents choose them wishing their child a bright life.", "desc": "Uzbek boy and girl names meaning light and radiance: Nuriddin, Nurbek, Mohinur, Dilnura, Ziyoda and more, with their meaning and origin."},
+   "slug": {
+    "uz": "nur-manoli-ismlar",
+    "ru": "imena-so-znacheniem-svet",
+    "en": "names-meaning-light"
+   },
+   "uz": {
+    "title": "Nur ma’noli ismlar: yorug‘lik va ziyo bilan bog‘liq | Bolagaism.uz",
+    "h1": "Nur ma’noli ismlar",
+    "intro": "Ma’nosi nur, yorug‘lik, ziyo bilan bog‘liq ismlar. Ota-onalar bunday ismni farzandi hayoti yorug‘ bo‘lsin degan niyatda tanlaydi.",
+    "desc": "Nur, yorug‘lik va ziyo ma’nosidagi o‘g‘il va qiz ismlari: Nuriddin, Nurbek, Mohinur, Dilnura, Ziyoda va boshqalar — ma’nosi va kelib chiqishi."
+   },
+   "ru": {
+    "title": "Узбекские имена со значением «свет» | Bolagaism.uz",
+    "h1": "Имена со значением «свет»",
+    "intro": "Имена, значение которых связано со светом, сиянием и знанием. Родители выбирают такое имя с пожеланием светлой жизни ребёнку.",
+    "desc": "Узбекские имена со значением «свет», «сияние»: Нуриддин, Нурбек, Мохинур, Дилнура, Зиёда и другие — значение и происхождение каждого имени."
+   },
+   "en": {
+    "title": "Uzbek Names Meaning «Light» | Bolagaism.uz",
+    "h1": "Uzbek names meaning «light»",
+    "intro": "Names whose meaning is light, radiance or enlightenment. Parents choose them wishing their child a bright life.",
+    "desc": "Uzbek boy and girl names meaning light and radiance: Nuriddin, Nurbek, Mohinur, Dilnura, Ziyoda and more, with their meaning and origin."
+   },
    "auto": "light",
-   "groups": [{"h": {"uz": "O‘g‘il bolalar uchun", "ru": "Для мальчиков", "en": "For boys"}, "gender": "m"}, {"h": {"uz": "Qiz bolalar uchun", "ru": "Для девочек", "en": "For girls"}, "gender": "f"}]
+   "groups": [
+    {
+     "h": {
+      "uz": "O‘g‘il bolalar uchun",
+      "ru": "Для мальчиков",
+      "en": "For boys"
+     },
+     "gender": "m"
+    },
+    {
+     "h": {
+      "uz": "Qiz bolalar uchun",
+      "ru": "Для девочек",
+      "en": "For girls"
+     },
+     "gender": "f"
+    }
+   ]
   }
  ]
 }
