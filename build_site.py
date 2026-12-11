@@ -388,7 +388,10 @@ class Builder(LocalizedPages, ThemePages):
                     body += '</nav>'
                     short = f'{letter} harfi bilan {label.lower()}'
                     sfx = f', {page}-sahifa' if page > 1 else ''
-                    meta_title = fit_title(f'{short}{sfx} | Bolagaism.uz', f'{short}{sfx}', f'{letter} harfi: {label.lower()}{sfx}')
+                    # Search Console: people type «s harfiga ismlar ogil bola», so the title uses «harfiga».
+                    lab = label.lower().replace('bolalar', 'bola')
+                    meta_title = fit_title(f'{letter} harfiga {lab}: {len(items)} ta ism{sfx} | Bolagaism.uz', f'{letter} harfiga {lab}: {len(items)} ta ism{sfx}',
+                                           f'{short}{sfx} | Bolagaism.uz', f'{short}{sfx}', f'{letter} harfi: {label.lower()}{sfx}')
                     meta_desc = fit_desc([f'{title}: {len(items)} ta ism ma’nosi va kelib chiqishi.', (f'{page}-sahifa: ' if page > 1 else '') + ', '.join(n['l'] for n in visible[:6]) + ' va boshqalar.'], ['Bolagaism.uz — o‘zbek ismlari katalogi.'])
                     self.page(path, meta_title, meta_desc, body, [('Bosh sahifa', '/'), (label, '/' + slug + '/'), (letter + (f' · {page}' if page > 1 else ''), path)], gender, alternates={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/')}, switch={'uz': path, 'en': path.replace('/' + slug + '/', i18n.ROUTES['en'][gender], 1).replace('/sahifa/', '/page/'), 'ru': i18n.ROUTES['ru'][gender]})
 
@@ -443,7 +446,12 @@ class Builder(LocalizedPages, ThemePages):
             indexed = k in self.editorial or (self.source_policy.get('global_source_applies', False) and k not in self.hidden)
             description = fit_desc([f'{name} ismining ma’nosi: {entry["meaning"]}'] + ([f'Yangi alifboda: {to_new(name)}.'] if changed else []) + [f'Kelib chiqishi: {entry["origin"]}.', f'Kirillcha: {cyrillic}.', 'O‘xshash ismlar va savollarga javoblar.'],
                                    ['Bolagaism.uz — o‘zbek ismlari katalogi.', 'Farzandingizga ma’noli ism tanlang.'])
-            title = fit_title(*([f'{name} ({to_new(name)}) ismining ma’nosi | Bolagaism.uz', f'{name} ({to_new(name)}) ismi ma’nosi | Bolagaism.uz'] if changed else []), f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
+            # The meaning itself in the title: name pages at positions 6–9 got impressions but no clicks
+            # with a generic «… ismining ma’nosi va kelib chiqishi».
+            gist = re.split(r'[;:.(]| va ', entry['meaning'])[0].strip().rstrip(',')
+            gist = gist[:1].lower() + gist[1:] if gist[:2] != gist[:2].upper() else gist
+            title = fit_title(*([f'{name} ismining ma’nosi: {gist} | Bolagaism.uz', f'{name} ismining ma’nosi: {gist}', f'{name} ismi ma’nosi: {gist}'] if 3 <= len(gist) <= 40 else []),
+                              *([f'{name} ({to_new(name)}) ismining ma’nosi | Bolagaism.uz', f'{name} ({to_new(name)}) ismi ma’nosi | Bolagaism.uz'] if changed else []), f'{name} ismining ma’nosi va kelib chiqishi | Bolagaism.uz', f'{name} ismining ma’nosi | Bolagaism.uz', f'{name} ismi ma’nosi | Bolagaism.uz', f'{name} ismi | Bolagaism.uz')
             self.page(path, title, description, body, [('Bosh sahifa', '/'), (group, '/' + slug + '/'), (name, path)], item['g'], noindex=not indexed, modified=entry.get('reviewed'), main_entity=entity, extra_schema=[faq_schema], alternates=self.name_alternates(k))
 
     def support_pages(self):
