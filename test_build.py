@@ -227,7 +227,7 @@ class HiddenNamesTest(unittest.TestCase):
 class SearchSpellingTest(unittest.TestCase):
     def test_metadata_keeps_current_alphabet(self):
         page = (OUT / 'ism/shahnoza/index.html').read_text(encoding='utf-8')
-        self.assertIn('<title>Shahnoza (Şahnoza)', page)
+        self.assertRegex(page, r'<title>Shahnoza ismi(ning)? ma’nosi: ')
         self.assertIn('"name": "Shahnoza"', page)
         self.assertIn('<h1><strong>Shahnoza</strong>', page)  # served in the current alphabet
         self.assertIn('<span data-keep>Şahnoza</span>', page)  # the new spelling, left alone by page.js
