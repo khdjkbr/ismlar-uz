@@ -91,6 +91,17 @@ class ThemePages:
     def theme_url(self, item, lang):
         return self.href(item) if lang == 'uz' else self.l_href(item, lang)
 
+    def theme_membership(self):
+        """key → [(list title, path)] for the Uzbek lists a name is in (shown near the top of name pages)."""
+        if not hasattr(self, '_membership'):
+            self._membership = {}
+            for theme in self.themes_config()['themes']:
+                for _, items in self.theme_groups(theme):
+                    for item in items:
+                        self._membership.setdefault(self.key_of(item), []).append((theme['uz']['h1'], self.theme_path('uz', theme['slug']['uz'])))
+            self.audit.pop('theme_missing', None)  # theme_groups runs again for the list pages
+        return self._membership
+
     def theme_nav(self, lang):
         """Chips linking every list, for the home pages."""
         config = self.themes_config()

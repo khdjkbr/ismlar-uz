@@ -47,3 +47,4 @@
 /* Header buttons (search, favourites, language) share one height */
 .nav-actions .nav-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;height:46px;line-height:1}
 @media(max-width:560px){.nav-actions .nav-pill{height:40px}}
+.name-next .name-chips span{font-weight:700;margin-right:4px}.name-next h2{font-size:1.05rem}
