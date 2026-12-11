@@ -412,6 +412,24 @@ class Builder(LocalizedPages, ThemePages):
             metadata += f'<span class="name-kirilcha">Kirillcha: {esc(cyrillic)}</span>'
             changed = changes_in_new(name)
             sections = []
+            # Readers from Google read one meaning and leave (52 s, 1.7 pages): offer the next step
+            # right under the meaning: similar names and the lists this name belongs to.
+            parts_pre = self.index.composition(item)
+            quick = []  # one per family and not a compound of this name (Umar → not Nurumar, Mirumar)
+            for n in self.index.related(item, exclude=[], family=norm(parts_pre[0]['l']) if parts_pre else None):
+                a = norm(n['l'])
+                if norm(name) in a or any(norm(q['l']) in a or a in norm(q['l']) for q in quick):
+                    continue
+                quick.append(n)
+            quick = quick[:5]
+            lists = self.theme_membership().get(k, [])[:2]
+            if quick or lists:
+                html = '<section class="name-next"><h2>Yana ko‘ring</h2>'
+                if quick:
+                    html += '<p class="name-chips"><span>Ma’nosi o‘xshash:</span> ' + ' '.join(self.name_link(n) for n in quick) + '</p>'
+                if lists:
+                    html += '<p class="name-chips"><span>Ro‘yxatlarda:</span> ' + ' '.join(f'<a href="{p}">{esc(t)}</a>' for t, p in lists) + '</p>'
+                sections.append(html + '</section>')
             if entry['note']:
                 sections.append(f'<section><h2>Kelib chiqishi</h2><p>{esc(entry["note"])}</p></section>')
             variants = entry['variants'] or (', '.join(self.variants[k]) + ' shaklida ham yoziladi.' if self.variants.get(k) else '')
